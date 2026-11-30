@@ -5491,10 +5491,13 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     window.apSetLang=function(l){
       HEADS.forEach(unsplit);
       var after=function(){ scopes().forEach(nbsp); heads(true); };
-      if(document.startViewTransition&&!reduce){ var vt=document.startViewTransition(function(){ orig(l); }); vt.updateCallbackDone.then(after,after); }
-      else { orig(l); after(); }
+      orig(l); after();
     };
-    document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lang]'); if(!b||b.closest('#hbMenu')) return; e.stopImmediatePropagation(); e.preventDefault(); window.apSetLang(b.dataset.lang); },true);
+    /* the View Transition wraps the whole click (top menu and the ☰ menu), so callers that read the language right after apSetLang (☰ mark, sign-in gate) see the new one */
+    document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-lang],[data-hblang]'); if(!b||b.closest('#v-admin,#v-driver')) return; e.stopImmediatePropagation(); e.preventDefault();
+      var l=b.dataset.lang||b.dataset.hblang;
+      var run=function(){ window.apSetLang(l); [].forEach.call(document.querySelectorAll('[data-hblang]'),function(x){ x.classList.toggle('on',x.dataset.hblang===l); x.setAttribute('aria-pressed',x.dataset.hblang===l?'true':'false'); }); };
+      if(document.startViewTransition&&!reduce) document.startViewTransition(run); else run(); },true);
   }
 
   function scopes(){ return [HOME,document.querySelector('footer')].filter(Boolean); }
