@@ -19,3 +19,11 @@ AddType image/x-icon .ico
 <FilesMatch "\.md$">
   Require all denied
 </FilesMatch>
+
+# contact cards ("Save our number"): iPhone/Android open them as a contact to add
+AddType "text/vcard; charset=utf-8" .vcf
+<IfModule mod_headers.c>
+<FilesMatch "\.vcf$">
+Header set Content-Disposition "inline; filename=\"Apricota.vcf\""
+</FilesMatch>
+</IfModule>
