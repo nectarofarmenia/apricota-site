@@ -2756,7 +2756,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   /* the Kitchen tab (Menu, Purchases) reads the same plan */
   function mpChef(){ try{ var P=mpPlan(); CHEF.plan=P; CHEF.anchor=CHEF.anchor||'2026-11-01'; CHEF.menu={}; for(var k=1;k<=4;k++){ CHEF.menu[k]=[]; for(var wd=0;wd<7;wd++){ var D=mpDay(k,wd)||[]; CHEF.menu[k][wd]=D.filter(function(b){ return b.m>=0; }).map(function(b){ return {m:MPM[b.m][3],s:b.head.s||'',items:b.items.map(function(x){ return x.n; }).filter(Boolean)}; }); } } CHEF.synced=new Date().toISOString(); }catch(x){} }
   function mpLoad(quiet){ var sb=window.apriSb; if(MP.busy) return; if(!sb){ MP.err='Sign in again, then try.'; axRender(); return; } MP.busy=true; MP.err=''; MP.ok=''; if(!quiet) axRender();
-    var J=fetch('https://myapriwork.com/plan/healthy.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; });
+    var J=fetch('https://www.myapriwork.com/plan/healthy.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; });
     sb.from('purchases').select('data').eq('id','bpdoc_healthy').maybeSingle().then(function(r){ return J.then(function(j){
       MP.busy=false; if(r.error){ MP.err='Could not load the menu'+': '+r.error.message; return axRender(); }
       var doc=(r.data&&r.data.data&&r.data.data.doc)||{}, jv=j&&j.v;
