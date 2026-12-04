@@ -778,7 +778,7 @@ button.pb-r{width:100%;font:inherit;text-align:left;color:inherit}
 .mp-trow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.mp-tin{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}
 .mp-tin input{min-height:40px;width:180px;border:1.5px solid #E5C24A;border-radius:12px;padding:0 12px;font:700 15px var(--body);background:#fff;box-sizing:border-box}
 .mp-thint{margin:0;font-size:13px;line-height:1.4}.mp-thint em{font-style:normal;font-weight:800;color:#8A5A00}
-.mp-tm .mp-r{cursor:pointer}.mp-tm .mp-r:not(.hl):hover{box-shadow:inset 0 0 0 2px #F2CF55}
+.mp-tin input.need{border-color:#E87A4E;box-shadow:0 0 0 4px rgba(232,122,78,.25)}.mp-teach~* .mp-r,.mp-tm .mp-r{cursor:pointer}.mp-tm .mp-r:not(.hl):hover{box-shadow:inset 0 0 0 2px #F2CF55}
 .mp-cmp .mp-help{display:none}
 .mp-cmp .mp-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.mp-cmp .mp-g4{grid-template-columns:repeat(4,minmax(180px,1fr))}
 .mp-cmp .mp-day{padding:5px;gap:3px;border-radius:10px}.mp-cmp .mp-dh{padding:0 3px 1px}.mp-cmp .mp-dh b{font-size:13px}.mp-cmp .mp-dh small{font-size:10.5px}
@@ -2855,7 +2855,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(!MP.loaded&&!MP.busy&&!MP.err&&!MP.tried){ MP.tried=true; MP.busy=true; setTimeout(function(){ MP.busy=false; mpLoad(true); },0); }
     if(!MP.loaded){ return h+'<div class="ax-card mp-start"><h2>4-week menu</h2><p class="tiny" style="margin:0;font-size:14px">All 4 weeks of the Chef Apri menu: breakfast, lunch and dinner for every day. Then move dishes between days and weeks; the shopping lists follow.</p>'+(MP.err?'<p class="mp-err">'+sp(MP.err)+'</p>':'')+'<div><button type="button" class="ax-btn" data-mp-go="1"'+(MP.busy?' disabled':'')+'>'+(MP.busy?sp('Loading…'):'🍽️ '+sp('Create all weeks’ menus'))+'</button></div></div>'; }
     var k=MP.w, n=mpChanges(), v=MP.view||'week', wdS=MP.wday||0, T=mpTerms();
-    var cmp=MP.cmp!==false, tm=MP.teach&&MP.teach.t;
+    var cmp=MP.cmp!==false, tm=!!MP.teach;
     h+='<div class="ax-card'+(cmp?' mp-cmp':'')+(tm?' mp-tm':'')+'"><div class="sumrow" style="align-items:center;flex-wrap:wrap;gap:10px"><h2>4-week menu</h2><span class="sync-b">🔗 <span>Chef Apri</span></span></div>';
     h+='<p class="tiny mp-help" style="margin:0;font-size:13px">Tap a dish, then tap the place to move it: the two dishes swap, ingredients included. On a computer you can also drag. ✏️ changes the dish name and its shopping list. Save sends it to Chef Apri, so its menu and shopping lists change too.</p>';
     /* view: one week / one weekday in all 4 weeks / all 4 weeks side by side */
@@ -2901,7 +2901,11 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   },true);
   function mpTeachTap(b){ var t=MP.teach&&MP.teach.t, n=mpNorm(b&&b.head.s); if(!t||!n) return; var on=mpTags(b).some(function(x){ return mpNorm(x)===mpNorm(t); }), cnt=0;
     mpEach(function(x){ if(mpNorm(x.head.s)!==n) return; var a=mpTags(x).filter(function(y){ return mpNorm(y)!==mpNorm(t); }); if(!on) a.push(t); mpSetTags(x,a); cnt++; }); mpLearn(b); MP.teach.last=(on?'− ':'+ ')+b.head.s+(cnt>1?' ×'+cnt:''); }
-  function mpPick(c){ var p=c.split('|').map(Number); if(MP.teach&&MP.teach.t){ mpTeachTap(mpBlk(p[0],p[1],p[2])); MP.ok=''; return axRender(); } if(!MP.sel){ var b=mpBlk(p[0],p[1],p[2]); if(!b||(!b.head.s&&!b.items.length)) return; MP.sel=p; MP.ok=''; return axRender(); }
+  function mpPick(c){ var p=c.split('|').map(Number);
+    /* teaching: a tap only tags, never moves; the typed ingredient counts even without OK */
+    if(MP.teach){ var ti=document.getElementById('mpTeachT'), tv=String(ti&&ti.value||'').split(',')[0].trim(); if(tv&&tv!==MP.teach.t){ MP.teach.t=tv; MP.teach.last=''; MP.hl=[mpNorm(tv)]; MP.hlRaw=null; MP.scope='main'; }
+      if(!MP.teach.t){ if(ti){ ti.focus(); ti.classList.add('need'); setTimeout(function(){ ti.classList.remove('need'); },900); } return; }
+      mpTeachTap(mpBlk(p[0],p[1],p[2])); MP.ok=''; return axRender(); } if(!MP.sel){ var b=mpBlk(p[0],p[1],p[2]); if(!b||(!b.head.s&&!b.items.length)) return; MP.sel=p; MP.ok=''; return axRender(); }
     if(MP.sel[0]===p[0]&&MP.sel[1]===p[1]&&MP.sel[2]===p[2]){ MP.sel=null; return axRender(); }
     mpSwap(MP.sel,p); MP.sel=null; MP.ok=''; MP.err=''; axRender(); }
   document.addEventListener('click',function(e){ if(!e.target.closest||!e.target.closest('#adx')) return; var b;
@@ -2920,7 +2924,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if((b=e.target.closest('[data-mp-ar]'))){ var k0=b.dataset.mpAr; MP.open=MP.open||{}; if(MP.allOpen) MP.open['x'+k0]=!MP.open['x'+k0]; else MP.open[k0]=!MP.open[k0]; axRender(); return; }
     if((b=e.target.closest('[data-mp-all]'))){ MP.allOpen=!MP.allOpen; MP.open={}; axRender(); return; }
     if((b=e.target.closest('[data-mp]'))){ if(b.getAttribute('aria-disabled')) return; mpPick(b.dataset.mp); return; } });
-  document.addEventListener('dragstart',function(e){ var c=e.target.closest&&e.target.closest('[data-mp]'); if(!c) return; MP.drag=c.dataset.mp; try{ e.dataTransfer.setData('text/plain',c.dataset.mp); e.dataTransfer.effectAllowed='move'; }catch(x){} });
+  document.addEventListener('dragstart',function(e){ var c=e.target.closest&&e.target.closest('[data-mp]'); if(!c) return; if(MP.teach){ e.preventDefault(); return; } MP.drag=c.dataset.mp; try{ e.dataTransfer.setData('text/plain',c.dataset.mp); e.dataTransfer.effectAllowed='move'; }catch(x){} });
   document.addEventListener('dragover',function(e){ var c=e.target.closest&&e.target.closest('[data-mp]'); if(c&&MP.drag){ e.preventDefault(); c.classList.add('over'); } });
   document.addEventListener('dragleave',function(e){ var c=e.target.closest&&e.target.closest('[data-mp]'); if(c) c.classList.remove('over'); });
   document.addEventListener('drop',function(e){ var c=e.target.closest&&e.target.closest('[data-mp]'); if(!c||!MP.drag) return; e.preventDefault(); var a=MP.drag.split('|').map(Number), p=c.dataset.mp.split('|').map(Number); MP.drag=null; MP.sel=null; mpSwap(a,p); MP.ok=''; axRender(); });
