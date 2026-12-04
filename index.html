@@ -2815,6 +2815,9 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(mpCanon(P)===mpCanon(JSON.parse(MP.base))&&JSON.stringify(R)===(MP.rulesBase||'{}')){ try{ localStorage.removeItem('myapri-menudraft'); }catch(x){} MP.saved=null; }
     else { MP.saved={plan:P,rules:R,chef:mpCanon(JSON.parse(MP.base)),at:new Date().toISOString()}; axSet('myapri-menudraft',MP.saved); }
     mpRefSet(); MP.warn=''; MP.err=''; MP.ok=MP.saved?'Saved here. Chef Apri is not changed until you press “Send to Chef Apri”.':'Saved. Same as Chef Apri.'; try{ localStorage.removeItem('apri-mpdraft'); }catch(x){} axRender(); }
+  /* teaching is saved here at once (Chef Apri is not touched), so nothing taught is lost on a reload */
+  function mpSaveQuiet(){ var ok=MP.ok; try{ var P=mpPlan(), R=MP.rules||{}; if(mpCanon(P)===mpCanon(JSON.parse(MP.base))&&JSON.stringify(R)===(MP.rulesBase||'{}')){ localStorage.removeItem('myapri-menudraft'); MP.saved=null; } else { var keep=MP.saved||null, ref=JSON.parse(MP.ref||MP.base);
+      MP.saved={plan:P,rules:R,chef:mpCanon(JSON.parse(MP.base)),at:new Date().toISOString()}; axSet('myapri-menudraft',MP.saved); } mpRefSet(); localStorage.removeItem('apri-mpdraft'); }catch(x){} MP.ok=ok; }
   function mpDiscard(){ try{ localStorage.removeItem('myapri-menudraft'); localStorage.removeItem('apri-mpdraft'); }catch(x){} MP.saved=null; MP.warn=''; mpKeepBase(function(){ mpUse(JSON.parse(MP.base),MP.v,MP.src,JSON.parse(MP.rulesBase||'{}')); }); mpRefSet(); MP.ok='Back to Chef Apri’s menu.'; axRender(); }
   /* main-ingredient tags (head.main, comma separated) and the rules learned from them: dish name → tags, kept in bpdoc_healthy.doc.healthy_mainrules */
   function mpTags(b){ return String(b&&b.head.main||'').split(',').map(function(x){ return x.trim(); }).filter(Boolean); }
@@ -2936,7 +2939,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if((b=e.target.closest('[data-mp-addhl]'))){ var t=mpNorm(b.dataset.mpAddhl), T2=mpTerms(), i=T2.indexOf(t); if(i>=0) T2.splice(i,1); else { T2.push(t); if(T2.length>5) T2.shift(); } MP.hl=T2; MP.hlRaw=null; axRender(); return; }
   },true);
   function mpTeachTap(b){ var t=MP.teach&&MP.teach.t, n=mpNorm(b&&b.head.s); if(!t||!n) return; var on=mpTags(b).some(function(x){ return mpNorm(x)===mpNorm(t); }), cnt=0;
-    mpEach(function(x){ if(mpNorm(x.head.s)!==n) return; var a=mpTags(x).filter(function(y){ return mpNorm(y)!==mpNorm(t); }); if(!on) a.push(t); mpSetTags(x,a); cnt++; }); mpLearn(b); MP.teach.last=(on?'− ':'+ ')+b.head.s+(cnt>1?' ×'+cnt:''); }
+    mpEach(function(x){ if(mpNorm(x.head.s)!==n) return; var a=mpTags(x).filter(function(y){ return mpNorm(y)!==mpNorm(t); }); if(!on) a.push(t); mpSetTags(x,a); cnt++; }); mpLearn(b); MP.teach.last=(on?'− ':'+ ')+b.head.s+(cnt>1?' ×'+cnt:''); mpSaveQuiet(); }
   function mpPick(c){ var p=c.split('|').map(Number);
     /* teaching: a tap only tags, never moves; the typed ingredient counts even without OK */
     if(MP.teach){ var ti=document.getElementById('mpTeachT'), tv=String(ti&&ti.value||'').split(',')[0].trim(); if(tv&&tv!==MP.teach.t){ MP.teach.t=tv; MP.teach.last=''; MP.hl=[mpNorm(tv)]; MP.hlRaw=null; MP.scope='main'; }
