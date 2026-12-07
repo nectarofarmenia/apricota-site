@@ -73,8 +73,9 @@ function cuLoose(n){n=String(n||"").trim().toLowerCase();if(!CU||!n)return null;
 /* Armen 2026-12-07: a payment is spread over the food days it pays for, an equal share per day, so each month gets its part.
    The days: the payment's own range (from–to), otherwise the customer's food days from the payment day until the next payment.
    Returns [{d: day, a: amount}] (one item on the payment day when there are no such days). */
-function apriPaySplit(name,amt,pd,from,to,next){var e=cuLoose(name),D=e?cuDays(e):[];pd=String(pd||"").slice(0,10);
-  D=from&&to?D.filter(function(d){return d>=from&&d<=to;}):D.filter(function(d){return d>=pd&&(!next||d<next);});
+function apriPaySplit(name,amt,pd,from,to,next,n){var e=cuLoose(name),D=e?cuDays(e):[];pd=String(pd||"").slice(0,10);
+  /* its own number of paid days (28, 56…) when the payment has one: the first N food days after the payment day */
+  D=n>0?D.filter(function(d){return d>pd&&(!from||d>=from);}).slice(0,n):from&&to?D.filter(function(d){return d>=from&&d<=to;}):D.filter(function(d){return d>=pd&&(!next||d<next);});
   if(!D.length)return [{d:pd,a:amt}];var per=amt/D.length;return D.map(function(d){return {d:d,a:per};});}
 window.apriPaySplit=apriPaySplit;
 function cuSet(n){if(!cuMemo[n]){var e=cuFind(n),o={};if(e)cuDays(e).forEach(function(x){o[x]=1;});cuMemo[n]=o;}return cuMemo[n];}
@@ -123,7 +124,7 @@ function load(first){sb.rpc("apri_role").then(function(r){role=r.data||null;
     if(role==="admin"){(kv.data||[]).forEach(function(r){if(r.key!=="myapri-charges"||!Array.isArray(r.value))return;r.value.forEach(function(x){if(!x||!x.paid||!(+x.amt))return;
       /* the payment is spread over the food days it pays for (its range, or the customer's days until the next payment): each month gets its share */
       var parts={},pd=String(x.paidAt||x.at||"").slice(0,10),nx="";r.value.forEach(function(q){var qd=String(q&&(q.paidAt||q.at)||"").slice(0,10);if(q&&q!==x&&q.paid&&+q.amt>0&&q.name===x.name&&qd>pd&&(!nx||qd<nx))nx=qd;});
-      apriPaySplit(x.name,+x.amt,pd,x.from,x.to,nx).forEach(function(p){var k=+p.d.slice(0,4)*100+(+p.d.slice(5,7));if(k)parts[k]=(parts[k]||0)+p.a;});
+      apriPaySplit(x.name,+x.amt,pd,x.from,x.to,nx,+x.days||0).forEach(function(p){var k=+p.d.slice(0,4)*100+(+p.d.slice(5,7));if(k)parts[k]=(parts[k]||0)+p.a;});
       Object.keys(parts).forEach(function(k){var y=Math.floor(k/100),m=k%100,row=null;
       H.months.forEach(function(q){if(q.y===y&&q.m===m)row=q;});if(!row){row={y:y,m:m,inc:0};H.months.push(row);H.months.sort(function(a,b){return (a.y*100+a.m)-(b.y*100+b.m);});}row.inc=(+row.inc||0)+parts[k];row.extra=(+row.extra||0)+parts[k];(H.pay=H.pay||[]).push({y:y,m:m,n:String(x.name||""),a:+parts[k],d:pd});});});});}
     /* months up to now and up to the last planned food day exist, so a new month (December…) can be filled in */
@@ -2567,12 +2568,12 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
      paid website orders and payments recorded in Chef Apri; each one covers the days until that customer's next payment. */
   function axPayPieces(){ var P=[], lbl=function(y,m,i){ var L=HF.dates[y+'-'+m]||[], r=hfWeekRange(L[i]); return r?r[0]:new Date(y,m-1,1+7*i,12); }, iso=function(t){ return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
     HF.cust.forEach(function(c){ (c.hist||[]).forEach(function(x){ (x[2]||[]).forEach(function(v,i){ if(+v>0) P.push({n:c.name,a:+v,pd:iso(lbl(x[0],x[1],i)),src:'book'}); }); }); });
-    axLS('myapri-charges',[]).forEach(function(x){ if(x&&x.paid&&+x.amt>0) P.push({n:x.name,a:+x.amt,pd:String(x.paidAt||x.at||'').slice(0,10),from:x.from,to:x.to,src:'extra'}); });
+    axLS('myapri-charges',[]).forEach(function(x){ if(x&&x.paid&&+x.amt>0) P.push({n:x.name,a:+x.amt,pd:String(x.paidAt||x.at||'').slice(0,10),from:x.from,to:x.to,k:+x.days||0,src:'extra'}); });
     admOrders().forEach(function(o){ if(!o.demo&&o.paid&&o.at) P.push({n:o.name,a:+String(o.total||0).replace(/[^\d.]/g,'')||0,pd:String(o.at).slice(0,10),src:'web'}); });
     var by={}; P.forEach(function(p){ var k=String(p.n||'').trim().toLowerCase(); (by[k]=by[k]||[]).push(p); }), out=[];
     Object.keys(by).forEach(function(k){ var L=by[k].sort(function(a,b){ return a.pd<b.pd?-1:a.pd>b.pd?1:0; });
       L.forEach(function(p,i){ var nx=''; for(var j=i+1;j<L.length;j++){ if(L[j].pd>p.pd){ nx=L[j].pd; break; } }
-        (window.apriPaySplit?window.apriPaySplit(p.n,p.a,p.pd,p.from,p.to,nx):[{d:p.pd,a:p.a}]).forEach(function(q){ out.push({n:String(p.n||'—').trim(),d:q.d,a:q.a,src:p.src}); }); }); });
+        (window.apriPaySplit?window.apriPaySplit(p.n,p.a,p.pd,p.from,p.to,nx,p.k||0):[{d:p.pd,a:p.a}]).forEach(function(q){ out.push({n:String(p.n||'—').trim(),d:q.d,a:q.a,src:p.src}); }); }); });
     return out; }
   /* who paid for month m (each payment's share for the food days of that month), split by week; customers with food days but no payment are listed too */
   function axPayRows(y,m,PC){ var W=axPayWeeks(y,m), by={}, ym=y+'-'+String(m).padStart(2,'0'), wk=function(ds){ var t=new Date(String(ds).slice(0,10)+'T12:00:00'); if(isNaN(t)) return 0; for(var i=W.length-1;i>=0;i--){ if(t>=W[i][0]) return i; } return 0; },
