@@ -689,7 +689,7 @@ button.pb-r{width:100%;font:inherit;text-align:left;color:inherit}
 .xt.xs{min-width:0;table-layout:auto}.xt.xs th,.xt.xs td{padding:7px 10px;text-align:right}.xt.xs thead th:first-child,.xt.xs tbody th{text-align:left}
 .xt.xs tr.tot td,.xt.xs tr.tot th{background:#DCEBFA;color:var(--ink)}.xt.xs tbody td{color:var(--ink);font-weight:600}
 .rc-det summary{cursor:pointer;font-weight:800;color:var(--green-dark);padding:8px 0;min-height:36px}.rc-det[open] summary{margin-bottom:4px}
-.fd-r{cursor:pointer}.fd-r:hover th,.fd-r:hover td{background:rgba(46,158,145,.06)}.fd-a{color:var(--green-btn);font-size:12px}
+.xt-on{display:block;margin:0 0 4px}.xt-on input{width:18px;height:18px;min-height:0;accent-color:#2E9E91;cursor:pointer}.xt-off,.xt-off input{opacity:.4;text-decoration:line-through}.fd-r{cursor:pointer}.fd-r:hover th,.fd-r:hover td{background:rgba(46,158,145,.06)}.fd-a{color:var(--green-btn);font-size:12px}
 .fd-day{margin-top:12px;background:var(--cream);border-radius:16px;padding:12px}.fd-day h3{margin:0 0 10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font:800 16px var(--body);color:var(--ink)}.fd-day h3 em{font-style:normal}.fd-day h3 span{font-weight:700;color:var(--muted)}.fd-day h3 b{color:var(--ink);font-size:18px}
 .fd-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.fd-g>small{text-align:center;font-size:11px;font-weight:800;color:var(--muted)}
 .fd-g>span{background:#fff;border-radius:10px;padding:5px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:inset 0 0 0 1px var(--line)}.fd-g>span small{font-size:11px;color:var(--muted);font-weight:700}.fd-g>span b{font-size:17px;color:var(--ink)}.fd-g>span.z b{color:#C9D2CE}
@@ -2511,7 +2511,8 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     return h; }
   var EXC=[['own','My salary'],['work','Staff salaries'],['deliv','Delivery & gas'],['util','Utilities'],['rent','Rent'],['food','Food'],['other','Other']];
   function exLS(){ try{ return JSON.parse(localStorage.getItem('myapri-exp')||'{}')||{}; }catch(x){ return {}; } }
-  function exOn(){ var d={}; EXC.forEach(function(c){ d[c[0]]=true; }); return d; }
+  /* Armen 2026-12-07: a tick above each expense column; an unticked column is not counted as an expense (profit, KPIs) */
+  function exOn(){ var o=axLS('myapri-exon',{})||{}, d={}; EXC.forEach(function(c){ d[c[0]]=o[c[0]]!==false; }); return d; }
   function exWeb(y,m){ var t=0; admOrders().forEach(function(o){ if(!o.paid||!o.at) return; var d=new Date(o.at); if(d.getFullYear()===y&&d.getMonth()+1===m) t+=+String(o.total||0).replace(/[^\d.]/g,'')||0; }); return t; }
   function exMonth(y,m){ var r=HF.months.filter(function(x){ return x.y===y&&x.m===m; })[0]||{}, E=exLS()[y+'-'+m]||{}, f=r.y?Math.round(hfFood(r)):null;
     var rc={}; axLS('myapri-buys',[]).forEach(function(b){ var d=new Date(b.d+'T12:00:00'); if(d.getFullYear()===y&&d.getMonth()+1===m){ var c=b.c||'food'; rc[c]=(rc[c]||0)+(+b.a||0); } });
@@ -2527,10 +2528,10 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
       lbl={work:'Staff salaries',deliv:'Delivery & gas',rent:'Rent',food:'Food',own:'My salary',util:'Utilities',other:'Other'}, T={inc:0,p:0}, nd=new Date(), cm=nd.getFullYear()===y?nd.getMonth()+1:0;
     cols.forEach(function(c){ T[c[0]]=0; });
     var cell=function(m,k,v){ return '<td><input class="num'+(v['$'+k]?' ed':'')+'" type="number" inputmode="decimal" min="0" step="any" data-ex="'+y+'-'+m+'" data-exk="'+k+'" value="'+(v[k]!=null&&v[k]!==0?Math.round(v[k]):'')+'" aria-label="'+exMN(m)+' '+k+'">'+(v['r'+k]&&!v['$'+k]?'<small class="xt-rc" title="Receipts">🧾 +'+m2(Math.round(v['r'+k]))+'</small>':'')+'</td>'; };
-    var body=''; for(var m=1;m<=12;m++){ var v=exMonth(y,m), c=0; EXC.forEach(function(k){ c+=v[k[0]]||0; }); var p=(v.inc||0)-c, any=(v.inc||0)||c; T.inc+=v.inc||0; T.p+=p; cols.forEach(function(k){ T[k[0]]+=v[k[0]]||0; });
-      body+='<tr'+(m===cm?' class="cur"':'')+'><th scope="row">'+sp(MONS[m-1])+'</th>'+cell(m,'inc',v)+cols.map(function(k){ return cell(m,k[0],v); }).join('')+'<td class="num pr'+(p<0?' neg':'')+'">'+(any?m2(Math.round(p)):'')+'</td></tr>'; }
-    return '<div class="ax-card"><h2>'+sp('Month by month')+'</h2><div class="ax-tbl xt-w"><table class="xt"><thead><tr><th>'+sp('Month')+'</th><th class="inc">'+sp('Income')+'</th>'+cols.map(function(c){ return '<th>'+sp(lbl[c[0]])+'</th>'; }).join('')+'<th class="pr">'+sp('Profit')+'</th></tr></thead><tbody>'+body+'</tbody>'+
-      '<tfoot><tr><th scope="row">'+sp('Total')+'</th><td class="num">'+m2(Math.round(T.inc))+'</td>'+cols.map(function(c){ return '<td class="num">'+m2(Math.round(T[c[0]]))+'</td>'; }).join('')+'<td class="num pr'+(T.p<0?' neg':'')+'">'+m2(Math.round(T.p))+'</td></tr></tfoot></table></div>'+
+    var on=exOn(), body=''; for(var m=1;m<=12;m++){ var v=exMonth(y,m), c=0; EXC.forEach(function(k){ if(on[k[0]]) c+=v[k[0]]||0; }); var p=(v.inc||0)-c, any=(v.inc||0)||c; T.inc+=v.inc||0; T.p+=p; cols.forEach(function(k){ T[k[0]]+=v[k[0]]||0; });
+      body+='<tr'+(m===cm?' class="cur"':'')+'><th scope="row">'+sp(MONS[m-1])+'</th>'+cell(m,'inc',v)+cols.map(function(k){ var h=cell(m,k[0],v); return on[k[0]]?h:h.replace('<td>','<td class="xt-off">'); }).join('')+'<td class="num pr'+(p<0?' neg':'')+'">'+(any?m2(Math.round(p)):'')+'</td></tr>'; }
+    return '<div class="ax-card"><h2>'+sp('Month by month')+'</h2><div class="ax-tbl xt-w"><table class="xt"><thead><tr><th>'+sp('Month')+'</th><th class="inc">'+sp('Income')+'</th>'+cols.map(function(c){ return '<th'+(on[c[0]]?'':' class="xt-off"')+'><label class="xt-on" title="Count as an expense"><input type="checkbox" data-exon="'+c[0]+'"'+(on[c[0]]?' checked':'')+' aria-label="'+qzEsc(lbl[c[0]])+'"></label>'+sp(lbl[c[0]])+'</th>'; }).join('')+'<th class="pr">'+sp('Profit')+'</th></tr></thead><tbody>'+body+'</tbody>'+
+      '<tfoot><tr><th scope="row">'+sp('Total')+'</th><td class="num">'+m2(Math.round(T.inc))+'</td>'+cols.map(function(c){ return '<td class="num'+(on[c[0]]?'':' xt-off')+'">'+m2(Math.round(T[c[0]]))+'</td>'; }).join('')+'<td class="num pr'+(T.p<0?' neg':'')+'">'+m2(Math.round(T.p))+'</td></tr></tfoot></table></div>'+
       '<p class="tiny" style="margin:10px 0 0;font-size:13px">'+sp('Profit = income minus all expenses. Click a number to change it; clear it to go back to the automatic number. Changed numbers are highlighted.')+'</p></div>'; }
   /* receipts: each receipt adds to its column (food, gas…) in the month of its date */
   var RCC=[['food','Food'],['deliv','Delivery & gas'],['rent','Rent'],['util','Utilities'],['work','Staff salaries'],['other','Other']];
@@ -3168,6 +3169,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if((b=e.target.closest('[data-mw]'))){ ADX.mw=+b.dataset.mw; axRender(); return; }
     if((b=e.target.closest('[data-by-del]'))){ var B=axLS('myapri-buys',[]).filter(function(x){ return String(x.id)!==b.dataset.byDel; }); axSet('myapri-buys',B); axRender(); return; }
     if((b=e.target.closest('[data-ne-del]'))){ var pr=b.dataset.neDel.split('|'), MX=axLS('myapri-excl',{}); MX[pr[0]]=(MX[pr[0]]||[]).filter(function(x){ return x!==pr[1]; }); if(!MX[pr[0]].length) delete MX[pr[0]]; axSet('myapri-excl',MX); axRender(); return; }
+    if((b=e.target.closest('[data-exon]'))){ var eo=axLS('myapri-exon',{})||{}; eo[b.dataset.exon]=!!b.checked; axSet('myapri-exon',eo); axRender(); return; }
     if((b=e.target.closest('[data-pym]'))){ ADX.pym=+b.dataset.pym; ADX.pyy=ADX.fy||new Date().getFullYear(); axRender(); return; }
     if((b=e.target.closest('[data-fdm]'))){ var fm=+b.dataset.fdm, fy=ADX.fy||new Date().getFullYear(); if(ADX.fdm===fm&&ADX.fdy===fy){ ADX.fdm=-1; } else { ADX.fdm=fm; } ADX.fdy=fy; axRender(); return; }
     if((b=e.target.closest('[data-rc-m]'))){ ADX.rm=+b.dataset.rcM; ADX.ry=ADX.fy||new Date().getFullYear(); axRender(); return; }
