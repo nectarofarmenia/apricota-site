@@ -76,6 +76,7 @@ function cuLoose(n){n=String(n||"").trim().toLowerCase();if(!CU||!n)return null;
 function apriPaySplit(name,amt,pd,from,to,next){var e=cuLoose(name),D=e?cuDays(e):[];pd=String(pd||"").slice(0,10);
   D=from&&to?D.filter(function(d){return d>=from&&d<=to;}):D.filter(function(d){return d>=pd&&(!next||d<next);});
   if(!D.length)return [{d:pd,a:amt}];var per=amt/D.length;return D.map(function(d){return {d:d,a:per};});}
+window.apriPaySplit=apriPaySplit;
 function cuSet(n){if(!cuMemo[n]){var e=cuFind(n),o={};if(e)cuDays(e).forEach(function(x){o[x]=1;});cuMemo[n]=o;}return cuMemo[n];}
 /* several past customers share a first name ("Armine"); the shared list and extra payments mean the newest of them */
 var newestMemo=null;function newest(){if(newestMemo)return newestMemo;var m={};try{var H=JSON.parse(LS.getItem("apri-hf-cache")||"{}");(H.cust||[]).forEach(function(c){var h=c.hist||[],l=h.length?h[h.length-1][0]*100+h[h.length-1][1]:0;if(!m[c.name]||l>m[c.name].l)m[c.name]={l:l,p:c.phone};});}catch(e){}return newestMemo=m;}
@@ -2570,7 +2571,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     var by={}; P.forEach(function(p){ var k=String(p.n||'').trim().toLowerCase(); (by[k]=by[k]||[]).push(p); }), out=[];
     Object.keys(by).forEach(function(k){ var L=by[k].sort(function(a,b){ return a.pd<b.pd?-1:a.pd>b.pd?1:0; });
       L.forEach(function(p,i){ var nx=''; for(var j=i+1;j<L.length;j++){ if(L[j].pd>p.pd){ nx=L[j].pd; break; } }
-        apriPaySplit(p.n,p.a,p.pd,p.from,p.to,nx).forEach(function(q){ out.push({n:String(p.n||'—').trim(),d:q.d,a:q.a,src:p.src}); }); }); });
+        (window.apriPaySplit?window.apriPaySplit(p.n,p.a,p.pd,p.from,p.to,nx):[{d:p.pd,a:p.a}]).forEach(function(q){ out.push({n:String(p.n||'—').trim(),d:q.d,a:q.a,src:p.src}); }); }); });
     return out; }
   /* who paid for month m (each payment's share for the food days of that month), split by week; customers with food days but no payment are listed too */
   function axPayRows(y,m,PC){ var W=axPayWeeks(y,m), by={}, ym=y+'-'+String(m).padStart(2,'0'), wk=function(ds){ var t=new Date(String(ds).slice(0,10)+'T12:00:00'); if(isNaN(t)) return 0; for(var i=W.length-1;i>=0;i--){ if(t>=W[i][0]) return i; } return 0; },
