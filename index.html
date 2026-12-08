@@ -180,7 +180,37 @@ Storage.prototype.setItem=function(k,v){var r=orig.apply(this,arguments);
   else if(k==="myapri-acct"){var a=JSON.parse(v);if(a&&a.email&&!sent["a"+a.email]){mark("a"+a.email);post("signup",{name:a.name,email:a.email,phone:a.phone});}}
  }}catch(e){}return r;};
 })();</script>
-<style>#cardFields,.paywal,.paysep,#feeNote{display:none!important}</style></head><body>
+<style>#cardFields,.paywal,.paysep,#feeNote{display:none!important}</style>
+<style id="calmCss">
+/* 2026-12-08 calmer, more real look: flat buttons, light borders instead of heavy shadows, no floating decorations */
+html:root{--muted:#4B6460;--g3d:var(--green-btn);--g3d-sh:none;--card-sh:0 0 0 1px rgba(29,77,72,.09),0 2px 8px rgba(29,77,72,.05)}
+.view:not(#v-admin):not(#v-driver) .btn-green:hover,.view:not(#v-admin):not(#v-driver) .btn.primary:hover{background:var(--green-dark)!important}
+.hero-band .orb,.hero-art .fl,.hero-art .leaf{display:none!important}
+@media (hover:hover){#v-home .card.step:hover,#v-home .free:hover,#v-home .prog:hover{translate:none;box-shadow:var(--card-sh)}}
+html.pj .pz-r{translate:0 8px;transition:opacity .45s ease,translate .45s ease}
+.story{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;align-items:start;border-top:1px solid var(--line);padding-top:8px}
+.story-txt p{font-size:18px;line-height:1.65;color:var(--text);margin:14px 0 0;max-width:60ch}
+.story-txt .story-sig{margin-top:22px;color:var(--ink)}
+.story-facts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+.story-facts li{display:flex;flex-direction:column;gap:2px;padding:16px 0;border-bottom:1px solid var(--line)}
+.story-facts li b{font-size:22px;color:var(--ink)}
+.story-facts li span{color:var(--muted);font-size:15px}
+.story-facts a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.pack-list{list-style:none;margin:0;padding:0}
+.pack-list li{display:flex;flex-direction:column;gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
+.pack-list li:first-child{border-top:1px solid var(--line)}
+.pack-list b{color:var(--ink);font-size:18px}.pack-list span{color:var(--muted)}
+footer .base a+a{margin-left:0}
+.pl-deco{display:none!important}
+html:root .view .card.plan,html:root .view .card.plan.pl1,html:root .view .card.plan.pl2{background:#fff!important;border:1px solid var(--line)}
+html:root .view .card.plan.best{border:2px solid var(--green-btn)}
+html:root .hero .stats>div{transform:none;box-shadow:0 0 0 1px rgba(29,77,72,.1)}
+html:root .hero .stats>div:first-child{background:var(--green-btn)!important;box-shadow:none!important}
+@media (max-width:760px){.story{grid-template-columns:1fr;gap:18px}.story-txt p{font-size:17px}}
+</style>
+<script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false};</script>
+<script src="/a11y.js?v=1" defer></script>
+</head><body>
 <script>
 /* The site adapts to every screen: phone, foldable, tablet and computer (no phone frame on wide screens). */
 </script>
@@ -1560,7 +1590,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
         <div class="stats">
           <div><b>5</b><span>meals a day</span></div>
           <div><b class="num">1 · 2 · 4</b><span>week programs</span></div>
-          <div><b>Free</b><span>weight tracker</span></div>
+          <div><b>2019</b><span>cooking since</span></div>
         </div>
       </div>
       <div class="hero-art" id="heroArt">
@@ -1594,6 +1624,24 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     </div>
   </div>
 
+
+  <div class="wrap sec" id="story">
+    <div class="story">
+      <div class="story-txt">
+        <h2 class="h2">Our story</h2>
+        <p><span>We started in 2019 as Healthy Food USA: one kitchen in Glendale, cooking healthy meals for people who want to eat well and lose weight without cooking or counting every calorie.</span></p>
+        <p><span>Since then we cook breakfast, lunch, dinner and two snacks fresh every day in our own kitchen and bring them to your door for the next day. In 2026 we took a new name, Apricota. Only the name is new.</span></p>
+        <p class="story-sig"><b>Armen Sargsyan</b><span>, founder</span></p>
+      </div>
+      <ul class="story-facts">
+        <li><b>2019</b><span>cooking for our customers since</span></li>
+        <li><b>Glendale</b><span>our own kitchen, cooked fresh every day</span></li>
+        <li><b>5 meals</b><span>every day, delivered for the next day</span></li>
+        <li><a href="https://www.instagram.com/healthyfood.usa/" target="_blank" rel="noopener"><b>@healthyfood.usa</b></a><span>see our meals on Instagram</span></li>
+      </ul>
+    </div>
+  </div>
+
   <div style="background:var(--peach-soft)" id="programs" class="layer">
     <div class="wrap sec">
       <div class="prog-head">
@@ -1613,7 +1661,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
   <div class="wrap sec" id="menu">
     <h2 class="h2">This week’s featured meals</h2>
     <p class="lead">Cooked fresh every day in our kitchen in Glendale. Never frozen.</p>
-    <div class="feat" id="featRow"></div>
+    <div class="feat" id="featRow" tabindex="0" role="region" aria-label="This week’s featured meals"></div>
     <h2 class="h2" style="margin-top:56px">Explore our full menu</h2>
     <p class="lead">A 4-week rotating menu: 5 meals a day, a different day every day.</p>
     <div class="mfilters" id="mFilters" role="tablist" aria-label="Menu categories"></div>
@@ -1667,10 +1715,12 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     <div class="wrap sec grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px">
       <div>
         <h2 class="h2" style="font-size:34px">Packed to stay fresh</h2>
-        <p class="lead" style="margin-bottom:20px">Microwave-safe containers, no preservatives, delivered in a thermal bag.</p>
-        <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
-          <div class="photo" style="aspect-ratio:1;border-radius:18px">[Thermal bag]</div><div class="photo" style="aspect-ratio:1;border-radius:18px">[Meal boxes]</div><div class="photo" style="aspect-ratio:1;border-radius:18px">[Juices]</div>
-        </div>
+        <p class="lead" style="margin-bottom:12px">How your meals reach you. No preservatives.</p>
+        <ul class="pack-list">
+          <li><b>Microwave-safe boxes</b><span>Heat your meal right in its box.</span></li>
+          <li><b>Thermal bag</b><span>Keeps your meals cool on the way to your door.</span></li>
+          <li><b>Never frozen</b><span>Cooked fresh in our Glendale kitchen.</span></li>
+        </ul>
       </div>
       <div>
         <h2 class="h2" style="font-size:34px">Do we deliver to you?</h2>
@@ -2019,7 +2069,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     <div class="col"><b>Contact</b><a href="tel:+15155225555">Office · (515) 522-5555</a><a href="tel:+18885281312">Delivery · (888) 528-1312</a><a href="/apricota-en.vcf">📇 Save our number</a><a href="/apricota-hy.vcf" lang="hy">📇 Պահպանել մեր համարը</a><a href="mailto:hello@apricota.am">hello@apricota.am</a><a href="https://www.instagram.com/healthyfood.usa/" target="_blank" rel="noopener">Instagram · @healthyfood.usa</a></div>
     
   </div>
-  <div class="wrap base"><span>© 2026 Apricota. All rights reserved.</span><a href="/terms.html" style="color:inherit"><span>Terms &amp; Privacy</span></a><button type="button" class="ck-foot" data-ckopen="1"><span>Cookie settings</span></button><span>Preview · prices and photos are placeholders</span></div>
+  <div class="wrap base"><span>© 2026 Apricota. All rights reserved.</span><a href="/terms.html" style="color:inherit"><span>Terms &amp; Privacy</span></a><a href="/accessibility.html" style="color:inherit"><span>Accessibility</span></a><button type="button" class="ck-foot" data-ckopen="1"><span>Cookie settings</span></button><span>Preview · prices and photos are placeholders</span></div>
 </footer>
 
 <button class="totop" id="toTop" aria-label="Back to top" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -3291,6 +3341,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var box=document.getElementById('oQ'); if(!box||typeof A==='undefined') return;
     if(QZ.sent){ box.innerHTML='<h2>Questionnaire</h2><div class="note-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>Questionnaire saved. Choose your program and pay to start.</span></div><a href="#quiz" style="font-weight:800;text-decoration:none">Edit my answers</a>'; return; }
     var q=A.qv&&A.qv[A.qv.length-1];
+    if(q&&q.ini==='A.P.'&&q.date==='Oct 12, 2026 18:40') q=null; /* built-in sample, not this customer's answers */
     if(!q){ box.innerHTML='<h2>Questionnaire</h2><p style="margin:0;color:var(--muted)">Tell us about you so we can set your calories and portions.</p><a class="btn btn-green" href="#quiz">Fill in the questionnaire</a>'; return; }
     box.innerHTML='<h2>Questionnaire</h2>'+
       '<div class="sumrow" style="align-items:center"><span class="badge b-act"><span>Version</span> '+q.n+'</span><span class="tsub">'+q.date+' · <span>signed</span> <b>'+q.ini+'</b></span></div>'+
@@ -4187,7 +4238,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var ang=function(h,m){ return ((h%12)+m/60)/12*360; }, pt=function(a,r){ var t=(a-90)*Math.PI/180; return [100+r*Math.cos(t),100+r*Math.sin(t)]; };
     var ticks=''; for(var i=0;i<60;i++){ var hr=i%5===0, q=i%15===0, p1=pt(i*6,q?89:hr?91:93.5), p2=pt(i*6,96.5); ticks+='<line class="dc-mt'+(hr?' hr':'')+'" x1="'+p1[0].toFixed(2)+'" y1="'+p1[1].toFixed(2)+'" x2="'+p2[0].toFixed(2)+'" y2="'+p2[1].toFixed(2)+'"/>'; }
     var badges=M.map(function(x,k){ var p=pt(ang(x[0],x[1]),68); return '<g class="dc-m" data-k="'+k+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+')" role="button" tabindex="0" aria-label="'+x[3]+'"><circle class="dc-glow" r="15"/><circle class="dc-b" r="11.5"/><text y="4" text-anchor="middle" font-size="11.5">'+x[2]+'</text><g class="dc-ok" transform="translate(9 -9)"><circle r="5.5"/><path d="M-2.4 0l1.6 1.7 3.2-3.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>'; }).join('');
-    el.innerHTML='<div class="dc-bg" aria-hidden="true"><i></i><i></i><i></i></div><svg viewBox="0 0 200 200" class="dc-svg" aria-hidden="true"><defs><linearGradient id="dcArc" x1="0" x2="1"><stop offset="0" stop-color="#2E9E8E" stop-opacity=".25"/><stop offset="1" stop-color="#2E9E8E"/></linearGradient></defs>'+ticks+
+    el.innerHTML='<div class="dc-bg" aria-hidden="true"><i></i><i></i><i></i></div><svg viewBox="0 0 200 200" class="dc-svg" role="group" aria-label="Today’s meals"><defs><linearGradient id="dcArc" x1="0" x2="1"><stop offset="0" stop-color="#2E9E8E" stop-opacity=".25"/><stop offset="1" stop-color="#2E9E8E"/></linearGradient></defs>'+ticks+
       '<circle cx="100" cy="100" r="99" fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.95)" stroke-width="1.4"/><circle cx="100" cy="100" r="47" fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.95)" stroke-width="1"/>'+
       '<path id="dcDay" fill="none" stroke="url(#dcArc)" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>'+badges+
       '<g id="dcHand"><circle cx="100" cy="44" r="4.6" fill="#1F8075" stroke="#fff" stroke-width="2"/><circle class="dc-grab" cx="100" cy="44" r="15" fill="transparent"/></g></svg>'+
@@ -5459,6 +5510,28 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 ;(function(){var X={'Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, renewal reminders and pauses. Up to 35 messages a month. Message and data rates may apply. Reply STOP to opt out, HELP for help. Not required to order.':['Ուղարկեք ինձ SMS իմ ծրագրի մասին Apricota-ից՝ իմ նշած համարին. ամեն առաքումից հետո՝ ժամը և նկարը, ինչպես նաև մեկնարկ, երկարացման հիշեցում և դադար։ Ամսական մինչև 35 հաղորդագրություն։ Կարող են կիրառվել օպերատորի վճարներ։ STOP՝ դադարեցնել, HELP՝ օգնություն։ Պատվերի համար պարտադիր չէ։','Присылайте мне SMS о моей программе от Apricota на указанный номер: после каждой доставки — время и фото, а также старт, напоминание о продлении и паузы. До 35 сообщений в месяц. Может взиматься плата оператора. STOP — отписаться, HELP — помощь. Не обязательно для заказа.','Envíenme SMS sobre mi plan de Apricota al número que di: después de cada entrega, la hora y una foto, además del inicio, recordatorios de renovación y pausas. Hasta 35 mensajes al mes. Pueden aplicarse tarifas de mensajes y datos. Responde STOP para cancelar, HELP para ayuda. No es obligatorio para pedir.'],
 'SMS terms':['SMS պայմաններ','Условия SMS','Términos de SMS'],'Privacy':['Գաղտնիություն','Конфиденциальность','Privacidad'],'Terms & Privacy':['Պայմաններ և գաղտնիություն','Условия и конфиденциальность','Términos y privacidad'],}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={"Menu": ["Մենյու", "Меню", "Menú"], "4-week menu": ["4 շաբաթվա մենյու", "Меню на 4 недели", "Menú de 4 semanas"], "All 4 weeks of the Chef Apri menu: breakfast, lunch and dinner for every day. Then move dishes between days and weeks; the shopping lists follow.": ["Chef Apri-ի մենյուի բոլոր 4 շաբաթները՝ ամեն օրվա նախաճաշ, ճաշ և ընթրիք։ Հետո ուտեստները տեղափոխիր օրերի և շաբաթների միջև, գնումների ցուցակներն էլ կփոխվեն։", "Все 4 недели меню Chef Apri: завтрак, обед и ужин на каждый день. Затем переставляйте блюда между днями и неделями — списки закупок изменятся тоже.", "Las 4 semanas del menú de Chef Apri: desayuno, almuerzo y cena de cada día. Luego mueve platos entre días y semanas; las listas de compras cambian también."], "Create all weeks’ menus": ["Ստեղծել բոլոր շաբաթների մենյուները", "Создать меню всех недель", "Crear los menús de todas las semanas"], "Loading…": ["Բեռնվում է…", "Загрузка…", "Cargando…"], "Saving…": ["Պահպանվում է…", "Сохранение…", "Guardando…"], "Save": ["Պահպանել", "Сохранить", "Guardar"], "Tap a dish, then tap the place to move it: the two dishes swap, ingredients included. On a computer you can also drag. ✏️ changes the dish name and its shopping list. Save keeps it here; “Send to Chef Apri” changes Chef Apri’s menu and shopping lists.": ["Սեղմիր ուտեստի վրա, հետո սեղմիր այն տեղը, ուր ուզում ես տեղափոխել. երկու ուտեստները տեղերով կփոխվեն՝ բաղադրիչների հետ միասին։ Համակարգչով կարող ես նաև քաշել։ ✏️-ով փոխում ես ուտեստի անունը և գնումների ցուցակը։ «Պահպանել»-ը պահում է այստեղ, իսկ «Ուղարկել Chef Apri»-ն փոխում է Chef Apri-ի մենյուն և գնումների ցուցակները։", "Нажмите на блюдо, затем на место, куда его перенести: блюда поменяются местами вместе с ингредиентами. На компьютере можно перетаскивать. ✏️ меняет название блюда и список закупок. «Сохранить» хранит здесь, «Отправить в Chef Apri» меняет меню и списки закупок Chef Apri.", "Toca un plato y luego el lugar al que moverlo: los dos platos se intercambian, con sus ingredientes. En el ordenador también puedes arrastrar. ✏️ cambia el nombre del plato y su lista de compras. Guardar lo guarda aquí; «Enviar a Chef Apri» cambia su menú y listas de compras."], "tap where to move it": ["սեղմիր, թե ուր տեղափոխել", "нажмите, куда перенести", "toca dónde moverlo"], "bought": ["գնվում է", "закупка", "se compra"], "week": ["շաբաթ", "неделя", "semana"], "Sun": ["կիրակի", "вс", "dom"], "Tue": ["երեքշաբթի", "вт", "mar"], "Thu": ["հինգշաբթի", "чт", "jue"], "ingredients": ["բաղադրիչ", "ингр.", "ingredientes"], "shopping lists changed": ["գնումների ցուցակ փոխված", "списков закупок изменено", "listas de compras cambiadas"], "Reload from Chef Apri": ["Նորից բեռնել Chef Apri-ից", "Загрузить заново из Chef Apri", "Recargar desde Chef Apri"], "Saved. Chef Apri menu and shopping lists are updated.": ["Պահպանված է։ Chef Apri-ի մենյուն և գնումների ցուցակները թարմացվեցին։", "Сохранено. Меню и списки закупок в Chef Apri обновлены.", "Guardado. El menú y las listas de compras de Chef Apri están actualizados."], "Could not load the menu": ["Մենյուն չհաջողվեց բեռնել", "Не удалось загрузить меню", "No se pudo cargar el menú"], "Open Chef Apri as admin once, then try again.": ["Մեկ անգամ բացիր Chef Apri-ն ադմինի հաշվով, հետո նորից փորձիր։", "Откройте Chef Apri один раз как админ и попробуйте снова.", "Abre Chef Apri una vez como admin y vuelve a intentarlo."], "The menu was changed in Chef Apri meanwhile. Reload and try again.": ["Այս ընթացքում մենյուն փոխվել է Chef Apri-ում։ Նորից բեռնիր և փորձիր։", "Меню тем временем изменили в Chef Apri. Загрузите заново и повторите.", "El menú se cambió en Chef Apri mientras tanto. Recarga e inténtalo de nuevo."], "Sign in again, then try.": ["Նորից մուտք գործիր, հետո փորձիր։", "Войдите снова и повторите.", "Vuelve a iniciar sesión e inténtalo."], "Show all shopping lists": ["Բացել բոլոր գնումների ցուցակները", "Показать все списки закупок", "Mostrar todas las listas de compras"], "Hide all shopping lists": ["Փակել բոլոր գնումների ցուցակները", "Скрыть все списки закупок", "Ocultar todas las listas de compras"], "Shopping list": ["Գնումների ցուցակ", "Список закупок", "Lista de compras"], "Dish": ["Ուտեստ", "Блюдо", "Plato"], "Shopping list (one per line)": ["Գնումների ցուցակ (ամեն տողում մեկը)", "Список закупок (по одному в строке)", "Lista de compras (uno por línea)"], "Done": ["Պատրաստ է", "Готово", "Listo"], "Edit": ["Խմբագրել", "Изменить", "Editar"], "View": ["Տեսք", "Вид", "Vista"], "One week": ["Մեկ շաբաթ", "Одна неделя", "Una semana"], "Same day, 4 weeks": ["Նույն օրը՝ 4 շաբաթում", "Один день за 4 недели", "Mismo día, 4 semanas"], "All 4 weeks side by side": ["Բոլոր 4 շաբաթները կողք կողքի", "Все 4 недели рядом", "Las 4 semanas lado a lado"], "Highlight ingredient or dish": ["Նշել բաղադրիչ կամ ուտեստ (մի քանիսը՝ ստորակետով)", "Выделить ингредиент или блюдо", "Resaltar ingrediente o plato"], "Show": ["Ցույց տալ", "Показать", "Mostrar"], "All ingredients by frequency": ["Բոլոր բաղադրիչները ըստ հաճախականության", "Все ингредиенты по частоте", "Todos los ingredientes por frecuencia"], "Dim the rest": ["Մնացածը թույլ ցույց տալ", "Приглушить остальные", "Atenuar el resto"], "Clear": ["Մաքրել", "Очистить", "Borrar"], "days": ["օր", "дн.", "días"], "meals": ["կերակուր", "приёмов", "comidas"], "about every": ["մոտ ամեն", "примерно каждые", "aprox. cada"], "longest gap": ["ամենաերկար ընդմիջում", "самый длинный перерыв", "pausa más larga"], "Remove": ["Հանել", "Убрать", "Quitar"], "The number is how many of the 28 days have it. Tap to highlight.": ["Թիվը ցույց է տալիս, թե 28 օրից քանիսում կա։ Սեղմիր՝ նշելու համար։", "Число — в скольких из 28 дней он есть. Нажмите, чтобы выделить.", "El número indica en cuántos de los 28 días aparece. Toca para resaltar."], "Main ingredient (what the dish is chosen for, e.g. ձու)": ["Հիմնական բաղադրիչ (ինչի համար է ընտրված ուտեստը, օր.՝ ձու)", "Основной ингредиент (ради чего выбрано блюдо, напр. яйцо)", "Ingrediente principal (por qué se elige el plato, p. ej. huevo)"], "Look in": ["Որտեղ փնտրել", "Где искать", "Buscar en"], "Dish name + main ingredient": ["Ուտեստի անուն + հիմնական բաղադրիչ", "Название + основной ингредиент", "Nombre + ingrediente principal"], "Whole shopping list too": ["Նաև ամբողջ գնումների ցուցակում", "И во всём списке закупок", "También en toda la lista de compras"], "Compact": ["Կոմպակտ", "Компактно", "Compacto"], "Teach main ingredients": ["Սովորեցնել հիմնական բաղադրիչները", "Обучить: основные ингредиенты", "Enseñar ingredientes principales"], "Teaching": ["Սովորեցնում եմ", "Обучение", "Enseñando"], "Main ingredient": ["Հիմնական բաղադրիչ", "Основной ингредиент", "Ingrediente principal"], "Finish teaching": ["Ավարտել", "Завершить", "Terminar"], "Tap every dish where this is the main ingredient; tap again to remove. The same dish on other days gets it too, and new menus remember it.": ["Սեղմիր բոլոր այն ուտեստների վրա, որտեղ սա հիմնական բաղադրիչն է, նորից սեղմելով կհանես։ Նույն ուտեստը մյուս օրերում էլ կնշվի, և ծրագիրը կհիշի դա հաջորդ անգամների համար։", "Нажмите на все блюда, где это основной ингредиент; повторное нажатие убирает. То же блюдо в другие дни отметится тоже, и программа это запомнит.", "Toca cada plato donde este es el ingrediente principal; toca de nuevo para quitarlo. El mismo plato en otros días también se marca y el programa lo recordará."], "Write the ingredient (for example ձու), press OK, then tap the dishes on the menu.": ["Գրիր բաղադրիչը (օրինակ՝ ձու), սեղմիր OK, հետո սեղմիր մենյուի ուտեստների վրա։", "Напишите ингредиент (например, яйцо), нажмите OK, затем нажимайте на блюда в меню.", "Escribe el ingrediente (por ejemplo, huevo), pulsa OK y toca los platos del menú."], "Your unsaved changes were brought back. Press Save to keep them.": ["Չպահպանված փոփոխությունները վերականգնվեցին։ Սեղմիր «Պահպանել»՝ պահելու համար։", "Несохранённые изменения восстановлены. Нажмите «Сохранить», чтобы сохранить.", "Se recuperaron tus cambios sin guardar. Pulsa Guardar para conservarlos."], "unsaved changes": ["չպահպանված փոփոխություն", "несохранённых изменений", "cambios sin guardar"], "All saved": ["Ամեն ինչ պահպանված է", "Всё сохранено", "Todo guardado"], "Saved here, not in Chef Apri yet": ["Պահպանված է այստեղ, Chef Apri դեռ չի ուղարկվել", "Сохранено здесь, в Chef Apri ещё не отправлено", "Guardado aquí, aún no en Chef Apri"], "Reload": ["Թարմացնել", "Обновить", "Recargar"], "Back to Chef Apri’s menu": ["Վերադառնալ Chef Apri-ի մենյուին", "Вернуть меню Chef Apri", "Volver al menú de Chef Apri"], "Send to Chef Apri": ["Ուղարկել Chef Apri", "Отправить в Chef Apri", "Enviar a Chef Apri"], "Sending…": ["Ուղարկվում է…", "Отправка…", "Enviando…"], "Saved here. Chef Apri is not changed until you press “Send to Chef Apri”.": ["Պահպանված է այստեղ։ Chef Apri-ն չի փոխվի, քանի դեռ չես սեղմել «Ուղարկել Chef Apri»։", "Сохранено здесь. Chef Apri не изменится, пока не нажмёте «Отправить в Chef Apri».", "Guardado aquí. Chef Apri no cambia hasta que pulses «Enviar a Chef Apri»."], "Saved. Same as Chef Apri.": ["Պահպանված է։ Նույնն է, ինչ Chef Apri-ում։", "Сохранено. Совпадает с Chef Apri.", "Guardado. Igual que en Chef Apri."], "Back to Chef Apri’s menu.": ["Վերադարձվեց Chef Apri-ի մենյուն։", "Возвращено меню Chef Apri.", "Se volvió al menú de Chef Apri."], "Sent. Chef Apri menu and shopping lists are updated.": ["Ուղարկվեց։ Chef Apri-ի մենյուն և գնումների ցուցակները թարմացվեցին։", "Отправлено. Меню и списки закупок Chef Apri обновлены.", "Enviado. El menú y las listas de compras de Chef Apri están actualizados."], "Chef Apri’s menu changed after this was saved here. Sending will replace it with this version.": ["Այստեղ պահպանելուց հետո Chef Apri-ի մենյուն փոխվել է։ Ուղարկելիս այն կփոխարինվի այս տարբերակով։", "Меню Chef Apri изменилось после сохранения здесь. Отправка заменит его этой версией.", "El menú de Chef Apri cambió después de guardar aquí. Enviar lo reemplazará con esta versión."], "Taught main ingredients": ["Սովորեցրած հիմնական բաղադրիչներ", "Обученные основные ингредиенты", "Ingredientes principales enseñados"], "Main ingredients you taught. The number is how many meals have it. Tap to highlight.": ["Քո սովորեցրած հիմնական բաղադրիչները։ Թիվը ցույց է տալիս, թե քանի կերակուրում կա։ Սեղմիր՝ նշելու համար։", "Основные ингредиенты, которым вы обучили. Число — в скольких приёмах пищи. Нажмите, чтобы выделить.", "Ingredientes principales que enseñaste. El número es en cuántas comidas está. Toca para resaltar."], "Nothing taught yet. Use “Teach main ingredients” below.": ["Դեռ ոչինչ չես սովորեցրել։ Օգտվիր ներքևի «Սովորեցնել հիմնական բաղադրիչները» կոճակից։", "Пока ничего не обучено. Используйте «Обучить: основные ингредиенты» ниже.", "Aún no enseñaste nada. Usa «Enseñar ingredientes principales» abajo."], "Discard the changes?": ["Չեղարկե՞լ փոփոխությունները", "Отменить изменения?", "¿Descartar los cambios?"]}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
+"Our story":["Մեր պատմությունը","Наша история","Nuestra historia"],
+"We started in 2019 as Healthy Food USA: one kitchen in Glendale, cooking healthy meals for people who want to eat well and lose weight without cooking or counting every calorie.":["Մենք սկսել ենք 2019-ին՝ Healthy Food USA անունով. մեկ խոհանոց Գլենդելում, որտեղ առողջ ուտեստներ ենք պատրաստում նրանց համար, ով ուզում է ճիշտ սնվել և նիհարել՝ առանց ինքը եփելու կամ ամեն կալորիա հաշվելու։","Мы начали в 2019 году как Healthy Food USA: одна кухня в Глендейле, где мы готовим здоровую еду для тех, кто хочет правильно питаться и худеть, не готовя сам и не считая каждую калорию.","Empezamos en 2019 como Healthy Food USA: una cocina en Glendale que prepara comidas saludables para quienes quieren comer bien y bajar de peso sin cocinar ni contar cada caloría."],
+"Since then we cook breakfast, lunch, dinner and two snacks fresh every day in our own kitchen and bring them to your door for the next day. In 2026 we took a new name, Apricota. Only the name is new.":["Այդ օրվանից ամեն օր մեր խոհանոցում թարմ պատրաստում ենք նախաճաշ, ճաշ, ընթրիք և երկու թեթև ուտեստ ու հասցնում ձեր դուռը հաջորդ օրվա համար։ 2026-ին վերցրինք նոր անուն՝ Apricota։ Նոր է միայն անունը։","С тех пор мы каждый день готовим на своей кухне свежие завтрак, обед, ужин и два перекуса и привозим их к вашей двери на следующий день. В 2026 году мы взяли новое имя — Apricota. Новое только имя.","Desde entonces cocinamos cada día en nuestra propia cocina desayuno, almuerzo, cena y dos meriendas frescos, y los llevamos a tu puerta para el día siguiente. En 2026 tomamos un nombre nuevo, Apricota. Solo el nombre es nuevo."],
+", founder":[", հիմնադիր",", основатель",", fundador"],
+"Armen Sargsyan":["Արմեն Սարգսյան","Армен Саргсян","Armen Sargsyan"],
+"cooking for our customers since":["այս թվականից եփում ենք մեր հաճախորդների համար","с этого года готовим для наших клиентов","cocinando para nuestros clientes desde"],
+"Glendale":["Գլենդել","Глендейл","Glendale"],
+"our own kitchen, cooked fresh every day":["մեր սեփական խոհանոցը, ամեն օր թարմ","наша собственная кухня, свежее каждый день","nuestra propia cocina, fresco cada día"],
+"5 meals":["5 ուտեստ","5 приёмов пищи","5 comidas"],
+"every day, delivered for the next day":["ամեն օր, առաքվում է հաջորդ օրվա համար","каждый день, с доставкой на следующий день","cada día, entregadas para el día siguiente"],
+"see our meals on Instagram":["տեսեք մեր ուտեստները Instagram-ում","наши блюда в Instagram","mira nuestras comidas en Instagram"],
+"Microwave-safe boxes":["Միկրոալիքային վառարանում տաքացվող տուփեր","Контейнеры для микроволновки","Envases aptos para microondas"],
+"Heat your meal right in its box.":["Տաքացրեք ուտեստը հենց իր տուփի մեջ։","Разогревайте прямо в контейнере.","Calienta tu comida en su propio envase."],
+"Thermal bag":["Ջերմապայուսակ","Термосумка","Bolsa térmica"],
+"Keeps your meals cool on the way to your door.":["Ճանապարհին ուտեստները պահում է սառը։","Сохраняет блюда прохладными в пути.","Mantiene tus comidas frescas en el camino."],
+"Never frozen":["Երբեք սառեցված","Никогда не замораживаем","Nunca congelado"],
+"Cooked fresh in our Glendale kitchen.":["Թարմ պատրաստված մեր Գլենդելի խոհանոցում։","Свежее, с нашей кухни в Глендейле.","Cocinado fresco en nuestra cocina de Glendale."],
+"How your meals reach you. No preservatives.":["Ահա թե ինչպես են ուտեստները հասնում ձեզ։ Առանց կոնսերվանտների։","Как блюда приезжают к вам. Без консервантов.","Así llegan tus comidas. Sin conservantes."],
+"Accessibility":["Հասանելիություն","Доступность","Accesibilidad"]
+};for(var k in X){if(!D[k])D[k]=X[k];}})();
 function look(t){
   if(D[t]) return D[t][li];
   for(var i=0;i<P.length;i++){ var m=t.match(P[i][0]); if(m){ var r=P[i][1]; return typeof r==='function'? r(m) : t.replace(P[i][0], r[li]); } }
@@ -5503,8 +5576,8 @@ setLang(saved);
 })();
 </script>
 <script>
-/* 3D: hero tilt + parallax, card tilt */
-(function(){
+/* 3D: hero tilt + parallax, card tilt — turned off 2026-12-08 (calmer, more real look) */
+(function(){ return;
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches; if(reduce) return;
   var fine=window.matchMedia&&window.matchMedia('(pointer: fine)').matches;
   var stage=document.getElementById('heroStage'), art=document.getElementById('heroArt'), band=document.querySelector('.hero-band');
@@ -5759,7 +5832,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('pz-in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -8% 0px',threshold:.08});
     ioH=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('pz-on'); ioH.unobserve(e.target); } }); },{threshold:.2});
   }
-  function heads(again){
+  function heads(again){ return; /* word-by-word headings off (2026-12-08) */
     HEADS.forEach(function(h){ split(h); if(!h.classList.contains('pz-h')) return;
       if(!ioH){ h.classList.add('pz-on'); return; }
       if(again){ h.classList.remove('pz-on'); void h.offsetWidth; var r=h.getBoundingClientRect(); if(r.top<innerHeight&&r.bottom>0){ requestAnimationFrame(function(){ h.classList.add('pz-on'); }); return; } }
@@ -5767,7 +5840,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   }
 
   /* count-up for plain whole numbers */
-  function counts(){
+  function counts(){ return; /* count-up off (2026-12-08) */
     [].forEach.call(HOME.querySelectorAll('.stats b'),function(b){
       if(b.__pzc||b.children.length) return; var v=b.textContent.trim(); if(!/^\d{1,5}$/.test(v)) return; b.__pzc=1;
       var end=+v; if(reduce||!hasIO||end<2) return;
