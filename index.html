@@ -152,6 +152,7 @@ html,body{overflow-x:clip;overscroll-behavior-x:none}.bm-side{display:flex;flex-
 .pr-nm{display:flex;flex-direction:column}.pr-nm b{color:var(--ink)}.pr-nm small{color:var(--muted);font-size:12px}
 .pr-chips{display:flex;flex-wrap:wrap;gap:6px}.pr-chips>span{background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 1px #EFE6DC}
 body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #island,body:has(#medSheet:not([hidden])) #island,body:has(#mSheet:not([hidden])) #island,body:has(#stopSheet:not([hidden])) #island,body:has(#habSheet:not([hidden])) .totop,body:has(#habSheet:not([hidden])) .a-nav{display:none!important}
+.pr-soon{flex-direction:column;align-items:flex-start!important;gap:8px}.pr-sb{background:#FFE3D3;color:#8A3B1E;font-weight:800;font-size:12px;border-radius:99px;padding:4px 10px;letter-spacing:.03em}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -4064,7 +4065,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       {k:'weight',n:'Weight',v:wtNum(A.w[A.w.length-1]),s:U.wt==='kg'?'kg':'lbs',p:.47,c:'#1F8075'},
       {k:'workout',n:'Workouts',v:'1/'+((A.hl&&A.hl.wdays)?A.hl.wdays.length:3),s:'this week',p:1/Math.max(1,(A.hl&&A.hl.wdays)?A.hl.wdays.length:3),c:'#3FB6A8'},
       {k:'cycle',n:'Cycle',v:cycDay(),s:'day',p:cycDay()/28,c:'#FF8466'},
-      {k:'protein',n:'Protein',v:protNow()+'g',s:'of '+protTgt()+'g',p:protNow()/Math.max(1,protTgt()),c:'#1F8075'}
+      {k:'protein',n:'Protein',v:'—',s:'soon',p:0,c:'#1F8075'}
     ];
     var HM={}; H.forEach(function(h){ HM[h.k]=h; });
     if(A.rord){ var ri=A.rord.indexOf('recipe'); if(ri>=0) A.rord[ri]='mind'; } var hi=A.rhide.indexOf('recipe'); if(hi>=0) A.rhide[hi]='mind';
@@ -4163,14 +4164,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
             .then(function(j){ if(j.ok) done(({hy:'Անդորրագիրը ուղարկվեց՝ ',ru:'Квитанция отправлена на ',es:'Recibo enviado a '}[lg]||'Receipt sent to ')+j.to); else if(j.why==='signin') done('Sign in to get receipts by email'); else if(j.why==='limit') done('Too many receipts. Try again in an hour.'); else done('Couldn’t send the receipt. Please try again.'); })
             .catch(function(){ done('Couldn’t send the receipt. Please try again.'); }); }); }); }; });
     } else if(A.tab==='__prot'){
-      var rows=MEALS.map(function(m,i){ return [m[0],m[1],protG(i),!!A.eaten[i]]; }), tgt=rows.reduce(function(t,r){ return t+r[2]; },0), got=rows.reduce(function(t,r){ return t+(r[3]?r[2]:0); },0), pct=Math.min(1,got/tgt), C=2*Math.PI*52;
-      P.innerHTML='<div class="plist">'+
-        '<div class="prow pr-top"><svg viewBox="0 0 120 120" class="pr-ring" role="img" aria-label="Protein today"><circle cx="60" cy="60" r="52" fill="none" stroke="#E3EFEC" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="#1F8075" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="pr-big">'+got+' g</text><text x="60" y="78" text-anchor="middle" class="pr-sm">/ '+tgt+' g</text></svg>'+
-          '<div class="pr-txt"><b class="hh">Protein today</b><span class="tsub">Your plan gives about this much protein a day. Protein keeps you full and protects muscle while you lose weight.</span></div></div>'+
-        '<div class="prow" style="flex-direction:column;align-items:stretch;gap:8px"><b class="hh">From your meals</b>'+rows.map(function(r){ return '<div class="pr-row'+(r[3]?' on':'')+'"><span class="pr-ck" aria-hidden="true">'+(r[3]?'✓':'')+'</span><span class="pr-nm"><b>'+r[0]+'</b><small class="num">'+r[1]+'</small></span><b class="num">≈ '+r[2]+' g</b></div>'; }).join('')+
-          '<p class="tiny" style="margin:0">Tick meals as eaten on the Today tab. Grams are an estimate for your plan.</p></div>'+
-        '<div class="prow" style="flex-direction:column;align-items:stretch;gap:8px"><b class="hh">Good protein in our menu</b><div class="pr-chips"><span>🍗 <span>Chicken breast</span></span><span>🐟 <span>Salmon</span></span><span>🍤 <span>Shrimp</span></span><span>🥚 <span>Eggs</span></span><span>🥛 <span>Greek yogurt</span></span><span>🧀 <span>Cottage cheese</span></span><span>🫘 <span>Lentils and chickpeas</span></span></div></div>'+
-      '</div>';
+      P.innerHTML='<div class="plist"><div class="prow pr-soon"><span class="pr-sb">Coming soon</span><b class="hh">Protein from your meals</b><span class="tsub">We are calculating protein, calories, fat and carbs for every dish in our menu from the real recipes. Soon you will see here exactly how much protein you get each day.</span></div>'+
+        '<div class="prow" style="flex-direction:column;align-items:stretch;gap:8px"><b class="hh">Good protein in our menu</b><div class="pr-chips"><span>🍗 <span>Chicken breast</span></span><span>🐟 <span>Salmon</span></span><span>🍤 <span>Shrimp</span></span><span>🥚 <span>Eggs</span></span><span>🥛 <span>Greek yogurt</span></span><span>🧀 <span>Cottage cheese</span></span><span>🫘 <span>Lentils and chickpeas</span></span></div></div></div>';
     } else if(A.tab==='__q'){
       var QS=A.qv, cur=QS[QS.length-1], vw=A.qView==null?QS.length-1:A.qView, V=QS[vw], ed=!!A.qEdit, D=ed?A.qDraft:V.d;
       var QF=QFIELDS, QSC=QSECT, met=U.wt==='kg', cmU=U.len==='cm', both=U.wt==='both';
@@ -6107,6 +6102,12 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "Good protein in our menu":["Սպիտակուցով հարուստ մեր մենյուում","Белок в нашем меню","Proteína en nuestro menú"],
 "Chicken breast":["Հավի կրծքամիս","Куриная грудка","Pechuga de pollo"],"Salmon":["Սաղմոն","Лосось","Salmón"],"Shrimp":["Ծովախեցգետին","Креветки","Camarones"],"Eggs":["Ձու","Яйца","Huevos"],"Greek yogurt":["Հունական յոգուրտ","Греческий йогурт","Yogur griego"],"Cottage cheese":["Կաթնաշոռ","Творог","Requesón"],"Lentils and chickpeas":["Ոսպ և սիսեռ","Чечевица и нут","Lentejas y garbanzos"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
+}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"Coming soon":["Շուտով","Скоро","Próximamente"],
+"soon":["շուտով","скоро","pronto"],
+"Protein from your meals":["Սպիտակուցը ձեր ուտեստներից","Белок из ваших блюд","Proteína de tus comidas"],
+"We are calculating protein, calories, fat and carbs for every dish in our menu from the real recipes. Soon you will see here exactly how much protein you get each day.":["Մենք հաշվում ենք մեր մենյուի յուրաքանչյուր ճաշի սպիտակուցը, կալորիաները, ճարպերն ու ածխաջրերը՝ ըստ իրական բաղադրատոմսերի։ Շուտով այստեղ կտեսնեք, թե ամեն օր որքան սպիտակուց եք ստանում։","Мы рассчитываем белки, калории, жиры и углеводы каждого блюда по настоящим рецептам. Скоро здесь будет точно видно, сколько белка вы получаете в день.","Estamos calculando proteína, calorías, grasa y carbohidratos de cada plato con las recetas reales. Pronto verás aquí cuánta proteína recibes cada día."]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
