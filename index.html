@@ -65,6 +65,11 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .rem-l{display:flex;flex-direction:column;gap:2px}.rem-l b{color:var(--ink)}.rem-l small{font-size:12px;color:var(--muted);font-weight:600}
 .rem-pad{flex:none;width:40px;height:24px;border-radius:99px;background:#1F8075;display:grid;place-items:center;font-size:12px}
 .trk-s li{padding:0 1px;font-size:11px;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
+.ns-list{display:flex;flex-direction:column;gap:8px}
+.ns-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px #EFE6DC}
+.ns-row.lock{background:#F2FAF8}
+.ns-t{display:flex;flex-direction:column;gap:2px;min-width:0}.ns-t b{color:var(--ink)}.ns-t small{font-size:12px;color:var(--muted);font-weight:600}
+#habSheet>.sheet{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -3704,15 +3709,29 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       try{ localStorage.setItem('myapri-rhide',JSON.stringify(A.rhide)); }catch(e){} renderApp(); ringEditor(); }; });
     $('#rDone').onclick=closeHab;
   }
+  function notifSet(){
+    var H=A.hl||{rem:{}}; H.rem=H.rem||{};
+    function isOn(k){ return H.rem[k]!==false&&(!!H.rem[k]||k==='renew'||k==='weekly'); }
+    var L=[['meals','🍽','Meal times','When to eat each meal.'],['water','💧','Drink water','Glasses through the day.'],['meds','💊','Medicines','From My medicines.'],['workout','🏃','Workouts','On your workout days.'],['renew','📅','Plan start and renewal','Before your plan starts and 3 days before it ends.'],['weekly','📈','Weekly report','A short summary every week.']];
+    return '<div class="uplbl" id="setNotif" style="margin-top:6px">Notifications</div><div class="ns-list">'+
+      '<div class="ns-row lock"><span class="ns-t"><b><span aria-hidden="true">🚚</span> <span>Delivery updates</span></b><small>Required while you have deliveries: time, on the way, delivered. By text message.</small></span><span class="rem-pad" aria-label="Always on">🔒</span></div>'+
+      L.map(function(x){ var on=isOn(x[0]); return '<div class="ns-row"><span class="ns-t"><b><span aria-hidden="true">'+x[1]+'</span> <span>'+x[2]+'</span></b><small>'+x[3]+'</small></span><button type="button" class="sw'+(on?' on':'')+'" data-ns="'+x[0]+'" aria-pressed="'+on+'" aria-label="'+x[2]+'"><i></i></button></div>'; }).join('')+
+      '</div><div class="form2"><label class="f">Wake up<input type="time" id="nsWake" value="'+(H.wake||'07:00')+'"></label><label class="f">Go to sleep<input type="time" id="nsSleep" value="'+(H.sleep||'23:00')+'"></label></div>'+
+      '<p class="tiny" style="margin:0">Phone notifications for the other reminders are coming soon. Your choices are saved now.</p>';
+  }
   function settingsSheet(){
     $('#habT').textContent='Settings';
     var mode=(U.len==='in'&&U.wt==='lb')?'imp':(U.len==='cm'&&U.wt==='kg')?'met':'both';
     $('#habBody').innerHTML='<div class="uplbl">Units</div><div class="seg" id="setSeg">'+[['imp','in · lb'],['met','cm · kg'],['both','both']].map(function(u){ return '<button type="button" data-su="'+u[0]+'" class="'+(u[0]===mode?'on':'')+'">'+u[1]+'</button>'; }).join('')+'</div>'+
       '<p class="tiny" style="margin:0">Changes weight and body measurements everywhere in my Apricota.</p>'+
+      notifSet()+
       '<div class="uplbl" style="margin-top:6px">Progress</div><button type="button" class="btn btn-line" id="setShare" style="width:100%">Share progress</button>'+
       '<button type="button" class="btn btn-green" id="setDone" style="width:100%">Done</button>';
     $$('[data-su]').forEach(function(b){ b.onclick=function(){ setUnits('all',b.dataset.su); settingsSheet(); toast('Units saved'); }; });
     $('#setShare').onclick=function(){ toast('A progress card to share on Instagram'); };
+    $$('[data-ns]').forEach(function(b){ b.onclick=function(){ var H=A.hl, k=b.dataset.ns, on=!(H.rem[k]!==false&&(H.rem[k]||k==='renew'||k==='weekly')); H.rem[k]=on; saveHL(); settingsSheet(); if(A.tab==='health') renderApp(); var n=document.getElementById('setNotif'), sh=document.querySelector('#habSheet>.sheet'); if(n&&sh) sh.scrollTop=Math.max(0,n.offsetTop-40); }; });
+    if($('#nsWake')) $('#nsWake').onchange=function(){ A.hl.wake=this.value||'07:00'; saveHL(); if(A.tab==='health') renderApp(); };
+    if($('#nsSleep')) $('#nsSleep').onchange=function(){ A.hl.sleep=this.value||'23:00'; saveHL(); if(A.tab==='health') renderApp(); };
     $('#setDone').onclick=closeHab;
   }
   function openHab(k){ habTarget=null; habK=k; if(k==='rings') ringEditor(); else if(k==='settings') settingsSheet(); else habBody(); $('#habSheet').hidden=false; }
@@ -4124,11 +4143,11 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       var dueS=('0'+(due.getMonth()+1)).slice(-2)+'/'+('0'+due.getDate()).slice(-2)+'/'+due.getFullYear();
       P.innerHTML='<div class="plist">'+
         /* reminders */
-        '<div class="prow hcard"><div class="sumrow" style="align-items:center"><b class="hh">Reminders</b><button type="button" class="rem-set'+(A.remSet?' on':'')+'" id="hRemSet" aria-expanded="'+(!!A.remSet)+'">⚙ <span>Settings</span></button></div>'+
+        '<div class="prow hcard"><div class="sumrow" style="align-items:center"><b class="hh">Reminders</b><button type="button" class="rem-set" id="hRemSet" aria-haspopup="dialog">⚙ <span>Settings</span></button></div>'+
           '<div class="rem-lock"><span class="rem-l">🚚 <b>Delivery updates</b><small>Always on while you have deliveries: time, on the way, delivered.</small></span><span class="rem-pad" aria-label="Always on">🔒</span></div>'+
           trkCard()+
-          (A.remSet?'':'<p class="tiny" style="margin:0"><span>On:</span> '+[['meals','Meal times'],['water','Drink water'],['meds','Medicines'],['workout','Workouts']].filter(function(x){ return HL.rem[x[0]]; }).map(function(x){ return '<span>'+x[1]+'</span>'; }).join(', ')+'</p>')+
-          (A.remSet?'<div class="rem-body">':'<div class="rem-body" hidden>')+
+          ('<p class="tiny" style="margin:0"><span>On:</span> '+[['meals','Meal times'],['water','Drink water'],['meds','Medicines'],['workout','Workouts'],['renew','Plan start and renewal'],['weekly','Weekly report']].filter(function(x){ return HL.rem[x[0]]!==false&&(HL.rem[x[0]]||x[0]==='renew'||x[0]==='weekly'); }).map(function(x){ return '<span>'+x[1]+'</span>'; }).join(', ')+'</p>')+
+          '<div class="rem-body" hidden>'+
           '<div class="form2"><label class="f">Wake up<input type="time" id="hWake" value="'+HL.wake+'"></label><label class="f">Go to sleep<input type="time" id="hSleep" value="'+HL.sleep+'"></label></div>'+
           '<div class="swrow"><span>Meal times</span>'+sw('meals',HL.rem.meals)+'</div>'+
           (HL.rem.meals?'<div class="chips">'+mealT.map(function(t,i){ return '<span class="tchip"><b class="num">'+tm(t)+'</b> <span>'+MN[i]+'</span></span>'; }).join('')+'</div>':'')+
@@ -4136,7 +4155,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
           (HL.rem.water?'<div class="tiny"><span>Your daily water:</span> <b class="num">'+ml.toLocaleString('en-US')+' ml</b> · <b class="num">'+gl+'</b> <span>glasses</span></div><div class="chips">'+wT.map(function(t){ return '<span class="tchip num">'+tm(t)+'</span>'; }).join('')+'</div>':'')+
           '<div class="swrow"><span>Medicines</span>'+sw('meds',HL.rem.meds)+'</div>'+
           '<div class="swrow"><span>Workouts</span>'+sw('workout',HL.rem.workout)+'</div>'+
-          '</div><p class="tiny">On iPhone, add my Apricota to your Home Screen to get reminders.</p></div>'+
+          '</div></div>'+
         /* medicines */
         '<div class="prow hcard"><div class="sumrow" style="align-items:center"><b class="hh">My medicines</b><span class="badge b-act"><span class="num">'+tk+' / '+tt+'</span> <span>today</span></span></div>'+
           (medRows||'<p class="tiny">No medicines yet.</p>')+
@@ -4220,7 +4239,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     }
     A.tab=realTab;
   }
-  document.addEventListener('click',function(e){ var rb=e.target.closest&&e.target.closest('#hRemSet'); if(!rb) return; e.preventDefault(); e.stopPropagation(); A.remSet=!A.remSet; renderApp(); var nb=document.getElementById('hRemSet'); if(nb){ try{ nb.focus({preventScroll:true}); }catch(x){} } },true);
+  document.addEventListener('click',function(e){ var rb=e.target.closest&&e.target.closest('#hRemSet'); if(!rb) return; e.preventDefault(); e.stopPropagation(); openHab('settings'); setTimeout(function(){ var n=document.getElementById('setNotif'), sh=document.querySelector('#habSheet>.sheet'); if(n&&sh) sh.scrollTop=Math.max(0,n.offsetTop-40); },60); },true);
   $$('#aTabs button').forEach(function(b){ b.onclick=function(){ if(A.tab===b.dataset.tab&&!A.focus) return; A.focus=null; A.tab=b.dataset.tab; navPush(); renderApp(); }; });
   $('#aChartBtn').onclick=$('#aDash').onclick=$('#aAvatarBtn').onclick=function(){ var o=A.tab; A.tab='progress'; if(o!=='progress') navPush(); else navPush(); renderApp(); $('#aTabs').scrollIntoView({behavior:'smooth',block:'start'}); };
   function openSheet(){ A.draft=A.w[A.w.length-1]; $('#sVal').textContent=wtNum(A.draft); $('#sUnit').textContent=U.wt==='kg'?'kg':'lbs'; $('#aSheet').hidden=false; $('#sSave').focus(); }
@@ -5824,6 +5843,20 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "Always on while you have deliveries: time, on the way, delivered.":["Միշտ միացված է, քանի դեռ առաքում ունեք՝ ժամը, ճանապարհին է, առաքված է։","Всегда включены, пока есть доставки: время, в пути, доставлено.","Siempre activos mientras tengas entregas: hora, en camino, entregado."],
 "Always on":["Միշտ միացված","Всегда включено","Siempre activo"],
 "On:":["Միացված են՝","Включены:","Activos:"]
+}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"Notifications":["Ծանուցումներ","Уведомления","Notificaciones"],
+"Required while you have deliveries: time, on the way, delivered. By text message.":["Պարտադիր է, քանի դեռ առաքում ունեք՝ ժամը, ճանապարհին է, առաքված է։ SMS-ով։","Обязательно, пока есть доставки: время, в пути, доставлено. По SMS.","Obligatorio mientras tengas entregas: hora, en camino, entregado. Por SMS."],
+"When to eat each meal.":["Ամեն ուտելու ժամը։","Когда есть каждый приём пищи.","Cuándo comer cada comida."],
+"Glasses through the day.":["Բաժակներ ամբողջ օրվա ընթացքում։","Стаканы в течение дня.","Vasos durante el día."],
+"From My medicines.":["«Իմ դեղերը» բաժնից։","Из раздела «Мои лекарства».","Desde Mis medicinas."],
+"On your workout days.":["Ձեր մարզման օրերին։","В дни тренировок.","En tus días de ejercicio."],
+"Plan start and renewal":["Ծրագրի սկիզբ և երկարաձգում","Начало и продление программы","Inicio y renovación del plan"],
+"Before your plan starts and 3 days before it ends.":["Ծրագրի սկսվելուց առաջ և ավարտից 3 օր առաջ։","Перед началом программы и за 3 дня до конца.","Antes de que empiece tu plan y 3 días antes de que termine."],
+"Weekly report":["Շաբաթական հաշվետվություն","Отчёт за неделю","Informe semanal"],
+"A short summary every week.":["Կարճ ամփոփում ամեն շաբաթ։","Короткий итог каждую неделю.","Un resumen corto cada semana."],
+"Phone notifications for the other reminders are coming soon. Your choices are saved now.":["Մնացած հիշեցումների ծանուցումները հեռախոսում շուտով կաշխատեն։ Ձեր ընտրությունն արդեն պահպանված է։","Уведомления на телефон для остальных напоминаний скоро заработают. Ваш выбор уже сохранён.","Las notificaciones en el teléfono para los demás recordatorios llegarán pronto. Tu elección ya está guardada."],
+"Plan start and renewal ":["Ծրագրի սկիզբ և երկարաձգում","Начало и продление программы","Inicio y renovación del plan"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
