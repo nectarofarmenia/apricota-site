@@ -3868,9 +3868,17 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
           return '<details class="ord"'+(i===0?' open':'')+'><summary><span class="ordl"><b>'+o.prog+' · '+o.len+'</b><span class="tsub"><span>Ordered</span> '+o.od+' · <span class="num">#'+o.no+'</span></span></span><span class="ordr"><b class="num">$'+o.amt.toLocaleString('en-US')+'</b><span class="badge '+(act?'b-act':'b-pause')+'">'+(act?'Active':'Completed')+'</span></span></summary>'+
             (act?'<div class="obar"><i style="width:'+Math.round(o.done/o.days*100)+'%"></i></div><p class="tiny" style="margin:0"><span>Day</span> '+o.done+' / '+o.days+'</p>':'')+
             '<div class="orows"><div><span>Dates</span><b class="num">'+o.from+' – '+o.to+'</b></div><div><span>People</span><b class="num">'+o.ppl+'</b></div><div><span>Meals delivered</span><b class="num">'+(o.done*5)+'</b></div><div><span>Paid with</span><b>'+o.pay+'</b></div></div>'+
-            '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" data-rcpt="'+o.no+'" style="min-height:40px;padding:0 14px;font-size:13px">Receipt</button>'+(act?'':'<a class="btn btn-green" href="#order" style="min-height:40px;padding:0 14px;font-size:13px">Order again</a>')+'</div></details>'; }).join('')+
+            '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-line" data-rcpt="'+o.no+'" style="min-height:40px;padding:0 14px;font-size:13px"><span>✉ Email receipt</span></button>'+(act?'':'<a class="btn btn-green" href="#order" style="min-height:40px;padding:0 14px;font-size:13px">Order again</a>')+'</div></details>'; }).join('')+
         '<a class="btn btn-peach" href="#order" style="width:100%">Renew program</a></div>';
-      $$('[data-rcpt]',P).forEach(function(b){ b.onclick=function(){ toast('Receipt #'+b.dataset.rcpt+' sent to your email'); }; });
+      $$('[data-rcpt]',P).forEach(function(b){ b.onclick=function(){ var o=OR.filter(function(x){ return x.no===b.dataset.rcpt; })[0]; if(!o||b.disabled) return;
+        var lg='en'; try{ lg=localStorage.getItem('myapri-lang')||'en'; }catch(x){}
+        var lbl=b.innerHTML; b.disabled=true; b.textContent='…';
+        var done=function(msg){ b.disabled=false; b.innerHTML=lbl; toast(msg); };
+        mbClient(function(sb){ sb.auth.getSession().then(function(r){ var ses=r.data&&r.data.session; if(!ses){ done('Sign in to get receipts by email'); return; }
+          fetch('/api/receipt.php',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+ses.access_token},body:JSON.stringify({lang:lg,o:{no:o.no,od:o.od,prog:o.prog,len:o.len,from:o.from,to:o.to,ppl:o.ppl,pay:o.pay,amt:o.amt}})})
+            .then(function(x){ return x.json().catch(function(){ return {ok:false}; }); })
+            .then(function(j){ if(j.ok) done(({hy:'Անդորրագիրը ուղարկվեց՝ ',ru:'Квитанция отправлена на ',es:'Recibo enviado a '}[lg]||'Receipt sent to ')+j.to); else if(j.why==='signin') done('Sign in to get receipts by email'); else if(j.why==='limit') done('Too many receipts. Try again in an hour.'); else done('Couldn’t send the receipt. Please try again.'); })
+            .catch(function(){ done('Couldn’t send the receipt. Please try again.'); }); }); }); }; });
     } else if(A.tab==='__q'){
       var QS=A.qv, cur=QS[QS.length-1], vw=A.qView==null?QS.length-1:A.qView, V=QS[vw], ed=!!A.qEdit, D=ed?A.qDraft:V.d;
       var QF=QFIELDS, QSC=QSECT, met=U.wt==='kg', cmU=U.len==='cm', both=U.wt==='both';
@@ -5647,6 +5655,12 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "Last program":["Վերջին ծրագիր","Последняя программа","Último programa"],
 "End":["Ավարտ","Конец","Fin"],
 "Programs taken":["Ծրագրեր","Программы","Programas"]
+}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"✉ Email receipt":["✉ Ուղարկել անդորրագիրը","✉ Квитанция на почту","✉ Enviar recibo"],
+"Sign in to get receipts by email":["Մուտք գործեք, որ անդորրագիրը ստանաք էլ. փոստով","Войдите, чтобы получить квитанцию на почту","Inicia sesión para recibir el recibo por correo"],
+"Too many receipts. Try again in an hour.":["Չափից շատ անդորրագրեր։ Փորձեք մեկ ժամից։","Слишком много квитанций. Попробуйте через час.","Demasiados recibos. Inténtalo en una hora."],
+"Couldn’t send the receipt. Please try again.":["Չհաջողվեց ուղարկել անդորրագիրը։ Փորձեք կրկին։","Не удалось отправить квитанцию. Попробуйте ещё раз.","No se pudo enviar el recibo. Inténtalo de nuevo."]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
