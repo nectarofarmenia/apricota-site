@@ -59,6 +59,12 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .msg-in button:disabled,.msg-quick button:disabled{opacity:.5;cursor:default}
 .msg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #island .msg-dot{position:absolute;top:8px;right:14px;width:9px;height:9px;border-radius:50%;background:#E4572E}
+.rem-set{min-height:36px;padding:0 12px;border-radius:99px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px #EFE6DC;font:800 13px var(--body);color:var(--ink);cursor:pointer}
+.rem-set.on{background:#1F8075;color:#fff;box-shadow:none}
+.rem-lock{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:inset 0 0 0 1px #EFE6DC}
+.rem-l{display:flex;flex-direction:column;gap:2px}.rem-l b{color:var(--ink)}.rem-l small{font-size:12px;color:var(--muted);font-weight:600}
+.rem-pad{flex:none;width:40px;height:24px;border-radius:99px;background:#1F8075;display:grid;place-items:center;font-size:12px}
+.trk-s li{padding:0 1px;font-size:11px;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -1108,8 +1114,8 @@ body.ringdrag{cursor:grabbing;-webkit-user-select:none;user-select:none}
 
 /* cycle calendar + log */
 .cal3 .cd3{aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--muted);background:#fff}
-.cd3.pa{background:#FF8466;color:#fff}.cd3.pp{box-shadow:inset 0 0 0 2px #FF8466;color:#C2410C}.cd3.fe{background:#CFEFEA;color:var(--ink)}.cd3.ov{background:#3FB6A8;color:#fff}
-.cd3.today{outline:3px solid var(--ink);outline-offset:-3px;color:var(--ink);font-weight:900}.cd3.pa.today,.cd3.ov.today{color:#fff}
+.cd3.pa{background:#FF8466;color:#3A1A10}.cd3.pp{box-shadow:inset 0 0 0 2px #FF8466;color:#C2410C}.cd3.fe{background:#CFEFEA;color:var(--ink)}.cd3.ov{background:#3FB6A8;color:#0F2F2B}
+.cd3.today{outline:3px solid var(--ink);outline-offset:-3px;color:var(--ink);font-weight:900}.cd3.pa.today,.cd3.ov.today{color:#0F2F2B}
 .ctbl{background:#fff;border-radius:14px;overflow:hidden}
 .ctbl table{min-width:0;width:100%}.ctbl th{padding:8px 10px;font-size:11px}.ctbl td{padding:9px 10px;font-size:14px;color:var(--ink)}
 .ctbl td .lnk{padding:0;font-size:18px;text-decoration:none}
@@ -4118,7 +4124,11 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       var dueS=('0'+(due.getMonth()+1)).slice(-2)+'/'+('0'+due.getDate()).slice(-2)+'/'+due.getFullYear();
       P.innerHTML='<div class="plist">'+
         /* reminders */
-        '<div class="prow hcard"><div class="sumrow" style="align-items:center"><b class="hh">Reminders</b><span class="badge b-act">'+'<span>On</span></span></div>'+
+        '<div class="prow hcard"><div class="sumrow" style="align-items:center"><b class="hh">Reminders</b><button type="button" class="rem-set'+(A.remSet?' on':'')+'" id="hRemSet" aria-expanded="'+(!!A.remSet)+'">⚙ <span>Settings</span></button></div>'+
+          '<div class="rem-lock"><span class="rem-l">🚚 <b>Delivery updates</b><small>Always on while you have deliveries: time, on the way, delivered.</small></span><span class="rem-pad" aria-label="Always on">🔒</span></div>'+
+          trkCard()+
+          (A.remSet?'':'<p class="tiny" style="margin:0"><span>On:</span> '+[['meals','Meal times'],['water','Drink water'],['meds','Medicines'],['workout','Workouts']].filter(function(x){ return HL.rem[x[0]]; }).map(function(x){ return '<span>'+x[1]+'</span>'; }).join(', ')+'</p>')+
+          (A.remSet?'<div class="rem-body">':'<div class="rem-body" hidden>')+
           '<div class="form2"><label class="f">Wake up<input type="time" id="hWake" value="'+HL.wake+'"></label><label class="f">Go to sleep<input type="time" id="hSleep" value="'+HL.sleep+'"></label></div>'+
           '<div class="swrow"><span>Meal times</span>'+sw('meals',HL.rem.meals)+'</div>'+
           (HL.rem.meals?'<div class="chips">'+mealT.map(function(t,i){ return '<span class="tchip"><b class="num">'+tm(t)+'</b> <span>'+MN[i]+'</span></span>'; }).join('')+'</div>':'')+
@@ -4126,7 +4136,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
           (HL.rem.water?'<div class="tiny"><span>Your daily water:</span> <b class="num">'+ml.toLocaleString('en-US')+' ml</b> · <b class="num">'+gl+'</b> <span>glasses</span></div><div class="chips">'+wT.map(function(t){ return '<span class="tchip num">'+tm(t)+'</span>'; }).join('')+'</div>':'')+
           '<div class="swrow"><span>Medicines</span>'+sw('meds',HL.rem.meds)+'</div>'+
           '<div class="swrow"><span>Workouts</span>'+sw('workout',HL.rem.workout)+'</div>'+
-          '<p class="tiny">On iPhone, add my Apricota to your Home Screen to get reminders.</p></div>'+
+          '</div><p class="tiny">On iPhone, add my Apricota to your Home Screen to get reminders.</p></div>'+
         /* medicines */
         '<div class="prow hcard"><div class="sumrow" style="align-items:center"><b class="hh">My medicines</b><span class="badge b-act"><span class="num">'+tk+' / '+tt+'</span> <span>today</span></span></div>'+
           (medRows||'<p class="tiny">No medicines yet.</p>')+
@@ -4178,6 +4188,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
         '</div>';
       function upd(){ saveHL(); renderApp(); }
       $$('[data-sw]',P).forEach(function(b){ b.onclick=function(){ var k=b.dataset.sw; if(k==='women'||k==='preg') HL[k]=!HL[k]; else HL.rem[k]=!HL.rem[k]; upd(); }; });
+      if($('#hRemSet')) $('#hRemSet').onclick=function(){ A.remSet=!A.remSet; renderApp(); };
+      setTimeout(function(){ $$('.swrow',P).forEach(function(r){ var b=r.querySelector('.sw'), l=r.firstElementChild; if(b&&l&&l!==b) b.setAttribute('aria-label',l.textContent.trim()); }); },0);
       $('#hWake').onchange=function(){ HL.wake=this.value||'07:00'; upd(); }; $('#hSleep').onchange=function(){ HL.sleep=this.value||'23:00'; upd(); };
       $$('[data-dose]',P).forEach(function(b){ b.onclick=function(){ var key=b.dataset.dose, i=+key.split('-')[0], m=A.meds[i]; if(A.taken[key]){ delete A.taken[key]; m.stock+=m.q; } else { A.taken[key]=1; m.stock=Math.max(0,m.stock-m.q); toast(m.name+' ✓'); } saveMeds(); renderApp(); }; });
       $$('[data-delmed]',P).forEach(function(b){ b.onclick=function(){ A.meds.splice(+b.dataset.delmed,1); A.taken={}; saveMeds(); renderApp(); toast('Medicine removed'); }; });
@@ -5771,7 +5783,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "Expected around":["Ակնկալվում է մոտ","Ожидается около","Llega sobre las"],
-"On the way":["Ճանապարհին","В пути","En camino"],
+"On the way":["Ճամփին","В пути","En camino"],
 "You’re next":["Հաջորդը դուք եք","Вы следующий","Eres el siguiente"],
 "stop before you":["կանգառ ձեզնից առաջ","остановка до вас","parada antes de ti"],
 "stops before you":["կանգառ ձեզնից առաջ","остановки до вас","paradas antes de ti"],
@@ -5779,7 +5791,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "based on your last":["ըստ ձեր վերջին","по последним","según tus últimas"],
 "deliveries":["առաքումների","доставкам","entregas"],
 "Ready":["Պատրաստ","Готово","Listo"],
-"Almost there":["Մոտենում է","Почти у вас","Casi llega"],
+"Almost there":["Մոտ է","Почти у вас","Casi llega"],
 "Delivered":["Առաքված","Доставлено","Entregado"],
 "Sample":["Օրինակ","Пример","Ejemplo"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
@@ -5806,6 +5818,12 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "Hi! Your plan starts tomorrow. Delivery is between 3 and 10 pm. 🍽":["Բարև։ Ձեր ծրագիրը սկսվում է վաղը։ Առաքումը 15:00–22:00։ 🍽","Привет! Ваша программа начинается завтра. Доставка с 15:00 до 22:00. 🍽","¡Hola! Tu plan empieza mañana. La entrega es entre 3 y 10 pm. 🍽"],
 "Great, thank you! Can you leave it at the door?":["Շատ լավ, շնորհակալություն։ Կարո՞ղ եք թողնել դռան մոտ։","Отлично, спасибо! Можно оставить у двери?","¡Genial, gracias! ¿Pueden dejarlo en la puerta?"],
 "Delivered ✓ Left at the door.":["Առաքված է ✓ Թողել ենք դռան մոտ։","Доставлено ✓ Оставили у двери.","Entregado ✓ Lo dejamos en la puerta."]
+}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"Delivery updates":["Առաքման մասին ծանուցումներ","Уведомления о доставке","Avisos de entrega"],
+"Always on while you have deliveries: time, on the way, delivered.":["Միշտ միացված է, քանի դեռ առաքում ունեք՝ ժամը, ճանապարհին է, առաքված է։","Всегда включены, пока есть доставки: время, в пути, доставлено.","Siempre activos mientras tengas entregas: hora, en camino, entregado."],
+"Always on":["Միշտ միացված","Всегда включено","Siempre activo"],
+"On:":["Միացված են՝","Включены:","Activos:"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
