@@ -101,6 +101,15 @@ window.apriCuApply=function(L){var CH=[];
       var hf={name:e.n,phone:P,city:"",addr:"",hist:[[+f.slice(0,4),+f.slice(5,7),[0,0,0,0,0],p]],total:0,pair:p>1,fromCu:1};
       L.push({id:"cu"+(ph||e.n),hf:hf,name:e.n,city:"",phone:P,addr:"",prog:"",people:p,days:0,day:0,start:e.start||f,status:D.some(function(x){return x>=today();})?"active":"past",size:e.size||"M",excl:[],flags:[],total:0,pay:"",paid:true,demo:false,
         first:+f.slice(0,4)*100+(+f.slice(5,7)),last:+l.slice(0,4)*100+(+l.slice(5,7)),at:f});});}try{CH=JSON.parse(LS.getItem("myapri-charges")||"[]")||[];}catch(e){}
+  /* one customer = one row: book records that share the customer's phone or second phone (Chef Apri) are joined into
+     the newest one (history and total added up), which shows the main phone from Chef Apri */
+  if(CU){var grp={};L.forEach(function(c){if(!c.hf||!c.hf.hist||c.hf.fromCu)return;var e=cuByPh(c.hf.phone);if(e)(grp[e.n]=grp[e.n]||[]).push(c);});
+    Object.keys(grp).forEach(function(k){var G=grp[k],main=G.filter(function(c){return !!cuOf(c);})[0]||G[0],e=cuByPh(main.hf.phone);
+      G.forEach(function(c){if(c===main)return;main.total=(+main.total||0)+(+c.total||0);
+        main.hf=Object.assign({},main.hf,{weeks:(+main.hf.weeks||0)+(+c.hf.weeks||0),total:(+main.hf.total||0)+(+c.hf.total||0),hist:(main.hf.hist||[]).concat(c.hf.hist||[]).sort(function(a,b){return (a[0]*100+a[1])-(b[0]*100+b[1]);})});
+        if(c.first&&(!main.first||c.first<main.first))main.first=c.first;c._drop=1;});
+      if(e&&e.ph){var p=dig(e.ph);main.phone=p.length===10?"("+p.slice(0,3)+") "+p.slice(3,6)+"-"+p.slice(6):e.ph;}});
+    for(var i=L.length-1;i>=0;i--)if(L[i]._drop)L.splice(i,1);}
   var act={};CH.forEach(function(x){if(x&&x.name&&String(x.at||"")>(act[x.name]||""))act[x.name]=String(x.at||"");});
   if(CU)(CU.list||[]).forEach(function(e){if(e.ed&&String(e.ed)>(act[e.n]||""))act[e.n]=String(e.ed);});
   var nm=function(c){var e=cuOf(c);return e?e.n:c.name;};
