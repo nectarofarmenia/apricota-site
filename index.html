@@ -11,6 +11,9 @@
 <meta property="og:title" content="Apricota — Eat Well. Every Day.">
 <meta property="og:description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta property="og:url" content="https://apricota.am/">
+<link rel="canonical" href="https://apricota.am/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Apricota","alternateName":"Healthy Food USA","url":"https://apricota.am/","image":"https://apricota.am/og-image.png","telephone":"+1-515-522-5555","email":"hello@apricota.am","foundingDate":"2019","areaServed":"Los Angeles County, CA","description":"Five fresh, healthy meals a day, cooked daily in our Glendale kitchen and delivered to your door.","sameAs":["https://www.instagram.com/healthyfood.usa/"]}</script>
+
 <meta property="og:image" content="https://apricota.am/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -148,7 +151,7 @@ function live(){if(liveOn)return;liveOn=true;sb.channel("apri-kv").on("postgres_
 function signOut(){if(!confirm("Դուրս գա՞լ ադմինից"))return;sb.auth.signOut().then(function(){try{Object.keys(LS).forEach(function(k){if(k.indexOf("myapri-")===0||k==="apri-hf-cache")rmI.call(LS,k);});SS.clear();}catch(e){}location.replace("/admin");});}
 function start(){var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
   if(!window.supabase){warn("Supabase-ը չբեռնվեց");return;}
-  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:"apri-admin-auth"}});window.apriSb=sb;
+  /* admin sign-in lasts only while this tab/browser session is open (Armen 2026-12-09: the admin must always ask for the password); old remembered sign-ins are dropped */try{localStorage.removeItem("apri-admin-auth");}catch(e){}sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:"apri-admin-auth",storage:window.sessionStorage}});window.apriSb=sb;
   try{if(SS.getItem("apri-role")&&SS.getItem("apri-role")!=="admin")document.body.classList.add("apri-mgr");}catch(e){}
   var out=document.createElement("button");out.id="apriOut";out.type="button";out.textContent="⎋ Ելք";out.onclick=signOut;
   sb.auth.getSession().then(function(r){if(!r.data.session){try{SS.removeItem("apri-ready");SS.removeItem("myapri-admin-in");}catch(e){}gate("");return;}
@@ -201,6 +204,13 @@ html.pj .pz-r{translate:0 8px;transition:opacity .45s ease,translate .45s ease}
 .pack-list li:first-child{border-top:1px solid var(--line)}
 .pack-list b{color:var(--ink);font-size:18px}.pack-list span{color:var(--muted)}
 footer .base a+a{margin-left:0}
+/* WCAG 2.2 AA contrast fixes (axe, 2026-12-09) */
+html:root .mb-sms a,html:root #oStartReq a,html:root .qchk a{color:#155F57!important}
+#aWeek{color:#155F57!important}
+html:root .tile.on{background:#1B6F66!important}
+#axCreate .eyebrow{color:#A84B22}
+html:root .a-avatar .pct{background:#1B6F66}
+.pw .pweye{z-index:2}
 .pl-deco{display:none!important}
 html:root .view .card.plan,html:root .view .card.plan.pl1,html:root .view .card.plan.pl2{background:#fff!important;border:1px solid var(--line)}
 html:root .view .card.plan.best{border:2px solid var(--green-btn)}
@@ -1780,6 +1790,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
           <label class="f">Phone<input id="oPhone" placeholder="(555) 000-0000" inputmode="tel"></label>
           <label class="f full">Note for the driver<input id="oNote" placeholder="Leave at the door, ring once"></label>
         </div>
+        <p class="qerr" id="oDelErr" role="alert" hidden>Please fill in the street address, city, ZIP code and phone</p>
         <div class="note-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Fresh meals delivered every day, 3–10 pm</div>
       </form>
       <div class="card box" id="payBox">
@@ -1880,7 +1891,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
       <button class="a-btn" id="aContactBtn">Contact us</button>
     </div>
 
-    <div class="a-high" role="list" aria-label="Daily habits" id="aHigh"></div>
+    <div class="a-high" role="group" aria-label="Daily habits" id="aHigh"></div>
     <button class="ringmore" id="aRingMore" aria-expanded="false" aria-label="Show more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="ringhint" id="aRingHint" hidden><p class="tiny" style="margin:0">Drag a circle to a new place. On a phone, touch and hold it first.</p><button class="ringedit" id="aRingEdit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add or remove</span></button></div>
 
@@ -2298,7 +2309,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     ['weight','hft','hin','target','wkg','hcm','tkg'].forEach(function(k){ var el=document.querySelector('#qPage [data-f="'+k+'"]'); if(el) el.value = QZ[k]==null?'':QZ[k]; });
     qzApply(); }
   function qzFld(f){
-    var v=QZ[f.k]==null?'':QZ[f.k], lab=f.l?'<span>'+f.l+'</span>':'', ph=f.ph?' placeholder="'+f.ph+'"':'';
+    var v=QZ[f.k]==null?'':QZ[f.k], lab=f.l?'<span>'+f.l+'</span>':'', ph=(f.ph?' placeholder="'+f.ph+'"':'')+(!f.l&&f.al?' aria-label="'+qzEsc(f.al)+'"':'');
     if(f.t==='area') return '<label class="f">'+lab+'<textarea data-f="'+f.k+'"'+ph+'>'+qzEsc(v)+'</textarea></label>';
     return '<label class="f">'+lab+'<input data-f="'+f.k+'" type="'+f.t+'"'+(f.t==='number'?' inputmode="decimal" min="0"':'')+ph+' value="'+qzEsc(v)+'"></label>';
   }
@@ -2311,7 +2322,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     if(c.units) h+='<div class="seg" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-qu="imp">lbs · ft</button><button type="button" data-qu="met">kg · cm</button></div>'+
       '<div class="qf" data-u="imp"'+(c.units.imp.length>1?' style="grid-template-columns:1fr 1fr"':'')+'>'+c.units.imp.map(function(f,i){ return i===0&&c.units.imp.length>1? qzFld(f).replace('<label class="f">','<label class="f" style="grid-column:1/-1">') : qzFld(f); }).join('')+'</div>'+
       '<div class="qf" data-u="met">'+c.units.met.map(qzFld).join('')+'</div>';
-    else if(c.f) h+='<div class="qf">'+c.f.map(qzFld).join('')+'</div>';
+    else if(c.f) h+='<div class="qf">'+c.f.map(function(f){ return qzFld(f.l?f:Object.assign({al:c.q.replace(/<[^>]*>/g,'')},f)); }).join('')+'</div>';
     if(c.bmi) h+='<div class="qbmi"><b id="qzBmi" class="num">–</b><span>Your BMI. We use it to set your daily calories.</span></div>';
     if(c.sub) h+='<div class="qsub" data-k="'+c.k+'" data-v="'+c.sub.v+'">'+c.sub.f.map(qzFld).join('')+'</div>';
     if(c.sign){ var d=new Date(); h+='<label class="qchk"><input type="checkbox" data-f="cert"'+(QZ.cert?' checked':'')+'><span>I confirm that my answers are true.</span></label>'+'<label class="qchk mb-sms" style="display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px;font-weight:500;font-size:14px;line-height:1.45"><input type="checkbox" data-f="smsok"'+(QZ.smsok?' checked':'')+'><span><span>'+'Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, renewal reminders and pauses. Up to 35 messages a month. Message and data rates may apply. Reply STOP to opt out, HELP for help. Not required to order.'+'</span> <a href="/terms.html#sms" target="_blank" rel="noopener">SMS terms</a></span></label>'+(function(){ var ini=((QZ.first||'').charAt(0)+(QZ.last||'').charAt(0)).toUpperCase()||'AS'; return '<label class="f"><span>Your initials</span><input data-f="sign" class="qini" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="'+qzEsc(ini)+'" value="'+qzEsc(QZ.sign||'')+'"></label><p class="tiny" style="margin:-4px 0 0;font-size:13px">Type the first letters of your first and last name</p>'; })()+'<p class="tiny" style="font-size:14px"><span>Date</span> <b class="num">'+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+'</b></p>'; }
@@ -3391,7 +3402,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     setTimeout(function(){ var b=document.getElementById('rcClose'); if(b) b.focus({preventScroll:true}); },1300);
   }
   function payDone(m){ var zl=m==='zelle'; $('#okH').textContent= zl?'Thank you! Order received.':'Thank you! Payment received.'; $('#okText').innerHTML=(zl?'<span>We will check your Zelle payment, then confirm your start day.</span>':'<span>Paid. Our team will confirm your start day soon.</span>')+(QZ.startd?' <span>Requested:</span> <b class="num">'+fmtD(QZ.startd)+'</b>':'');
-    var p=PLANS[S.len]||PLANS[0], O=admOrders(); var _id=Date.now(); O.push({id:_id,no:'APR-'+String(_id).slice(-6),name:((QZ.first||'')+' '+(QZ.last||'')).trim()||'Customer',prog:TYPES[S.type]+' · '+p.label+(S.people>1?' × '+S.people:''),days:p.days,total:$('#sumTotal').textContent,req:QZ.startd||'',status:'pending',start:'',city:QZ.city||'',phone:QZ.phone||'',at:axIso(new Date()),pay:zl?'zelle':'card',paid:!zl,from:zl?$('#zFrom').value.trim():'',ref:zl?$('#zRef').value.trim():''}); admSave(O); admPaint(); try{ showReceipt(O[O.length-1]); }catch(x){} $('#okBox').hidden=false; var pb=$('#placeBtn'); pb.innerHTML= zl?'<span>Order sent ✓</span>':'<span>Paid ✓</span>'; pb.disabled=true; $('#payErr').hidden=true; setTimeout(function(){ $('#okBox').scrollIntoView({behavior:'smooth',block:'center'}); },50); }
+    var p=PLANS[S.len]||PLANS[0], O=admOrders(); var _id=Date.now(); O.push({id:_id,no:'APR-'+String(_id).slice(-6),name:((QZ.first||'')+' '+(QZ.last||'')).trim()||'Customer',prog:TYPES[S.type]+' · '+p.label+(S.people>1?' × '+S.people:''),days:p.days,total:$('#sumTotal').textContent,req:QZ.startd||'',status:'pending',start:'',city:$('#oCity').value.trim()||QZ.city||'',phone:$('#oPhone').value.trim()||QZ.phone||'',street:$('#oAddr').value.trim()||QZ.street||'',zip:$('#oZip').value.trim()||QZ.zip||'',code:$('#oCode').value.trim(),note:$('#oNote').value.trim(),at:axIso(new Date()),pay:zl?'zelle':'card',paid:!zl,from:zl?$('#zFrom').value.trim():'',ref:zl?$('#zRef').value.trim():''}); admSave(O); admPaint(); try{ showReceipt(O[O.length-1]); }catch(x){} $('#okBox').hidden=false; var pb=$('#placeBtn'); pb.innerHTML= zl?'<span>Order sent ✓</span>':'<span>Paid ✓</span>'; pb.disabled=true; $('#payErr').hidden=true; setTimeout(function(){ $('#okBox').scrollIntoView({behavior:'smooth',block:'center'}); },50); }
   function payGate(){ if(!QZ.sent&&!A.qOk&&A.qv&&A.qv.length){ var e=document.getElementById('oQErr'); if(e) e.hidden=false; document.getElementById('oQ').scrollIntoView({behavior:'smooth',block:'center'}); return false; } return true; }
   var PM='zelle';
   function payLabel(){ var pb=$('#placeBtn'); if(pb.disabled) return; pb.innerHTML='<span>'+(PM==='zelle'?'I sent the Zelle payment':'Pay')+'</span>&nbsp;·&nbsp;<span class="num" id="payAmt">'+$('#sumTotal').textContent+'</span>'; var z=$('#zAmt'); if(z) z.textContent=$('#sumTotal').textContent; }
@@ -3399,7 +3410,10 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var c=m==='card'; $$('#payBox .paywal, #payBox .paysep, #cardFields, #feeNote').forEach(function(el){ el.hidden=!c; }); $('#payErr').hidden=true; $('#pmZelle').hidden=c; try{ renderOrder(); }catch(x){} payLabel(); }
   $$('[data-pm]').forEach(function(b){ b.onclick=function(){ setPM(b.dataset.pm); }; });
   $('#zFrom').addEventListener('input',function(){ $('#zErr').hidden=true; });
+  ['oAddr','oCity','oZip','oPhone'].forEach(function(id){ $('#'+id).addEventListener('input',function(){ $('#oDelErr').hidden=true; }); });
   $('#placeBtn').onclick=function(){ if(!payGate()) return;
+    var dMiss=['oAddr','oCity','oZip','oPhone'].filter(function(id){ return !$('#'+id).value.trim(); });
+    if(dMiss.length){ $('#oDelErr').hidden=false; $('#'+dMiss[0]).scrollIntoView({behavior:'smooth',block:'center'}); $('#'+dMiss[0]).focus({preventScroll:true}); return; }
     if(PM==='zelle'){ if(!$('#zFrom').value.trim()){ $('#zErr').hidden=false; $('#pmZelle').scrollIntoView({behavior:'smooth',block:'center'}); $('#zFrom').focus(); return; } payDone('zelle'); return; }
     var n=$('#pNum').value.replace(/\D/g,''), ex=$('#pExp').value.replace(/\D/g,''), cv=$('#pCvc').value.replace(/\D/g,''), z=$('#pZip').value.replace(/\D/g,'');
     var mm=+ex.slice(0,2), ok=n.length>=13&&n.length<=19&&ex.length===4&&mm>=1&&mm<=12&&cv.length>=3&&z.length>=5;
@@ -3668,7 +3682,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var all=(A.rord||[]).filter(function(k){ return HM[k]; }); H.forEach(function(h){ if(all.indexOf(h.k)<0) all.push(h.k); }); A.rord=all; A.ringAll=H;
     var ord=all.filter(function(k){ return A.rhide.indexOf(k)<0; });
     var showAll=A.ringOpen||!!A.drag;
-    $('#aHigh').innerHTML=ord.map(function(k,ix){ var h=HM[k]; return '<button class="hl'+(!showAll&&ix>=4?' xtra':'')+(A.focus===k?' sel':'')+'" role="listitem" data-h="'+h.k+'" aria-pressed="'+(A.focus===k)+'"><span class="c">'+ring(h.p,h.c)+'<span class="in">'+h.v+'<small>'+h.s+'</small></span></span>'+h.n+'</button>'; }).join('');
+    $('#aHigh').innerHTML=ord.map(function(k,ix){ var h=HM[k]; return '<button class="hl'+(!showAll&&ix>=4?' xtra':'')+(A.focus===k?' sel':'')+'" data-h="'+h.k+'" aria-pressed="'+(A.focus===k)+'"><span class="c">'+ring(h.p,h.c)+'<span class="in">'+h.v+'<small>'+h.s+'</small></span></span>'+h.n+'</button>'; }).join('');
     var rm=$('#aRingMore'); rm.classList.toggle('open',showAll); rm.setAttribute('aria-expanded',showAll); rm.setAttribute('aria-label',showAll?'Show less':'Show more'); rm.hidden=ord.length<=4&&!A.ringOpen;
     $('#aRingHint').hidden=!showAll;
     $$('#aHigh .hl').forEach(function(b){ bindDrag(b); b.onclick=function(){ if(ringNoClick){ ringNoClick=false; return; } var k=b.dataset.h;
@@ -4080,7 +4094,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   var MB={sb:null,user:null,row:null,ready:false,t:null,last:'',log:{},wlog:[],day:'',hash:location.hash||'',err:'',mode:'in',msg:'',busy:false,need:false};
   var MB_URL='https://oddqwjvqqvoeqdrnasqc.supabase.co', MB_KEY='sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0', MB_V='2026-11';
   var MB_LS=['myapri-quiz','myapri-health','myapri-meds','myapri-quest','myapri-rings','myapri-rhide','myapri-units'];
-  var MB_CONSENT='I agree that Apricota may use the information on my page (questionnaire, weight, measurements, meals and daily notes) to consult me and to plan my meals. Only the Apricota team sees it. It is never sold or shared, and I can ask to delete it at any time.';
+  function MB_CONSENT_T(){ return 'I agree that Apricota may use the information on my page (questionnaire, weight, measurements, meals and daily notes) to consult me and to plan my meals. Only the Apricota team sees it. It is never sold or shared, and I can ask to delete it at any time.'; } var MB_CONSENT=MB_CONSENT_T();
   function mbToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function mbHasSession(){ try{ return !!localStorage.getItem('apri-member-auth'); }catch(x){ return false; } }
   function mbLib(cb){ if(window.supabase&&window.supabase.createClient) return cb(); var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js'; s.onload=cb; s.onerror=function(){ MB.err='No connection. Please try again.'; mbGate(); }; document.head.appendChild(s); }
@@ -4139,7 +4153,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   try{ if(/[?&]join=1/.test(location.search)){ MB.mode='up'; history.replaceState(null,'',location.pathname+(location.hash||'#my-apri')); } }catch(x){}
   var MB_EYE='<button type="button" class="pweye" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eo" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="eo" cx="12" cy="12" r="3"/><path class="ec" d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>';
   function mbF(id,lab,type,ac,val){ return '<label class="f"><span>'+lab+'</span><input id="'+id+'" type="'+type+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+qzEsc(val)+'"':'')+(type==='password'?' style="padding-right:52px"':'')+' required>'+(type==='password'?MB_EYE:'')+'</label>'; }
-  var MB_SMS='Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, renewal reminders and pauses. Up to 35 messages a month. Message and data rates may apply. Reply STOP to opt out, HELP for help. Not required to order.';
+  function MB_SMS_T(){ return 'Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, renewal reminders and pauses. Up to 35 messages a month. Message and data rates may apply. Reply STOP to opt out, HELP for help. Not required to order.'; } var MB_SMS=MB_SMS_T();
   function mbSmsBox(id){ return '<label class="mb-ok mb-sms"><input type="checkbox" id="'+id+'"><span><span>'+MB_SMS+'</span> <a href="/terms.html#sms" target="_blank" rel="noopener">SMS terms</a> · <a href="/terms.html#privacy" target="_blank" rel="noopener">Privacy</a></span></label>'; }
   function mbConsentBox(id){ return '<label class="mb-ok"><input type="checkbox" id="'+id+'"><span>'+MB_CONSENT+'</span></label>'; }
   /* the sign-in screen covers my Apricota until the customer is signed in */
@@ -5276,6 +5290,7 @@ Object.assign(D,{
 "Zelle confirmation number (optional)":["Zelle-ի հաստատման համարը (ոչ պարտադիր)", "Номер подтверждения Zelle (необязательно)", "Número de confirmación de Zelle (opcional)"],
 "Please enter the name the Zelle payment was sent from":["Գրեք, թե ում անունից է ուղարկվել Zelle-ը", "Укажите, от чьего имени отправлен Zelle", "Escribe el nombre desde el que enviaste el Zelle"],
 "Your order starts after our team confirms the payment has arrived.":["Պատվերը կսկսվի, երբ մեր թիմը հաստատի, որ գումարը ստացվել է։", "Заказ начнётся после того, как мы подтвердим поступление оплаты.", "Tu pedido empieza cuando confirmemos que llegó el pago."],
+"Please fill in the street address, city, ZIP code and phone":["Լրացրեք փողոցը, քաղաքը, ZIP կոդը և հեռախոսը","Заполните улицу, город, ZIP-код и телефон","Completa la calle, ciudad, código postal y teléfono"],
 "I sent the Zelle payment":["Ուղարկել եմ Zelle-ով", "Я отправил(а) Zelle", "Ya envié el Zelle"],
 "Thank you! Order received.":["Շնորհակալություն։ Պատվերը ստացված է։", "Спасибо! Заказ получен.", "¡Gracias! Pedido recibido."],
 "We will check your Zelle payment, then confirm your start day.":["Կստուգենք Zelle վճարումը, հետո կհաստատենք սկսելու օրը։", "Мы проверим оплату Zelle и подтвердим день начала.", "Revisaremos tu Zelle y confirmaremos tu día de inicio."],
