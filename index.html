@@ -85,8 +85,16 @@ function cuSet(n){if(!cuMemo[n]){var e=cuFind(n),o={};if(e)cuDays(e).forEach(fun
 /* several past customers share a first name ("Armine"); the shared list and extra payments mean the newest of them */
 var newestMemo=null;function newest(){if(newestMemo)return newestMemo;var m={};try{var H=JSON.parse(LS.getItem("apri-hf-cache")||"{}");(H.cust||[]).forEach(function(c){var h=c.hist||[],l=h.length?h[h.length-1][0]*100+h[h.length-1][1]:0;if(!m[c.name]||l>m[c.name].l)m[c.name]={l:l,p:c.phone};});}catch(e){}return newestMemo=m;}
 function dig(x){return String(x||"").replace(/\D/g,"").slice(-10);}
-function isNewest(c){if(!c)return false;var hf=c.hf||c;if(!hf.hist)return true;var e=cuFind(hf.name);if(e&&e.ph)return dig(e.ph)===dig(hf.phone);var n=newest()[hf.name];return !n||n.p===hf.phone;}
-window.apriCuApply=function(L){var CH=[];try{CH=JSON.parse(LS.getItem("myapri-charges")||"[]")||[];}catch(e){}
+function isNewest(c){if(!c)return false;var hf=c.hf||c;if(!hf.hist)return true;var e=cuFind(hf.name);if(e&&(e.ph||e.ph2))return dig(e.ph)===dig(hf.phone)||(!!e.ph2&&dig(e.ph2)===dig(hf.phone));var n=newest()[hf.name];return !n||n.p===hf.phone;}
+window.apriCuApply=function(L){var CH=[];
+  /* Armen 2026-12-09: customers in the shared Customers list (Chef Apri) that have no record in the old payment book
+     (a new customer, or a known name with a new phone number) still show here, with their days from Chef Apri */
+  if(CU){var has={};L.forEach(function(c){if(c.hf&&isNewest(c))has[c.name]=1;});
+    (CU.list||[]).forEach(function(e){if(!e||!e.n||has[e.n]||cuArchd(e.n))return;var D=cuDays(e);if(!D.length)return;
+      var f=D[0],l=D[D.length-1],ph=dig(e.ph),P=ph.length===10?"("+ph.slice(0,3)+") "+ph.slice(3,6)+"-"+ph.slice(6):String(e.ph||""),p=+e.ppl||1;
+      var hf={name:e.n,phone:P,city:"",addr:"",hist:[[+f.slice(0,4),+f.slice(5,7),[0,0,0,0,0],p]],total:0,pair:p>1,fromCu:1};
+      L.push({id:"cu"+(ph||e.n),hf:hf,name:e.n,city:"",phone:P,addr:"",prog:"",people:p,days:0,day:0,start:e.start||f,status:D.some(function(x){return x>=today();})?"active":"past",size:e.size||"M",excl:[],flags:[],total:0,pay:"",paid:true,demo:false,
+        first:+f.slice(0,4)*100+(+f.slice(5,7)),last:+l.slice(0,4)*100+(+l.slice(5,7)),at:f});});}try{CH=JSON.parse(LS.getItem("myapri-charges")||"[]")||[];}catch(e){}
   var act={};CH.forEach(function(x){if(x&&x.name&&String(x.at||"")>(act[x.name]||""))act[x.name]=String(x.at||"");});
   if(CU)(CU.list||[]).forEach(function(e){if(e.ed&&String(e.ed)>(act[e.n]||""))act[e.n]=String(e.ed);});
   /* paid extra payments recorded in Chef Apri add to that customer's total */
