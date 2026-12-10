@@ -120,6 +120,25 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .bm-th{width:64px;height:56px;border-radius:12px;background:linear-gradient(180deg,#F1F6F5,#E3ECEA);display:grid;place-items:center;overflow:hidden}.bm-th svg{width:56px;height:52px}.bm-th svg g{fill:#AFC4BF}
 .bm-rn{font-size:16px;color:var(--ink)}
 .bm-rv{display:flex;flex-direction:column;align-items:flex-end}.bm-rv b{font:900 21px var(--display);color:var(--ink)}.bm-rv .bm-d{font-size:13px}
+.bm-split{display:grid;grid-template-columns:1fr;gap:12px}.bm-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+@media (min-width:900px){.bm-split{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.bm-split .bm-fig{position:sticky;top:90px}}
+.ph-split{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:900px){.ph-split{grid-template-columns:1fr 1fr;align-items:start}}
+.ph-up,.ph-tips{background:#fff;border-radius:18px;padding:12px;box-shadow:inset 0 0 0 1px #EFE6DC;display:flex;flex-direction:column;gap:10px}
+.ph-poses{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph-pose{position:relative;aspect-ratio:3/4;border:0;border-radius:12px;background:#F3F7F6;box-shadow:inset 0 0 0 1.5px #E3ECEA;overflow:hidden;cursor:pointer;font:inherit;display:flex;align-items:center;justify-content:center}
+.ph-pose.on{box-shadow:inset 0 0 0 3px #1F8075}
+.ph-pose img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph-pose>span{font:300 28px var(--display);color:#1F8075}
+.ph-pose small{position:absolute;left:4px;right:4px;bottom:4px;background:rgba(255,255,255,.92);border-radius:8px;font-size:11.5px;font-weight:800;color:var(--ink);padding:2px}
+.ph-drop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:2px dashed #9CCFC6;border-radius:16px;padding:22px 12px;background:#F7FBFA;cursor:pointer}
+.ph-drop b{color:var(--ink);font-size:16px}.ph-drop small{color:var(--muted);font-size:12.5px}
+.ph-drop:focus-within,.ph-cam:focus-within{outline:3px solid #1F8075;outline-offset:2px}
+.ph-cam{width:100%;cursor:pointer}
+.ph-tips>b{color:var(--ink);font-size:16px}
+.ph-ex{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ph-ex figure{position:relative;margin:0;border-radius:14px;overflow:hidden;background:#EDE7E2}
+.ph-ex figure::before,.ph-ex figure::after{content:"";position:absolute;inset:10px;border:3px solid rgba(31,77,72,.55);clip-path:polygon(0 0,22% 0,22% 4px,4px 4px,4px 16%,0 16%,0 84%,4px 84%,4px calc(100% - 4px),22% calc(100% - 4px),22% 100%,0 100%);pointer-events:none}
+.ph-ex figure::after{transform:scaleX(-1)}
+.ph-ex img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
+.ph-ok{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:#1F8075;color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -3836,11 +3855,13 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
           '<text x="907" y="'+(y-7)+'" text-anchor="middle" class="bm-pn">'+m.k+'</text><text x="907" y="'+(y+28)+'" text-anchor="middle" class="bm-pv">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</text></g>'; });
       svg+='<line x1="80" y1="30" x2="80" y2="1505" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="30" x2="102" y2="30" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="1505" x2="102" y2="1505" stroke="#1F8075" stroke-width="5"/><rect x="22" y="726" width="116" height="88" rx="18" fill="#fff" opacity=".94"/><text x="80" y="760" text-anchor="middle" class="bm-pn">'+(document.documentElement.lang==='hy'?'Հասակ':'Height')+'</text><text x="80" y="796" text-anchor="middle" class="bm-pv" style="font-size:30px">'+(cm?Math.round(66*2.54):'5′6″')+'</text></svg></div>';
       var GUIDE=[['Neck',1],['Chest',2],['Waist',3],['Hips',4],['Thigh',5],['Height',6],['Upper arm',7],['Calf',8]];
-      h+='<div class="bm-top"><div class="bm-fig">'+svg+'</div><details class="bm-guide"'+(A.bmGuide?' open':'')+'><summary><span>How to measure</span></summary><ol>'+GUIDE.map(function(g){ return '<li data-bmk="'+(g[0]==='Height'?'':g[0])+'"><span class="bm-n">'+g[1]+'</span><span><b>'+g[0]+'</b><small>'+(g[0]==='Height'?'Without shoes, standing straight against a wall':(HINTS[g[0]]||''))+'</small></span></li>'; }).join('')+'</ol></details></div>';
+      var GD='<details class="bm-guide"'+(A.bmGuide?' open':'')+'><summary><span>How to measure</span></summary><ol>'+GUIDE.map(function(g){ return '<li data-bmk="'+(g[0]==='Height'?'':g[0])+'"><span class="bm-n">'+g[1]+'</span><span><b>'+g[0]+'</b><small>'+(g[0]==='Height'?'Without shoes, standing straight against a wall':(HINTS[g[0]]||''))+'</small></span></li>'; }).join('')+'</ol></details>';
+      h+='<div class="bm-split"><div class="bm-fig">'+svg+'</div><div class="bm-side">';
       h+='<div class="sumrow" style="align-items:center;margin-top:4px"><b class="hh" style="font-size:17px">My measurements</b>'+(last?'<span class="tsub">📅 <span>Last:</span> <span class="num">'+last+'</span></span>':'')+'</div>'+
         '<div class="bm-rows">'+BODY.map(function(m){ var v=bm.cur[m.k], d=dl(m.k);
           return '<button type="button" class="bm-r'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'"><span class="bm-th">'+(ICONS[m.k]||'')+'</span><b class="bm-rn">'+m.k+'</b><span class="bm-rv"><b class="num">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</b><em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+(cm?f1(d*2.54)+' cm':f1(d)+'″')+'</em></span></button>'; }).join('')+
           '<div class="bm-r"><span class="bm-th" aria-hidden="true" style="font-size:26px;color:#1F8075">↕</span><b class="bm-rn">Height</b><span class="bm-rv"><b class="num">'+(cm?Math.round(H_IN*2.54)+' cm':Math.floor(H_IN/12)+'′ '+(H_IN%12)+'″')+'</b></span></div></div>'+
+        '</div></div>'+GD+
         '<div class="seg bm-u" role="group" aria-label="Units"><button type="button" data-bmu="in" class="'+(cm?'':'on')+'">in (″)</button><button type="button" data-bmu="cm" class="'+(cm?'on':'')+'">cm</button></div>';
       if(A.bmEdit){
         h+='<div class="bm-list">'+BODY.map(function(m){ var v=bm.cur[m.k];
@@ -3848,14 +3869,19 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
           '<button type="button" class="btn btn-green" id="bmSave" style="width:100%">Save measurements</button>';
       } else h+='<button type="button" class="btn btn-green" id="bmAdd" style="width:100%">📏 <span>Add new measurements</span></button>';
     } else {
-      var ph=phLoad(), POS=[['front','Front'],['side','Side'],['back','Back']];
-      h+='<div class="bm-ph">'+POS.map(function(p){ var L=ph[p[0]]||[], last=L[L.length-1];
-          return '<label class="bm-slot">'+(last?'<img src="'+last.s+'" alt="'+p[1]+' photo, '+last.d+'">':'<span class="bm-plus" aria-hidden="true">+</span>')+'<span class="bm-cap"><span>'+p[1]+'</span>'+(last?' · <span class="num">'+last.d+'</span>':'')+'</span><input type="file" accept="image/*" data-php="'+p[0]+'" class="msg-sr"></label>'; }).join('')+'</div>';
+      var ph=phLoad(), POS=[['front','Front'],['side','Side'],['back','Back']], pose=A.phPose||'front', pl=(POS.filter(function(p){return p[0]===pose;})[0]||POS[0])[1];
+      var cloud='<svg width="64" height="48" viewBox="0 0 64 48" fill="none" stroke="#1F8075" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 40h-4A11 11 0 0 1 13 18a15 15 0 0 1 29-4 10 10 0 0 1 9 15 8 8 0 0 1-3 11h-4"/><path d="M32 44V24M24 31l8-8 8 8"/></svg>';
+      var cam='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="4"/></svg>';
+      h+='<div class="ph-split"><div class="ph-up">'+
+        '<div class="ph-poses" role="group" aria-label="Pose">'+POS.map(function(p){ var L=ph[p[0]]||[], last=L[L.length-1]; return '<button type="button" class="ph-pose'+(pose===p[0]?' on':'')+'" data-php2="'+p[0]+'" aria-pressed="'+(pose===p[0])+'">'+(last?'<img src="'+last.s+'" alt="">':'<span aria-hidden="true">+</span>')+'<small>'+p[1]+'</small></button>'; }).join('')+'</div>'+
+        '<label class="ph-drop"><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/*" data-php="'+pose+'" class="msg-sr">'+cloud+'<b><span>Upload photo</span> · <span>'+pl+'</span></b><small>JPG, PNG, HEIC (<span>up to 10 MB</span>)</small></label>'+
+        '<label class="btn btn-green ph-cam"><input type="file" accept="image/*" capture="environment" data-php="'+pose+'" class="msg-sr">'+cam+' <span>Open camera</span></label>'+
+      '</div><div class="ph-tips"><b>For the best result</b><ul class="bm-tips"><li>Stand straight, arms a little away from the body</li><li>Use even light</li><li>Wear fitted clothes</li><li>Same place and time every 2–4 weeks</li></ul>'+
+        '<div class="ph-ex"><figure><img src="/body-m.webp" alt="Example: man in sports shorts, front pose"><i class="ph-ok" aria-hidden="true">✓</i></figure><figure><img src="/body-f.webp" alt="Example: woman in sports wear, front pose"><i class="ph-ok" aria-hidden="true">✓</i></figure></div></div></div>';
       var cmpP=A.phCmp||'front', CL=ph[cmpP]||[];
-      if(CL.length>=2) h+='<div class="bm-cmp"><div class="seg" role="group" aria-label="Pose">'+POS.map(function(p){ return '<button type="button" data-phc="'+p[0]+'" class="'+(cmpP===p[0]?'on':'')+'"><span>'+p[1]+'</span></button>'; }).join('')+'</div><div class="bm-two"><figure><img src="'+CL[0].s+'" alt=""><figcaption><span>First</span> · <span class="num">'+CL[0].d+'</span></figcaption></figure><figure><img src="'+CL[CL.length-1].s+'" alt=""><figcaption><span>Now</span> · <span class="num">'+CL[CL.length-1].d+'</span></figcaption></figure></div></div>';
-      else h+='<p class="tiny" style="margin:0">Add photos every 2–4 weeks. When there are two, you’ll see before and now side by side.</p>';
-      h+='<ul class="bm-tips"><li>Stand straight, arms a little away from the body</li><li>Same place, same light, same time of day</li><li>Fitted clothes (sports wear)</li></ul>'+
-        '<p class="tiny" style="margin:0">🔒 <span>Photos stay only on this phone. They are not sent anywhere.</span></p>';
+      if(CL.length>=2) h+='<div class="bm-cmp"><b class="hh" style="font-size:17px">Before and now</b><div class="seg" role="group" aria-label="Pose">'+POS.map(function(p){ return '<button type="button" data-phc="'+p[0]+'" class="'+(cmpP===p[0]?'on':'')+'"><span>'+p[1]+'</span></button>'; }).join('')+'</div><div class="bm-two"><figure><img src="'+CL[0].s+'" alt=""><figcaption><span>First</span> · <span class="num">'+CL[0].d+'</span></figcaption></figure><figure><img src="'+CL[CL.length-1].s+'" alt=""><figcaption><span>Now</span> · <span class="num">'+CL[CL.length-1].d+'</span></figcaption></figure></div></div>';
+      else h+='<p class="tiny" style="margin:0">When there are two photos of the same pose, you’ll see before and now side by side.</p>';
+      h+='<p class="tiny" style="margin:0">🔒 <span>Photos stay only on this phone. They are not sent anywhere.</span></p>';
     }
     return h+'</div>';
   }
@@ -3869,7 +3895,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     $$('[data-bmk],[data-bmrow]',P).forEach(function(g){ g.onclick=function(e){ if(e.target.closest('[data-bms]')) return; var k=g.dataset.bmk||g.dataset.bmrow; if(!k) return; A.bmSel=A.bmSel===k?null:k; renderApp(); }; });
     var sv=$('#bmSave'); if(sv) sv.onclick=function(){ var bm=bmLoad(), d=new Date(), ds=(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); bm.hist.push({d:ds,v:JSON.parse(JSON.stringify(bm.cur))}); A.bmEdit=false; if(bm.hist.length>60) bm.hist.shift(); bmSave(); BODY.forEach(function(m){ m.v=bm.cur[m.k]; m.d=Math.round((bm.cur[m.k]-bm.start[m.k])*10)/10; }); renderApp(); toast('Measurements saved'); };
     $$('[data-phc]',P).forEach(function(b){ b.onclick=function(){ A.phCmp=b.dataset.phc; renderApp(); }; });
-    $$('[data-php]',P).forEach(function(inp){ inp.onchange=function(){ var f=inp.files&&inp.files[0], pos=inp.dataset.php; if(!f) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var W=600, sc=Math.min(1,W/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    $$('[data-php2]',P).forEach(function(b){ b.onclick=function(){ A.phPose=b.dataset.php2; renderApp(); }; });
+    $$('[data-php]',P).forEach(function(inp){ inp.onchange=function(){ var f=inp.files&&inp.files[0], pos=inp.dataset.php; if(!f) return; if(f.size>10*1024*1024){ toast('The photo is larger than 10 MB'); return; } var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var W=600, sc=Math.min(1,W/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
         var ph=phLoad(), d=new Date(); (ph[pos]=ph[pos]||[]).push({d:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(),s:c.toDataURL('image/jpeg',0.72)}); if(ph[pos].length>12) ph[pos].splice(1,1);
         try{ localStorage.setItem('myapri-photos',JSON.stringify(ph)); toast('Photo saved'); }catch(e){ ph[pos].pop(); toast('Not enough space on this phone for more photos'); } renderApp(); }; im.src=rd.result; }; rd.readAsDataURL(f); }; });
   }
@@ -6023,6 +6050,20 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "Add new measurements":["Ավելացնել նոր չափումներ","Добавить новые замеры","Agregar nuevas medidas"],
 "Save measurements":["Պահպանել չափումները","Сохранить замеры","Guardar medidas"],
 "Where to measure":["Որտեղ չափել","Где измерять","Dónde medir"]
+}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"Upload photo":["Վերբեռնել լուսանկար","Загрузить фото","Subir foto"],
+"up to 10 MB":["մինչև 10 ՄԲ","до 10 МБ","hasta 10 MB"],
+"Open camera":["Բացել տեսախցիկը","Открыть камеру","Abrir cámara"],
+"For the best result":["Լավ արդյունքի համար","Для лучшего результата","Para el mejor resultado"],
+"Use even light":["Օգտագործեք հավասար լույս","Ровное освещение","Usa luz uniforme"],
+"Wear fitted clothes":["Հագեք մարմնին նստող հագուստ","Облегающая одежда","Usa ropa ajustada"],
+"Same place and time every 2–4 weeks":["Նույն տեղում և ժամին, 2–4 շաբաթը մեկ","То же место и время раз в 2–4 недели","Mismo lugar y hora cada 2–4 semanas"],
+"Before and now":["Առաջ և հիմա","До и сейчас","Antes y ahora"],
+"When there are two photos of the same pose, you’ll see before and now side by side.":["Նույն դիրքով երկու լուսանկարից հետո «առաջ»-ը և «հիմա»-ն կտեսնեք կողք կողքի։","Когда будет два фото в одной позе, увидите «до» и «сейчас» рядом.","Con dos fotos de la misma pose verás antes y ahora lado a lado."],
+"The photo is larger than 10 MB":["Լուսանկարը 10 ՄԲ-ից մեծ է","Фото больше 10 МБ","La foto pesa más de 10 MB"],
+"Example: man in sports shorts, front pose":["Օրինակ՝ տղամարդ սպորտային շորտով, դիմացից","Пример: мужчина в спортивных шортах, спереди","Ejemplo: hombre con short deportivo, de frente"],
+"Example: woman in sports wear, front pose":["Օրինակ՝ կին սպորտային հագուստով, դիմացից","Пример: женщина в спортивной одежде, спереди","Ejemplo: mujer con ropa deportiva, de frente"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
