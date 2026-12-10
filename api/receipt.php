@@ -48,7 +48,7 @@ $html = '<!doctype html><html lang="' . $lang . '"><body style="margin:0;backgro
  . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF7F2;padding:28px 12px"><tr><td align="center">'
  . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:20px;overflow:hidden">'
  . '<tr><td bgcolor="#FDF3EC" style="background:#FDF3EC;background-image:linear-gradient(120deg,#E3F4F0 0%,#FDF3EC 55%,#FFE3D3 100%);padding:26px 28px 22px;text-align:center;border-bottom:3px solid #FFC4A8">'
- . '<img src="https://apricota.am/icon-192.png" width="88" height="88" alt="Apricota" style="display:block;margin:0 auto;border:0;border-radius:22px">'
+ . '<img src="https://apricota.am/email-logo.png" width="190" height="63" alt="Apricota" style="display:block;margin:0 auto;border:0">'
  . '<div style="margin-top:14px;font-size:12px;letter-spacing:3px;color:#1F8075;font-weight:700;text-transform:uppercase">' . $L[0] . '</div></td></tr>'
  . '<tr><td style="padding:26px 28px 6px">'
  . '<p style="margin:0 0 18px;color:#1D3B37;font-size:16px">' . $L[1] . '</p>'
