@@ -209,6 +209,9 @@ html:root .mb-sms a,html:root #oStartReq a,html:root .qchk a{color:#155F57!impor
 #aWeek{color:#155F57!important}
 html:root .tile.on{background:#1B6F66!important}
 #axCreate .eyebrow{color:#A84B22}
+.zl{display:grid;gap:10px}.zl-c b{display:block;font-size:14px;margin-bottom:4px}.zl-z{display:flex;flex-wrap:wrap;gap:6px}
+.zl-b{min-height:40px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font:600 14px var(--body);color:var(--ink)}
+.zl-b small{font-size:12px;color:var(--muted)}.zl-b.on{background:#1B6F66;border-color:#1B6F66;color:#fff}.zl-b.on small{color:#D9F1EC}
 html:root .a-avatar .pct{background:#1B6F66}
 .pw .pweye{z-index:2}
 .pl-deco{display:none!important}
@@ -1791,6 +1794,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
           <label class="f full">Note for the driver<input id="oNote" placeholder="Leave at the door, ring once"></label>
         </div>
         <p class="qerr" id="oDelErr" role="alert" hidden>Please fill in the street address, city, ZIP code and phone</p>
+        <p class="qerr" id="oZipErr" role="alert" hidden><span>We don’t deliver to this ZIP code yet. Call us at</span> <a href="tel:+15155225555">(515) 522-5555</a> <span>and we’ll see what we can do.</span></p>
         <div class="note-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Fresh meals delivered every day, 3–10 pm</div>
       </form>
       <div class="card box" id="payBox">
@@ -2468,7 +2472,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
   function axSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(x){} axDbPush(); }
   /* Admin settings are also kept in the artifact's private store (owner only), so they are the same on every device
      and Claude can read them to update Chef Apri. */
-  var AXSYNC=['myapri-curov','myapri-curorder','myapri-ppl','myapri-size','myapri-excl','myapri-menu','myapri-exp','myapri-expon','myapri-buys','myapri-buyck','myapri-buyx','myapri-prices','myapri-paycfg'];
+  var AXSYNC=['myapri-curov','myapri-curorder','myapri-ppl','myapri-size','myapri-excl','myapri-menu','myapri-exp','myapri-expon','myapri-buys','myapri-buyck','myapri-buyx','myapri-prices','myapri-paycfg','myapri-zips'];
   var axDbRef=null, axDbLoaded=false, axDbBusy=false, axDbAgain=false, axDbT=null, axDbLast='';
   function axClaude(){ var W=[window]; try{ W.push(window.parent); }catch(x){} try{ W.push(window.top); }catch(x){} for(var i=0;i<W.length;i++){ try{ if(W[i].claude&&W[i].claude.use) return W[i].claude; }catch(x){} } return null; }
   function axDbPayload(){ var v={}; AXSYNC.forEach(function(k){ var x=axLS(k,null); if(x!=null) v[k]=x; }); var chef=null; try{ chef=JSON.parse(chefExport()); delete chef.at; }catch(x){} return {v:v,chef:chef}; }
@@ -2555,7 +2559,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
 
   function axNavs(L){ var O=admOrders(), P=axLS('myapri-pauses',[]);
     var q=L.filter(function(c){ return c.status==='waiting'||c.status==='unpaid'; }).length, pz=P.filter(function(p){ return p.status==='pending'; }).length, un=O.filter(function(o){ return !o.paid&&o.status!=='declined'; }).length;
-    return [['dash','📊','Dashboard',0],['fin','📈','Finances',0],['orders','🧾','Orders',q],['cust','👥','Customers',0],['kitchen','🍳','Kitchen',0],['menu','🍽️','Menu',0],['deliv','🚚','Deliveries and drivers',0],['pauses','⏸️','Pause requests',pz],['pay','💳','Payments',un],['prices','🏷️','Programs and prices',0],['acct','⚙️','Admin account',0]]; }
+    return [['dash','📊','Dashboard',0],['fin','📈','Finances',0],['orders','🧾','Orders',q],['cust','👥','Customers',0],['kitchen','🍳','Kitchen',0],['menu','🍽️','Menu',0],['deliv','🚚','Deliveries and drivers',0],['zips','📍','Delivery area',0],['pauses','⏸️','Pause requests',pz],['pay','💳','Payments',un],['prices','🏷️','Programs and prices',0],['acct','⚙️','Admin account',0]]; }
 
   function hfMonthRow(y,m){ for(var i=0;i<HF.months.length;i++){ var r=HF.months[i]; if(r.y===y&&r.m===m) return r; } return null; }
   function hfFood(r){ return r.food!=null?r.food:(r.buy?Object.keys(r.buy).reduce(function(a,k){ return a+r.buy[k]; },0):0); }
@@ -3184,10 +3188,43 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       '<form class="ax-card" id="axPw"><h2>Change password</h2><div class="form2"><label class="f"><span>Current password</span><input id="axP0" type="password" autocomplete="current-password"></label><label class="f"><span>New password</span><input id="axP1" type="password" autocomplete="new-password"></label></div>'+(ADX.err?'<p class="qerr">'+qzEsc(ADX.err)+'</p>':'')+'<button class="ax-btn" style="align-self:flex-start;min-height:46px">Save</button></form>'+
       '<p class="tiny" style="font-size:13px">Preview: this account is kept only in this browser. On the live site it will be on the server.</p>'; }
 
+  /* ===== Delivery area (Armen 2026-12-09): pick ZIP codes on a map; saved in apri_kv 'myapri-zips', checked on the public order page.
+     Dots sit at each ZIP's approximate centre; the number = past customers with that ZIP (Chef Apri history). ===== */
+  var ZIPC={"91201":[34.171,-118.290,"Glendale"],"91202":[34.168,-118.266,"Glendale"],"91203":[34.153,-118.263,"Glendale"],"91204":[34.137,-118.261,"Glendale"],"91205":[34.137,-118.245,"Glendale"],"91206":[34.161,-118.233,"Glendale"],"91207":[34.182,-118.249,"Glendale"],"91208":[34.193,-118.232,"Glendale"],"91210":[34.145,-118.256,"Glendale"],"91214":[34.234,-118.249,"La Crescenta"],"91020":[34.211,-118.231,"Montrose"],"91011":[34.203,-118.198,"La Cañada Flintridge"],"91501":[34.200,-118.300,"Burbank"],"91502":[34.177,-118.310,"Burbank"],"91504":[34.205,-118.325,"Burbank"],"91505":[34.173,-118.345,"Burbank"],"91506":[34.170,-118.323,"Burbank"],"91601":[34.168,-118.371,"North Hollywood"],"91602":[34.150,-118.366,"North Hollywood"],"91605":[34.207,-118.400,"North Hollywood"],"91606":[34.186,-118.390,"North Hollywood"],"91607":[34.166,-118.399,"Valley Village"],"91604":[34.140,-118.393,"Studio City"],"91352":[34.228,-118.367,"Sun Valley"],"91040":[34.261,-118.316,"Sunland"],"91042":[34.252,-118.280,"Tujunga"],"91331":[34.255,-118.420,"Arleta / Pacoima"],"91342":[34.305,-118.454,"Sylmar"],"91345":[34.266,-118.459,"Mission Hills"],"91343":[34.236,-118.482,"North Hills"],"91344":[34.277,-118.500,"Granada Hills"],"91326":[34.281,-118.556,"Porter Ranch"],"91311":[34.260,-118.600,"Chatsworth"],"91324":[34.237,-118.547,"Northridge"],"91325":[34.236,-118.518,"Northridge"],"91335":[34.201,-118.540,"Reseda"],"91356":[34.160,-118.547,"Tarzana"],"91436":[34.152,-118.488,"Encino"],"91367":[34.177,-118.615,"Woodland Hills"],"91401":[34.180,-118.432,"Van Nuys"],"91402":[34.224,-118.444,"Panorama City"],"91405":[34.201,-118.446,"Van Nuys"],"91406":[34.195,-118.490,"Lake Balboa"],"91411":[34.177,-118.457,"Van Nuys"],"91403":[34.147,-118.462,"Sherman Oaks"],"91423":[34.150,-118.430,"Sherman Oaks"],"90027":[34.104,-118.292,"Los Feliz"],"90029":[34.090,-118.294,"East Hollywood"],"90039":[34.111,-118.260,"Silver Lake / Atwater"],"91104":[34.165,-118.125,"Pasadena"],"91105":[34.140,-118.165,"Pasadena"],"91106":[34.140,-118.129,"Pasadena"],"91107":[34.160,-118.090,"Pasadena"],"91001":[34.195,-118.138,"Altadena"]};
+  function axZipCounts(){ var C={}; try{ (HF.cust||[]).forEach(function(c){ var z=String(c&&c.zip||'').replace(/\D/g,'').slice(0,5); if(z.length===5) C[z]=(C[z]||0)+1; }); }catch(x){} return C; }
+  function axZipSel(){ if(!ADX.zsel){ var S=axLS('myapri-zips',null), C=axZipCounts(); ADX.zsel={}; if(Array.isArray(S)&&S.length) S.forEach(function(z){ ADX.zsel[z]=1; }); else Object.keys(ZIPC).forEach(function(z){ if((C[z]||0)>=2) ADX.zsel[z]=1; }); ADX.zsug=!(Array.isArray(S)&&S.length); } return ADX.zsel; }
+  function axZipsX(){ var S=axZipSel(), C=axZipCounts(), n=Object.keys(S).length, by={};
+    Object.keys(ZIPC).forEach(function(z){ var c=ZIPC[z][2]; (by[c]=by[c]||[]).push(z); });
+    var cities=Object.keys(by).sort(function(a,b){ var ca=by[a].reduce(function(t,z){ return t+(C[z]||0); },0), cb=by[b].reduce(function(t,z){ return t+(C[z]||0); },0); return cb-ca; });
+    var h='<h1 class="ax-h1">Delivery area</h1><div class="ax-card"><p class="tiny" style="margin:0 0 8px;font-size:14px">'+sp('Tap a ZIP on the map or in the list to turn delivery on or off. The number is how many past customers had that ZIP. Orders from other ZIP codes are asked to call us.')+'</p>'+
+      (ADX.zsug?'<p class="tiny" style="margin:0 0 8px;font-size:14px;color:#9A4A12"><b>'+sp('Suggested:')+'</b> '+sp('every ZIP with 2 or more past customers. Check it and press Save.')+'</p>':'')+
+      '<div id="zMap" role="application" aria-label="Map of delivery ZIP codes" style="height:380px;border-radius:14px;border:1px solid var(--line);background:#EEF2F1"></div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0"><b class="num" id="zCount">'+n+'</b> '+sp('ZIP codes selected')+'<span style="flex:1"></span><button type="button" class="ax-btn line" data-zall="sug">'+sp('Suggested')+'</button><button type="button" class="ax-btn line" data-zall="all">'+sp('All')+'</button><button type="button" class="ax-btn line" data-zall="none">'+sp('None')+'</button><button type="button" class="ax-btn" id="zSave">'+sp('Save')+'</button></div>'+
+      '<div class="zl">'+cities.map(function(c){ return '<div class="zl-c"><b>'+qzEsc(c)+'</b><div class="zl-z">'+by[c].sort().map(function(z){ return '<button type="button" class="zl-b'+(S[z]?' on':'')+'" data-zip="'+z+'" aria-pressed="'+(!!S[z])+'"><span class="num">'+z+'</span>'+(C[z]?' <small class="num">'+C[z]+'</small>':'')+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div></div>';
+    return h; }
+  function axZipPaint(){ var S=axZipSel(); document.querySelectorAll('[data-zip]').forEach(function(b){ var on=!!S[b.dataset.zip]; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+    var cnt=document.getElementById('zCount'); if(cnt) cnt.textContent=Object.keys(S).length;
+    (ADX.zmk||[]).forEach(function(m){ var on=!!S[m._z]; m.setStyle({color:on?'#1B6F66':'#8A9A96',fillColor:on?'#2C9A8C':'#ffffff',fillOpacity:on?.55:.35,weight:on?2:1.5}); }); }
+  function axZipMap(){ var el=document.getElementById('zMap'); if(!el) return;
+    function go(){ if(!window.L||!document.getElementById('zMap')) return; var C=axZipCounts(), S=axZipSel();
+      var map=L.map('zMap',{scrollWheelZoom:false}).setView([34.20,-118.38],11);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
+      ADX.zmk=Object.keys(ZIPC).map(function(z){ var p=ZIPC[z], n=C[z]||0;
+        var m=L.circleMarker([p[0],p[1]],{radius:8+Math.min(14,Math.sqrt(n)*3)}).addTo(map); m._z=z;
+        m.bindTooltip(z+' · '+p[2]+(n?' · '+n:''),{direction:'top'}); m.on('click',function(){ if(S[z]) delete S[z]; else S[z]=1; ADX.zdirty=1; axZipPaint(); }); return m; });
+      axZipPaint(); setTimeout(function(){ map.invalidateSize(); },60); }
+    if(window.L) return go();
+    if(!document.getElementById('lfCss')){ var c=document.createElement('link'); c.id='lfCss'; c.rel='stylesheet'; c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c); }
+    var sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; sc.onload=go; document.head.appendChild(sc); }
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-zip],[data-zall],#zSave'); if(!b||!document.getElementById('zMap')) return;
+    var S=axZipSel();
+    if(b.dataset.zip){ var z=b.dataset.zip; if(S[z]) delete S[z]; else S[z]=1; ADX.zdirty=1; axZipPaint(); return; }
+    if(b.dataset.zall){ var C=axZipCounts(); Object.keys(S).forEach(function(z){ delete S[z]; }); Object.keys(ZIPC).forEach(function(z){ if(b.dataset.zall==='all'||(b.dataset.zall==='sug'&&(C[z]||0)>=2)) S[z]=1; }); ADX.zdirty=1; axZipPaint(); return; }
+    if(b.id==='zSave'){ axSet('myapri-zips',Object.keys(S).sort()); ADX.zsug=false; ADX.zdirty=0; axToast('Saved'); axRender(); } });
   function axRender(){ var box=document.getElementById('adx'); if(!box) return; axSeed(); try{ var O0=admOrders(), O1=O0.filter(function(o){ return !axIsTest(o.name); }); if(O1.length!==O0.length) admSave(O1); }catch(x){}
     if(!axIn()){ box.innerHTML=axLogin(); return; }
-    var L=axCust(), N=axNavs(L), t=ADX.tab, body=t==='fin'?axFin():t==='orders'?axOrders(L):t==='cust'?axCustS(L):t==='kitchen'?axKitchen(L):t==='menu'?axMenuX():t==='deliv'?axDeliv(L):t==='pauses'?axPauses():t==='pay'?axPay(L):t==='prices'?axPrices():t==='acct'?axAcct():axDash(L);
-    box.innerHTML='<div class="ax"><nav class="ax-side" aria-label="Admin menu"><div class="ax-ttl"><b>Apricota</b><small>Admin</small></div>'+axLangs()+N.map(function(n){ return '<button type="button" class="ax-nav'+(t===n[0]?' on':'')+'" data-ax-tab="'+n[0]+'"><span aria-hidden="true">'+n[1]+'</span>'+sp(n[2])+(n[3]?'<span class="bd num">'+n[3]+'</span>':'')+'</button>'; }).join('')+'<a class="ax-nav" href="#home"><span aria-hidden="true">🏠</span><span>Website</span></a></nav><main class="ax-main">'+body+'</main></div>'; ADX.err=''; }
+    var L=axCust(), N=axNavs(L), t=ADX.tab, body=t==='fin'?axFin():t==='orders'?axOrders(L):t==='cust'?axCustS(L):t==='kitchen'?axKitchen(L):t==='menu'?axMenuX():t==='deliv'?axDeliv(L):t==='pauses'?axPauses():t==='pay'?axPay(L):t==='prices'?axPrices():t==='zips'?axZipsX():t==='acct'?axAcct():axDash(L);
+    box.innerHTML='<div class="ax"><nav class="ax-side" aria-label="Admin menu"><div class="ax-ttl"><b>Apricota</b><small>Admin</small></div>'+axLangs()+N.map(function(n){ return '<button type="button" class="ax-nav'+(t===n[0]?' on':'')+'" data-ax-tab="'+n[0]+'"><span aria-hidden="true">'+n[1]+'</span>'+sp(n[2])+(n[3]?'<span class="bd num">'+n[3]+'</span>':'')+'</button>'; }).join('')+'<a class="ax-nav" href="#home"><span aria-hidden="true">🏠</span><span>Website</span></a></nav><main class="ax-main">'+body+'</main></div>'; ADX.err=''; if(t==='zips') axZipMap(); }
   function axLangs(){ var cur='en'; try{ cur=localStorage.getItem('myapri-lang')||'en'; }catch(x){}
     return '<div class="langs ax-lang" role="group" aria-label="Language">'+[['en','EN'],['hy','ՀԱՅ'],['ru','РУС'],['es','ES']].map(function(l){ return '<button type="button" data-axlang="'+l[0]+'" lang="'+l[0]+'" aria-pressed="'+(cur===l[0])+'" class="'+(cur===l[0]?'on':'')+'">'+l[1]+'</button>'; }).join('')+'</div>'; }
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-axlang]'); if(!b||!window.apSetLang) return; window.apSetLang(b.dataset.axlang);
@@ -3413,10 +3450,13 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var c=m==='card'; $$('#payBox .paywal, #payBox .paysep, #cardFields, #feeNote, #cardNote').forEach(function(el){ el.hidden=!c; }); $('#payErr').hidden=true; $('#pmZelle').hidden=c; try{ renderOrder(); }catch(x){} payLabel(); }
   $$('[data-pm]').forEach(function(b){ b.onclick=function(){ setPM(b.dataset.pm); }; });
   $('#zFrom').addEventListener('input',function(){ $('#zErr').hidden=true; });
-  ['oAddr','oCity','oZip','oPhone'].forEach(function(id){ $('#'+id).addEventListener('input',function(){ $('#oDelErr').hidden=true; }); });
+  ['oAddr','oCity','oZip','oPhone'].forEach(function(id){ $('#'+id).addEventListener('input',function(){ $('#oDelErr').hidden=true; $('#oZipErr').hidden=true; }); });
+  function apZips(){ var z=axLS('myapri-zips',null)||(window.APRI_CFG&&window.APRI_CFG.zips); return Array.isArray(z)?z.map(String):[]; }
   $('#placeBtn').onclick=function(){ if(!payGate()) return;
     var dMiss=['oAddr','oCity','oZip','oPhone'].filter(function(id){ return !$('#'+id).value.trim(); });
     if(dMiss.length){ $('#oDelErr').hidden=false; $('#'+dMiss[0]).scrollIntoView({behavior:'smooth',block:'center'}); $('#'+dMiss[0]).focus({preventScroll:true}); return; }
+    var zArea=apZips(), zIn=$('#oZip').value.replace(/\D/g,'').slice(0,5);
+    if(zArea.length&&zArea.indexOf(zIn)<0){ $('#oZipErr').hidden=false; $('#oZip').scrollIntoView({behavior:'smooth',block:'center'}); $('#oZip').focus({preventScroll:true}); return; }
     if(PM==='zelle'){ if(!$('#zFrom').value.trim()){ $('#zErr').hidden=false; $('#pmZelle').scrollIntoView({behavior:'smooth',block:'center'}); $('#zFrom').focus(); return; } payDone('zelle'); return; }
     var n=$('#pNum').value.replace(/\D/g,''), ex=$('#pExp').value.replace(/\D/g,''), cv=$('#pCvc').value.replace(/\D/g,''), z=$('#pZip').value.replace(/\D/g,'');
     var mm=+ex.slice(0,2), ok=n.length>=13&&n.length<=19&&ex.length===4&&mm>=1&&mm<=12&&cv.length>=3&&z.length>=5;
@@ -5294,6 +5334,16 @@ Object.assign(D,{
 "Please enter the name the Zelle payment was sent from":["Գրեք, թե ում անունից է ուղարկվել Zelle-ը", "Укажите, от чьего имени отправлен Zelle", "Escribe el nombre desde el que enviaste el Zelle"],
 "Your order starts after our team confirms the payment has arrived.":["Պատվերը կսկսվի, երբ մեր թիմը հաստատի, որ գումարը ստացվել է։", "Заказ начнётся после того, как мы подтвердим поступление оплаты.", "Tu pedido empieza cuando confirmemos que llegó el pago."],
 "Please fill in the street address, city, ZIP code and phone":["Լրացրեք փողոցը, քաղաքը, ZIP կոդը և հեռախոսը","Заполните улицу, город, ZIP-код и телефон","Completa la calle, ciudad, código postal y teléfono"],
+"We don’t deliver to this ZIP code yet. Call us at":["Այս ZIP կոդով դեռ չենք առաքում։ Զանգահարեք","В этот ZIP-код мы пока не доставляем. Позвоните","Aún no entregamos en este código postal. Llámanos al"],
+"and we’ll see what we can do.":["և կփորձենք լուծում գտնել։","и мы постараемся помочь.","y veremos qué podemos hacer."],
+"Delivery area":["Առաքման տարածք","Зона доставки","Zona de entrega"],
+"Tap a ZIP on the map or in the list to turn delivery on or off. The number is how many past customers had that ZIP. Orders from other ZIP codes are asked to call us.":["Սեղմեք ZIP-ի վրա քարտեզում կամ ցուցակում՝ առաքումը միացնելու կամ անջատելու համար։ Թիվը ցույց է տալիս, թե այդ ZIP-ով քանի հաճախորդ է եղել։ Այլ ZIP-երից պատվիրողներին կառաջարկվի զանգահարել։","Нажмите на ZIP на карте или в списке, чтобы включить или выключить доставку. Число — сколько клиентов было с этим ZIP. Заказы из других ZIP-кодов попросят позвонить.","Toca un código postal en el mapa o en la lista para activar o desactivar la entrega. El número indica cuántos clientes tuvo ese código. Los pedidos de otros códigos deberán llamarnos."],
+"Suggested:":["Առաջարկ՝","Предложено:","Sugerido:"],
+"every ZIP with 2 or more past customers. Check it and press Save.":["բոլոր ZIP-երը, որտեղ եղել է 2 և ավելի հաճախորդ։ Ստուգեք և սեղմեք Save։","все ZIP, где было 2 и больше клиентов. Проверьте и нажмите Save.","todos los códigos con 2 o más clientes. Revísalo y pulsa Guardar."],
+"ZIP codes selected":["ZIP ընտրված","ZIP выбрано","códigos elegidos"],
+"Suggested":["Առաջարկվածը","Предложенные","Sugeridos"],
+"All":["Բոլորը","Все","Todos"],
+"None":["Ոչ մեկը","Ни одного","Ninguno"],
 "I sent the Zelle payment":["Ուղարկել եմ Zelle-ով", "Я отправил(а) Zelle", "Ya envié el Zelle"],
 "Thank you! Order received.":["Շնորհակալություն։ Պատվերը ստացված է։", "Спасибо! Заказ получен.", "¡Gracias! Pedido recibido."],
 "We will check your Zelle payment, then confirm your start day.":["Կստուգենք Zelle վճարումը, հետո կհաստատենք սկսելու օրը։", "Мы проверим оплату Zelle и подтвердим день начала.", "Revisaremos tu Zelle y confirmaremos tu día de inicio."],
