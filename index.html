@@ -3724,7 +3724,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(demo) T={linked:false,hist:{n:12,p20:1125,p50:1150,p80:1170},stop:{today:true,status:'assigned',planned:true,ahead:3,eta:'19:10'}};
     var h24=lg==='hy'||lg==='ru'||lg==='es';
     function fm(m){ m=Math.round(m); var H=Math.floor(m/60)%24, M=('0'+(m%60)).slice(-2); return h24? H+':'+M : ((H%12)||12)+':'+M+(H<12?' am':' pm'); }
-    function eMin(e){ var m=String(e||'').match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i); if(!m) return null; var H=+m[1]; if(m[3]){ H=H%12+(/pm/i.test(m[3])?12:0); } return H*60+(+m[2]); }
+    function eMin(e){ if(/\d{4}-\d\d-\d\dT/.test(String(e||''))){ var dd=new Date(e); if(!isNaN(dd)) return dd.getHours()*60+dd.getMinutes(); } var m=String(e||'').match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i); if(!m) return null; var H=+m[1]; if(m[3]){ H=H%12+(/pm/i.test(m[3])?12:0); } return H*60+(+m[2]); }
     var st=T.stop||{}, hs=T.hist||{}, step=1, title='', sub='', badge='';
     if(st.status==='delivered'){ step=4; var d=st.done_at?new Date(st.done_at):null; title='<span>Delivered</span>'+(d?' <span class="num">'+fm(d.getHours()*60+d.getMinutes())+'</span>':'')+' ✓'; }
     else if(st.today&&st.planned){ step=(st.ahead!=null&&st.ahead<=3)?3:2; var em=eMin(st.eta); title=em!=null?'<span>Expected around</span> <b class="num">'+fm(em)+'</b>':'<span>On the way</span>';
