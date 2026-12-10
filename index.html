@@ -317,6 +317,29 @@ html:root .view .card.plan.best{border:2px solid var(--green-btn)}
 html:root .hero .stats>div{transform:none;box-shadow:0 0 0 1px rgba(29,77,72,.1)}
 html:root .hero .stats>div:first-child{background:var(--green-btn)!important;box-shadow:none!important}
 @media (max-width:760px){.story{grid-template-columns:1fr;gap:18px}.story-txt p{font-size:17px}}
+/* 2026-12-10 section separation: no monotone backgrounds (Armen) */
+.plist{gap:16px!important}
+.plist>.prow{box-shadow:0 1px 0 rgba(60,40,20,.06),0 6px 18px -10px rgba(60,40,20,.18);border:1px solid rgba(60,40,20,.06)}
+.plist>.prow:nth-child(4n+1){background:#EEF7F4}
+.plist>.prow:nth-child(4n+2){background:#FFF1E8}
+.plist>.prow:nth-child(4n+3){background:#F7F2EB}
+.plist>.prow:nth-child(4n+4){background:#EEF3F8}
+.plist>.prow .hh{display:flex;align-items:center;gap:8px}
+.plist>.prow .hh::before{content:"";width:6px;height:20px;border-radius:3px;background:#28968A;flex:none}
+.plist>.prow:nth-child(4n+2) .hh::before{background:#F29B72}
+.plist>.prow:nth-child(4n+3) .hh::before{background:#C9A25F}
+.plist>.prow:nth-child(4n+4) .hh::before{background:#6F8FB3}
+.hcard .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.hcard .chips::-webkit-scrollbar{display:none}
+.hcard .tchip{white-space:nowrap;flex:none}
+.hcard .swrow{padding-top:10px;border-top:1px solid rgba(60,40,20,.08)}
+/* home page: each section its own soft tone, full width */
+#how{background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+#story{background:#EEF7F4;box-shadow:0 0 0 100vmax #EEF7F4;clip-path:inset(0 -100vmax)}
+#menu{background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
+#calc{background:#F7F2EB;box-shadow:0 0 0 100vmax #F7F2EB;clip-path:inset(0 -100vmax)}
+#delivery{background:#EEF3F8!important}
+.plist>.prow .lnk{color:#17675E}
 </style>
 <script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false,fab:false};</script>
 <script src="/a11y.js?v=1" defer></script>
@@ -1532,7 +1555,7 @@ footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:c
 
 /* keep the kcal tag clear of the stat stickers */
 @media (max-width:999px){.hero-art{padding-top:34px}.hero-art .kcal-tag{top:4px!important}}
-.kph{margin:0 0 18px}.kph-h{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.kph-h b{font:900 20px var(--display);color:var(--ink)}.kph-h small{color:#6B7C78;font-size:13.5px}
+.kph{margin:0 0 18px}.kph-h{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.kph-h b{font:900 20px var(--display);color:var(--ink)}.kph-h small{color:#4F5D59;font-size:13.5px}
 .kph-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;-webkit-overflow-scrolling:touch}
 .kph-row figure{flex:0 0 min(62vw,220px);margin:0;scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px rgba(29,77,72,.06),0 14px 28px -18px rgba(29,77,72,.5)}
 .kph-row img{display:block;width:100%;aspect-ratio:1;object-fit:cover}.kph-row figcaption{padding:10px 12px 12px;font:800 14px var(--body);color:var(--ink)}
