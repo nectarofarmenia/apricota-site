@@ -69,7 +69,9 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .ns-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px #EFE6DC}
 .ns-row.lock{background:#F2FAF8}
 .ns-t{display:flex;flex-direction:column;gap:2px;min-width:0}.ns-t b{color:var(--ink)}.ns-t small{font-size:12px;color:var(--muted);font-weight:600}
-#habSheet>.sheet{max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#habSheet>.sheet{max-height:calc(100dvh - 16px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;max-width:100vw;box-sizing:border-box}
+#habSheet .form2{grid-template-columns:repeat(2,minmax(0,1fr))!important}#habSheet input[type=time]{width:100%;min-width:0;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+#habSheet .ns-row,#habSheet .ns-list{min-width:0;max-width:100%}#habSheet{overflow:hidden;overscroll-behavior:contain}
 .bmc{flex-direction:column;align-items:stretch!important;gap:12px!important}
 .bm-seg{display:flex}.bm-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .bm-fig{background:linear-gradient(180deg,#fff,#F3FAF8);border-radius:18px;padding:6px 4px;box-shadow:inset 0 0 0 1px #E3EFEC}
@@ -120,8 +122,9 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .bm-th{position:relative;width:76px;height:64px;border-radius:12px;background-color:#E9E6E4;background-repeat:no-repeat;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}.bm-th svg{position:absolute;inset:0;width:100%!important;height:100%!important}.bm-th svg{width:56px;height:52px}.bm-th svg g{fill:#AFC4BF}
 .bm-rn{font-size:16px;color:var(--ink);overflow-wrap:anywhere}
 .bm-rv{display:flex;flex-direction:column;align-items:flex-end}.bm-rv b{font:900 21px var(--display);color:var(--ink)}.bm-rv .bm-d{font-size:13px}
-.bm-split{display:grid;grid-template-columns:1fr;gap:12px}.bm-side{display:flex;flex-direction:column;gap:10px;min-width:0}
-@media (min-width:900px){.bm-split{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.bm-split .bm-fig{position:sticky;top:90px}}
+.bm-split{display:grid;grid-template-columns:1fr;gap:12px}
+html,body{overflow-x:clip;overscroll-behavior-x:none}.bm-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+@media (min-width:900px){.bm-split{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}}
 .ph-split{display:grid;grid-template-columns:1fr;gap:12px}@media (min-width:900px){.ph-split{grid-template-columns:1fr 1fr;align-items:start}}
 .ph-up,.ph-tips{background:#fff;border-radius:18px;padding:12px;box-shadow:inset 0 0 0 1px #EFE6DC;display:flex;flex-direction:column;gap:10px}
 .ph-poses{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -140,6 +143,7 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .ph-ex img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
 .ph-ok{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:#1F8075;color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
 .ph-h{display:flex;align-items:center;gap:10px}.ph-h b{font:800 19px var(--display);color:var(--ink)}
+.bm-acts{display:grid;grid-template-columns:1fr;gap:8px}@media (min-width:600px){.bm-acts{grid-template-columns:1.4fr 1fr}}.bm-acts .btn{width:100%;padding:0 12px}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -3874,7 +3878,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
         h+='<div class="bm-list">'+BODY.map(function(m){ var v=bm.cur[m.k];
           return '<div class="bm-row'+(A.bmSel===m.k?' sel':'')+'"><span class="bm-n">'+NUM[m.k]+'</span><span class="bm-nm"><b>'+m.k+'</b></span><span class="bm-st"><button type="button" data-bms="-1" data-k="'+m.k+'" aria-label="−">−</button><b class="num">'+(cm?f1(v*2.54):f1(v))+'</b><button type="button" data-bms="1" data-k="'+m.k+'" aria-label="+">+</button></span></div>'; }).join('')+'</div>'+
           '<button type="button" class="btn btn-green" id="bmSave" style="width:100%">Save measurements</button>';
-      } else h+='<button type="button" class="btn btn-green" id="bmAdd" style="width:100%">📏 <span>Add new measurements</span></button>';
+      } else h+='<div class="bm-acts"><button type="button" class="btn btn-green" id="bmAdd">📏 <span>Add new measurements</span></button><button type="button" class="btn btn-line" data-bmt="p">📷 <span>Add photo</span></button></div>';
     } else {
       var ph=phLoad(), POS=[['front','Front'],['side','Side'],['back','Back']], pose=A.phPose||'front', pl=(POS.filter(function(p){return p[0]===pose;})[0]||POS[0])[1];
       var cloud='<svg width="64" height="48" viewBox="0 0 64 48" fill="none" stroke="#1F8075" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 40h-4A11 11 0 0 1 13 18a15 15 0 0 1 29-4 10 10 0 0 1 9 15 8 8 0 0 1-3 11h-4"/><path d="M32 44V24M24 31l8-8 8 8"/></svg>';
@@ -6061,6 +6065,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 ;(function(){var X={
 "Upload photo":["Վերբեռնել լուսանկար","Загрузить фото","Subir foto"],
 "Photo upload":["Լուսանկարի վերբեռնում","Загрузка фото","Subir foto"],
+"Add photo":["Ավելացնել լուսանկար","Добавить фото","Agregar foto"],
 "up to 10 MB":["մինչև 10 ՄԲ","до 10 МБ","hasta 10 MB"],
 "Open camera":["Բացել տեսախցիկը","Открыть камеру","Abrir cámara"],
 "For the best result":["Լավ արդյունքի համար","Для лучшего результата","Para el mejor resultado"],
