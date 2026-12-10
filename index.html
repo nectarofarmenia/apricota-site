@@ -4188,7 +4188,6 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
         '</div>';
       function upd(){ saveHL(); renderApp(); }
       $$('[data-sw]',P).forEach(function(b){ b.onclick=function(){ var k=b.dataset.sw; if(k==='women'||k==='preg') HL[k]=!HL[k]; else HL.rem[k]=!HL.rem[k]; upd(); }; });
-      if($('#hRemSet')) $('#hRemSet').onclick=function(){ A.remSet=!A.remSet; renderApp(); };
       setTimeout(function(){ $$('.swrow',P).forEach(function(r){ var b=r.querySelector('.sw'), l=r.firstElementChild; if(b&&l&&l!==b) b.setAttribute('aria-label',l.textContent.trim()); }); },0);
       $('#hWake').onchange=function(){ HL.wake=this.value||'07:00'; upd(); }; $('#hSleep').onchange=function(){ HL.sleep=this.value||'23:00'; upd(); };
       $$('[data-dose]',P).forEach(function(b){ b.onclick=function(){ var key=b.dataset.dose, i=+key.split('-')[0], m=A.meds[i]; if(A.taken[key]){ delete A.taken[key]; m.stock+=m.q; } else { A.taken[key]=1; m.stock=Math.max(0,m.stock-m.q); toast(m.name+' ✓'); } saveMeds(); renderApp(); }; });
@@ -4221,6 +4220,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     }
     A.tab=realTab;
   }
+  document.addEventListener('click',function(e){ var rb=e.target.closest&&e.target.closest('#hRemSet'); if(!rb) return; e.preventDefault(); e.stopPropagation(); A.remSet=!A.remSet; renderApp(); var nb=document.getElementById('hRemSet'); if(nb){ try{ nb.focus({preventScroll:true}); }catch(x){} } },true);
   $$('#aTabs button').forEach(function(b){ b.onclick=function(){ if(A.tab===b.dataset.tab&&!A.focus) return; A.focus=null; A.tab=b.dataset.tab; navPush(); renderApp(); }; });
   $('#aChartBtn').onclick=$('#aDash').onclick=$('#aAvatarBtn').onclick=function(){ var o=A.tab; A.tab='progress'; if(o!=='progress') navPush(); else navPush(); renderApp(); $('#aTabs').scrollIntoView({behavior:'smooth',block:'start'}); };
   function openSheet(){ A.draft=A.w[A.w.length-1]; $('#sVal').textContent=wtNum(A.draft); $('#sUnit').textContent=U.wt==='kg'?'kg':'lbs'; $('#aSheet').hidden=false; $('#sSave').focus(); }
