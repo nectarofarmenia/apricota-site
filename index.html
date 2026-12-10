@@ -8,10 +8,10 @@
 .tc-pg{display:flex;flex-direction:column;align-items:center;padding:6px 4px 12px;margin:0 6px;background:#fff;border-radius:0 0 10px 10px;transform-origin:top center;animation:tcIn .7s cubic-bezier(.2,.8,.2,1) both}
 .tc-pg b{font:900 54px/1 var(--display);color:var(--ink)}.tc-pg small{font-size:13px;font-weight:700;color:var(--muted);text-transform:capitalize}
 @keyframes tcIn{0%{transform:rotateX(-95deg);opacity:0}60%{opacity:1}100%{transform:rotateX(0)}}
-.tcf{display:flex;flex-direction:column}
+.tcf{display:flex;flex-direction:column;justify-content:flex-end}.tc-flips{align-items:end;grid-template-columns:auto auto;justify-content:start;column-gap:28px}.tc-flips .tc-lbl{white-space:nowrap}
 .tcw{display:flex;align-items:center;gap:4px;perspective:400px}.tcw em{font:800 24px var(--display);color:var(--muted);font-style:normal;margin:0 2px}
-.tcd{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:46px;border-radius:8px;background:#1D4D48;color:#fff;overflow:hidden;transform-origin:top center;animation:tcIn .55s cubic-bezier(.2,.8,.2,1) both}
-.tcd::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(0,0,0,.35)}
+.tcd{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:46px;border-radius:8px;background:linear-gradient(#245B54 50%,#1D4D48 50%);color:#fff;overflow:hidden;transform-origin:top center;animation:tcIn .55s cubic-bezier(.2,.8,.2,1) both}
+.tcd::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.18)}
 .tcd b{font:900 28px/1 var(--display)}
 @media (prefers-reduced-motion:reduce){.tc-pg,.tcd{animation:none}}
 html.a11y-nomotion .tc-pg,html.a11y-nomotion .tcd{animation:none}
@@ -5646,7 +5646,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "Current program":["Ընթացիկ ծրագիր","Текущая программа","Programa actual"],
 "Last program":["Վերջին ծրագիր","Последняя программа","Último programa"],
 "End":["Ավարտ","Конец","Fin"],
-"Programs taken":["Վերցրած ծրագրեր","Программ взято","Programas tomados"]
+"Programs taken":["Ծրագրեր","Программы","Programas"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
