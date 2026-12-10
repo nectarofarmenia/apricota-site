@@ -1807,14 +1807,14 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
         </div>
         <p id="payErr" class="qerr" hidden>Please check your card details</p>
         <div id="pmZelle" hidden style="display:flex;flex-direction:column;gap:12px">
-          <div class="note-mint" style="display:block;line-height:1.6"><span>Send</span> <b class="num" id="zAmt">$1,300</b> <span>by Zelle to</span> <b class="num" style="white-space:nowrap" id="zPhone">(515) 522-5555</b> (<span id="zName">my Apricota</span>).</div>
+          <div class="note-mint" style="display:block;line-height:1.6"><span>Send</span> <b class="num" id="zAmt">$1,300</b> <span>by Zelle to</span> <b class="num" style="white-space:nowrap" id="zPhone">(515) 522-5555</b><span id="zNameW" hidden> (<span id="zName"></span>)</span>.</div>
           <label class="f">Zelle sent from (person or company name)<input id="zFrom" placeholder="e.g. Anna Petrosyan or ABC Company LLC" autocomplete="off"></label>
           <label class="f">Zelle confirmation number (optional)<input id="zRef" autocomplete="off"></label>
           <p id="zErr" class="qerr" hidden>Please enter the name the Zelle payment was sent from</p>
           <p class="tiny" style="margin:0;font-size:13px">Your order starts after our team confirms the payment has arrived.</p>
         </div>
-        <p class="tiny" style="margin:0;font-size:13px"><span aria-hidden="true">🔒 </span><span>Secure payment. Your card details go straight to the payment processor; we never store them.</span></p>
-        <p style="margin:0;font-size:13px;color:var(--muted)">Preview only. No payment is taken on this page.</p>
+        <p class="tiny" id="cardNote" hidden style="margin:0;font-size:13px"><span aria-hidden="true">🔒 </span><span>Secure payment. Your card details go straight to the payment processor; we never store them.</span></p>
+        
       </div>
     </div>
     <aside class="side">
@@ -2080,7 +2080,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     <div class="col"><b>Contact</b><a href="tel:+15155225555">Office · (515) 522-5555</a><a href="tel:+18885281312">Delivery · (888) 528-1312</a><a href="/apricota-en.vcf">📇 Save our number</a><a href="/apricota-hy.vcf" lang="hy">📇 Պահպանել մեր համարը</a><a href="mailto:hello@apricota.am">hello@apricota.am</a><a href="https://www.instagram.com/healthyfood.usa/" target="_blank" rel="noopener">Instagram · @healthyfood.usa</a></div>
     
   </div>
-  <div class="wrap base"><span>© 2026 Apricota. All rights reserved.</span><a href="/terms.html" style="color:inherit"><span>Terms &amp; Privacy</span></a><a href="/accessibility.html" style="color:inherit"><span>Accessibility</span></a><button type="button" class="ck-foot" data-ckopen="1"><span>Cookie settings</span></button><span>Preview · prices and photos are placeholders</span></div>
+  <div class="wrap base"><span>© 2026 Apricota. All rights reserved.</span><a href="/terms.html" style="color:inherit"><span>Terms &amp; Privacy</span></a><a href="/accessibility.html" style="color:inherit"><span>Accessibility</span></a><button type="button" class="ck-foot" data-ckopen="1"><span>Cookie settings</span></button></div>
 </footer>
 
 <button class="totop" id="toTop" aria-label="Back to top" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -2492,9 +2492,9 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
   function sp(t){ return '<span>'+qzEsc(t)+'</span>'; }
 
   /* prices and payment settings come from the admin */
-  function axApplyPrices(){ var P=axLS('myapri-prices',null); if(!P) return; PLANS.forEach(function(p,i){ if(P[i]){ p.price=+P[i].price||p.price; p.group=+P[i].group||p.group; p.pair=+P[i].pair||0; } }); }
-  function axPayCfg(){ var c=axLS('myapri-paycfg',{}); return {zphone:c.zphone||'(515) 522-5555',zname:c.zname||'my Apricota',fee:c.fee==null?3:+c.fee}; }
-  function axApplyPay(){ var c=axPayCfg(), z=document.getElementById('zPhone'), n=document.getElementById('zName'); if(z) z.textContent=c.zphone; if(n) n.textContent=c.zname; }
+  function axApplyPrices(){ var P=axLS('myapri-prices',null)||(window.APRI_CFG&&window.APRI_CFG.prices); if(!P) return; PLANS.forEach(function(p,i){ if(P[i]){ p.price=+P[i].price||p.price; p.group=+P[i].group||p.group; p.pair=+P[i].pair||0; } }); }
+  function axPayCfg(){ var c=axLS('myapri-paycfg',null)||(window.APRI_CFG&&window.APRI_CFG.pay)||{}; return {zphone:c.zphone||'(515) 522-5555',zname:c.zname||'',fee:c.fee==null?3:+c.fee}; }
+  function axApplyPay(){ var c=axPayCfg(), z=document.getElementById('zPhone'), n=document.getElementById('zName'), w=document.getElementById('zNameW'); if(z) z.textContent=c.zphone; if(n) n.textContent=c.zname; if(w) w.hidden=!c.zname; }
 
   /* real customers and finances from Armen's Excel books (2023–2026) */
   var HF={cust:[],months:[],inv:[],dates:{}}; try{ HF=JSON.parse(document.getElementById('hfData').textContent); }catch(x){}
@@ -3274,6 +3274,9 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   },true);
   window.addEventListener('hashchange',function(){ if(location.hash==='#admin') axRender(); });
   axApplyPrices(); axApplyPay(); setTimeout(function(){ try{ renderProgCards(); renderOrder(); }catch(x){} axRender(); },0);
+  /* prices and Zelle details saved in /admin, for every visitor (public read-only rpc apri_site_cfg, supabase/apricota-site-cfg.sql) */
+  try{ fetch('https://oddqwjvqqvoeqdrnasqc.supabase.co/rest/v1/rpc/apri_site_cfg',{method:'POST',headers:{'apikey':'sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0','Authorization':'Bearer sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0','Content-Type':'application/json'},body:'{}'})
+    .then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(!j||typeof j!=='object') return; window.APRI_CFG=j; axApplyPrices(); axApplyPay(); try{ renderProgCards(); renderOrder(); }catch(x){} }).catch(function(){}); }catch(x){}
   /* show/hide eye on every password field on the site */
   var EYE_SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eo" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="eo" cx="12" cy="12" r="3"/><path class="ec" d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
   function addEyes(){ $$('input[type=password]:not([data-eye])').forEach(function(inp){ if(inp.parentNode.querySelector('.pweye')){ inp.dataset.eye=1; return; } inp.dataset.eye=1; inp.style.paddingRight='52px'; inp.parentNode.style.position='relative'; var b=document.createElement('button'); b.type='button'; b.className='pweye'; b.setAttribute('aria-label','Show password'); b.setAttribute('aria-pressed','false'); b.innerHTML=EYE_SVG; inp.insertAdjacentElement('afterend',b); }); }
@@ -3407,7 +3410,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   var PM='zelle';
   function payLabel(){ var pb=$('#placeBtn'); if(pb.disabled) return; pb.innerHTML='<span>'+(PM==='zelle'?'I sent the Zelle payment':'Pay')+'</span>&nbsp;·&nbsp;<span class="num" id="payAmt">'+$('#sumTotal').textContent+'</span>'; var z=$('#zAmt'); if(z) z.textContent=$('#sumTotal').textContent; }
   function setPM(m){ PM=m; $$('[data-pm]').forEach(function(b){ var on=b.dataset.pm===m; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
-    var c=m==='card'; $$('#payBox .paywal, #payBox .paysep, #cardFields, #feeNote').forEach(function(el){ el.hidden=!c; }); $('#payErr').hidden=true; $('#pmZelle').hidden=c; try{ renderOrder(); }catch(x){} payLabel(); }
+    var c=m==='card'; $$('#payBox .paywal, #payBox .paysep, #cardFields, #feeNote, #cardNote').forEach(function(el){ el.hidden=!c; }); $('#payErr').hidden=true; $('#pmZelle').hidden=c; try{ renderOrder(); }catch(x){} payLabel(); }
   $$('[data-pm]').forEach(function(b){ b.onclick=function(){ setPM(b.dataset.pm); }; });
   $('#zFrom').addEventListener('input',function(){ $('#zErr').hidden=true; });
   ['oAddr','oCity','oZip','oPhone'].forEach(function(id){ $('#'+id).addEventListener('input',function(){ $('#oDelErr').hidden=true; }); });
