@@ -112,6 +112,14 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .bm-tt{display:flex;flex-direction:column;min-width:0}.bm-tt small{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bm-tt b{font:900 19px var(--display);color:var(--ink);line-height:1.15}.bm-tt .bm-d{justify-self:auto}
 .bm-row{grid-template-columns:28px minmax(0,1fr) auto!important;grid-template-areas:"ic nm st"!important}
 .bm-row .bm-n{grid-area:ic}
+.bm-pn{font:700 26px var(--body);fill:#4F5D59}.bm-pv{font:900 34px var(--display);fill:#1D3B37}
+.bm-ring{cursor:pointer}
+.bm-rows{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:18px;padding:10px;box-shadow:inset 0 0 0 1px #EFE6DC}
+.bm-r{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;background:#FAFBFB;border:0;border-radius:14px;padding:8px 12px 8px 8px;box-shadow:inset 0 0 0 1px #EEF1F0;font:inherit;text-align:left;cursor:pointer;width:100%}
+.bm-r.sel{box-shadow:inset 0 0 0 2px #F29B72}
+.bm-th{width:64px;height:56px;border-radius:12px;background:linear-gradient(180deg,#F1F6F5,#E3ECEA);display:grid;place-items:center;overflow:hidden}.bm-th svg{width:56px;height:52px}.bm-th svg g{fill:#AFC4BF}
+.bm-rn{font-size:16px;color:var(--ink)}
+.bm-rv{display:flex;flex-direction:column;align-items:flex-end}.bm-rv b{font:900 21px var(--display);color:var(--ink)}.bm-rv .bm-d{font-size:13px}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -3820,18 +3828,19 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       var PI={m:{Neck:[512,262,58,'L'],Chest:[512,445,165,'R'],'Upper arm':[302,532,0,'L'],Waist:[512,612,140,'L'],Hips:[512,835,180,'R'],Thigh:[612,1008,68,'R'],Calf:[388,1225,48,'L']},
               f:{Neck:[510,258,44,'L'],Chest:[507,430,135,'R'],'Upper arm':[304,470,0,'L'],Waist:[507,590,108,'L'],Hips:[505,745,172,'R'],Thigh:[586,940,78,'R'],Calf:[398,1185,52,'L']}}[sex];
       var svg='<div class="bm-photo"><img src="/body-'+sex+'.webp" alt="" width="768" height="1152"><svg viewBox="0 0 1024 1536" class="bm-svg" role="img" aria-label="Where to measure">';
-      BODY.forEach(function(m){ var r=PI[m.k]; if(!r) return; var x=r[0], y=r[1], w=r[2], sel=A.bmSel===m.k, n=NUM[m.k], col=sel?'#E4572E':'#FF9A6B';
-        svg+= w? '<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+Math.max(12,w*0.17)+'" fill="'+(sel?'rgba(255,154,107,.28)':'none')+'" stroke="#fff" stroke-width="12" opacity=".7"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+Math.max(12,w*0.17)+'" fill="none" stroke="'+col+'" stroke-width="7" stroke-dasharray="18 10"/>'
-                 : '<ellipse cx="'+x+'" cy="'+y+'" rx="20" ry="42" fill="none" stroke="#fff" stroke-width="12" opacity=".7"/><ellipse cx="'+x+'" cy="'+y+'" rx="20" ry="42" fill="none" stroke="'+col+'" stroke-width="7" stroke-dasharray="14 9"/>';
-        var bx=w? x+(r[3]==='L'?-(w+46):(w+46)) : x-64;
-        svg+='<g class="bm-lab" data-bmk="'+m.k+'"><circle cx="'+bx+'" cy="'+y+'" r="32" fill="'+(sel?'#E4572E':'#1F8075')+'" stroke="#fff" stroke-width="6"/><text x="'+bx+'" y="'+(y+12)+'" text-anchor="middle" class="bm-no">'+n+'</text></g>'; });
-      svg+='<line x1="80" y1="30" x2="80" y2="1505" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="30" x2="102" y2="30" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="1505" x2="102" y2="1505" stroke="#1F8075" stroke-width="5"/><circle cx="80" cy="770" r="32" fill="#1F8075" stroke="#fff" stroke-width="6"/><text x="80" y="782" text-anchor="middle" class="bm-no">6</text></svg></div>';
+      BODY.forEach(function(m){ var r=PI[m.k]; if(!r) return; var x=r[0], y=r[1], w=r[2], sel=A.bmSel===m.k, col=sel?'#FF9A6B':'#7FE0D3', rx=w||20, ry=w?Math.max(12,w*0.17):42, ex=x+rx, v=bm.cur[m.k];
+        svg+='<g class="bm-ring'+(sel?' sel':'')+'" data-bmk="'+m.k+'"><ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="'+col+'" stroke-width="16" opacity=".35"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/>'+
+          '<circle cx="'+(x-rx)+'" cy="'+y+'" r="9" fill="#fff" stroke="'+col+'" stroke-width="5"/><circle cx="'+ex+'" cy="'+y+'" r="9" fill="#fff" stroke="'+col+'" stroke-width="5"/>'+
+          '<line x1="'+ex+'" y1="'+y+'" x2="800" y2="'+y+'" stroke="#fff" stroke-width="3" opacity=".9"/>'+
+          '<rect x="800" y="'+(y-38)+'" width="214" height="76" rx="20" fill="#fff" opacity=".94" stroke="'+(sel?'#E4572E':'rgba(31,128,117,.25)')+'" stroke-width="3"/>'+
+          '<text x="907" y="'+(y-7)+'" text-anchor="middle" class="bm-pn">'+m.k+'</text><text x="907" y="'+(y+28)+'" text-anchor="middle" class="bm-pv">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</text></g>'; });
+      svg+='<line x1="80" y1="30" x2="80" y2="1505" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="30" x2="102" y2="30" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="1505" x2="102" y2="1505" stroke="#1F8075" stroke-width="5"/><rect x="22" y="726" width="116" height="88" rx="18" fill="#fff" opacity=".94"/><text x="80" y="760" text-anchor="middle" class="bm-pn">'+(document.documentElement.lang==='hy'?'Հասակ':'Height')+'</text><text x="80" y="796" text-anchor="middle" class="bm-pv" style="font-size:30px">'+(cm?Math.round(66*2.54):'5′6″')+'</text></svg></div>';
       var GUIDE=[['Neck',1],['Chest',2],['Waist',3],['Hips',4],['Thigh',5],['Height',6],['Upper arm',7],['Calf',8]];
       h+='<div class="bm-top"><div class="bm-fig">'+svg+'</div><details class="bm-guide"'+(A.bmGuide?' open':'')+'><summary><span>How to measure</span></summary><ol>'+GUIDE.map(function(g){ return '<li data-bmk="'+(g[0]==='Height'?'':g[0])+'"><span class="bm-n">'+g[1]+'</span><span><b>'+g[0]+'</b><small>'+(g[0]==='Height'?'Without shoes, standing straight against a wall':(HINTS[g[0]]||''))+'</small></span></li>'; }).join('')+'</ol></details></div>';
       h+='<div class="sumrow" style="align-items:center;margin-top:4px"><b class="hh" style="font-size:17px">My measurements</b>'+(last?'<span class="tsub">📅 <span>Last:</span> <span class="num">'+last+'</span></span>':'')+'</div>'+
-        '<div class="bm-tiles">'+BODY.map(function(m){ var v=bm.cur[m.k], d=dl(m.k);
-          return '<button type="button" class="bm-tile'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'"><span class="bm-ic">'+(ICONS[m.k]||'')+'</span><span class="bm-tt"><small>'+m.k+'</small><b class="num">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</b><em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+(cm?f1(d*2.54)+' cm':f1(d)+'″')+'</em></span></button>'; }).join('')+
-          '<div class="bm-tile"><span class="bm-ic" aria-hidden="true" style="font-size:22px">↕</span><span class="bm-tt"><small>Height</small><b class="num">'+(cm?Math.round(H_IN*2.54)+' cm':Math.floor(H_IN/12)+'′ '+(H_IN%12)+'″')+'</b></span></div></div>'+
+        '<div class="bm-rows">'+BODY.map(function(m){ var v=bm.cur[m.k], d=dl(m.k);
+          return '<button type="button" class="bm-r'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'"><span class="bm-th">'+(ICONS[m.k]||'')+'</span><b class="bm-rn">'+m.k+'</b><span class="bm-rv"><b class="num">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</b><em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+(cm?f1(d*2.54)+' cm':f1(d)+'″')+'</em></span></button>'; }).join('')+
+          '<div class="bm-r"><span class="bm-th" aria-hidden="true" style="font-size:26px;color:#1F8075">↕</span><b class="bm-rn">Height</b><span class="bm-rv"><b class="num">'+(cm?Math.round(H_IN*2.54)+' cm':Math.floor(H_IN/12)+'′ '+(H_IN%12)+'″')+'</b></span></div></div>'+
         '<div class="seg bm-u" role="group" aria-label="Units"><button type="button" data-bmu="in" class="'+(cm?'':'on')+'">in (″)</button><button type="button" data-bmu="cm" class="'+(cm?'on':'')+'">cm</button></div>';
       if(A.bmEdit){
         h+='<div class="bm-list">'+BODY.map(function(m){ var v=bm.cur[m.k];
