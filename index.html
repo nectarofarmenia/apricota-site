@@ -144,6 +144,13 @@ html,body{overflow-x:clip;overscroll-behavior-x:none}.bm-side{display:flex;flex-
 .ph-ok{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:#1F8075;color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
 .ph-h{display:flex;align-items:center;gap:10px}.ph-h b{font:800 19px var(--display);color:var(--ink)}
 .bm-acts{display:grid;grid-template-columns:1fr;gap:8px}@media (min-width:600px){.bm-acts{grid-template-columns:1.4fr 1fr}}.bm-acts .btn{width:100%;padding:0 12px}
+.pr-top{gap:14px!important;align-items:center}.pr-ring{width:120px;height:120px;flex:none}.pr-big{font:900 22px var(--display);fill:#1D3B37}.pr-sm{font:700 12px var(--body);fill:#4F5D59}
+.pr-txt{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pr-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 12px;box-shadow:inset 0 0 0 1px #EFE6DC}
+.pr-row.on{box-shadow:inset 0 0 0 1.5px #9CCFC6}
+.pr-ck{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #CFDAD7;display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px}.pr-row.on .pr-ck{background:#1F8075;box-shadow:none}
+.pr-nm{display:flex;flex-direction:column}.pr-nm b{color:var(--ink)}.pr-nm small{color:var(--muted);font-size:12px}
+.pr-chips{display:flex;flex-wrap:wrap;gap:6px}.pr-chips>span{background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 1px #EFE6DC}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -3956,6 +3963,10 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   var ringNoClick=false;
   A.rhide=['weight','workout','cycle','protein']; try{ var _rh=JSON.parse(localStorage.getItem('myapri-rhide')||'null'); if(_rh) A.rhide=_rh; }catch(e){}
   function cycDay(){ try{ var c=A.hl.cyc, L=c.len||28, last=new Date(c.last+'T00:00:00'), d=Math.floor((new Date(2026,9,29)-last)/864e5); return ((d%L)+L)%L+1; }catch(e){ return 1; } }
+  var PROTF=[0.25,0.05,0.32,0.25,0.38];
+  function protG(i){ return Math.round(MEALS[i][2]*(PROTF[i]||0.25)/4); }
+  function protNow(){ var t=0; MEALS.forEach(function(m,i){ if(A.eaten[i]) t+=protG(i); }); return t; }
+  function protTgt(){ var t=0; MEALS.forEach(function(m,i){ t+=protG(i); }); return t; }
   function kcalNow(){ var t=0; MEALS.forEach(function(m,i){ if(A.eaten[i]) t+=m[2]; }); return t; }
   try{ var _ro=JSON.parse(localStorage.getItem('myapri-rings')||'null'); if(_ro&&_ro.length) A.rord=_ro; }catch(e){}
   function saveRings(){ try{ localStorage.setItem('myapri-rings',JSON.stringify(A.rord)); }catch(e){} }
@@ -4052,7 +4063,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       {k:'weight',n:'Weight',v:wtNum(A.w[A.w.length-1]),s:U.wt==='kg'?'kg':'lbs',p:.47,c:'#1F8075'},
       {k:'workout',n:'Workouts',v:'1/'+((A.hl&&A.hl.wdays)?A.hl.wdays.length:3),s:'this week',p:1/Math.max(1,(A.hl&&A.hl.wdays)?A.hl.wdays.length:3),c:'#3FB6A8'},
       {k:'cycle',n:'Cycle',v:cycDay(),s:'day',p:cycDay()/28,c:'#FF8466'},
-      {k:'protein',n:'Protein',v:Math.round(kcalNow()*0.3/4)+'g',s:'of '+Math.round(1700*0.3/4)+'g',p:kcalNow()/1700,c:'#1F8075'}
+      {k:'protein',n:'Protein',v:protNow()+'g',s:'of '+protTgt()+'g',p:protNow()/Math.max(1,protTgt()),c:'#1F8075'}
     ];
     var HM={}; H.forEach(function(h){ HM[h.k]=h; });
     if(A.rord){ var ri=A.rord.indexOf('recipe'); if(ri>=0) A.rord[ri]='mind'; } var hi=A.rhide.indexOf('recipe'); if(hi>=0) A.rhide[hi]='mind';
@@ -4065,7 +4076,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     $$('#aHigh .hl').forEach(function(b){ bindDrag(b); b.onclick=function(){ if(ringNoClick){ ringNoClick=false; return; } var k=b.dataset.h;
       A.focus = A.focus===k ? null : k; navPush(); renderApp(); if(A.focus) $('#aTabs').scrollIntoView({behavior:'smooth',block:'start'}); }; });
     $$('#aTabs button').forEach(function(b){ var on=b.dataset.tab===A.tab&&!A.focus; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
-    var P=$('#aPanel'), realTab=A.tab, FOC={quest:['__q'],meals:['today'],meds:['health',1],workout:['health',5],cycle:['health',6],weight:['progress',0],measure:['progress',1],protein:['progress',2],kcal:['progress',3]};
+    var P=$('#aPanel'), realTab=A.tab, FOC={quest:['__q'],meals:['today'],meds:['health',1],workout:['health',5],cycle:['health',6],weight:['progress',0],measure:['progress',1],protein:['__prot'],kcal:['progress',3]};
     if(A.focus){ A.tab = FOC[A.focus] ? FOC[A.focus][0] : '__ring'; }
     if(A.tab==='__ring'){
       P.innerHTML='<div class="plist"><div class="prow hcard" id="ringBox"></div></div>';
@@ -4150,6 +4161,15 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
             .then(function(x){ return x.json().catch(function(){ return {ok:false}; }); })
             .then(function(j){ if(j.ok) done(({hy:'Անդորրագիրը ուղարկվեց՝ ',ru:'Квитанция отправлена на ',es:'Recibo enviado a '}[lg]||'Receipt sent to ')+j.to); else if(j.why==='signin') done('Sign in to get receipts by email'); else if(j.why==='limit') done('Too many receipts. Try again in an hour.'); else done('Couldn’t send the receipt. Please try again.'); })
             .catch(function(){ done('Couldn’t send the receipt. Please try again.'); }); }); }); }; });
+    } else if(A.tab==='__prot'){
+      var rows=MEALS.map(function(m,i){ return [m[0],m[1],protG(i),!!A.eaten[i]]; }), tgt=rows.reduce(function(t,r){ return t+r[2]; },0), got=rows.reduce(function(t,r){ return t+(r[3]?r[2]:0); },0), pct=Math.min(1,got/tgt), C=2*Math.PI*52;
+      P.innerHTML='<div class="plist">'+
+        '<div class="prow pr-top"><svg viewBox="0 0 120 120" class="pr-ring" role="img" aria-label="Protein today"><circle cx="60" cy="60" r="52" fill="none" stroke="#E3EFEC" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="#1F8075" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*pct).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="pr-big">'+got+' g</text><text x="60" y="78" text-anchor="middle" class="pr-sm">/ '+tgt+' g</text></svg>'+
+          '<div class="pr-txt"><b class="hh">Protein today</b><span class="tsub">Your plan gives about this much protein a day. Protein keeps you full and protects muscle while you lose weight.</span></div></div>'+
+        '<div class="prow" style="flex-direction:column;align-items:stretch;gap:8px"><b class="hh">From your meals</b>'+rows.map(function(r){ return '<div class="pr-row'+(r[3]?' on':'')+'"><span class="pr-ck" aria-hidden="true">'+(r[3]?'✓':'')+'</span><span class="pr-nm"><b>'+r[0]+'</b><small class="num">'+r[1]+'</small></span><b class="num">≈ '+r[2]+' g</b></div>'; }).join('')+
+          '<p class="tiny" style="margin:0">Tick meals as eaten on the Today tab. Grams are an estimate for your plan.</p></div>'+
+        '<div class="prow" style="flex-direction:column;align-items:stretch;gap:8px"><b class="hh">Good protein in our menu</b><div class="pr-chips"><span>🍗 <span>Chicken breast</span></span><span>🐟 <span>Salmon</span></span><span>🍤 <span>Shrimp</span></span><span>🥚 <span>Eggs</span></span><span>🥛 <span>Greek yogurt</span></span><span>🧀 <span>Cottage cheese</span></span><span>🫘 <span>Lentils and chickpeas</span></span></div></div>'+
+      '</div>';
     } else if(A.tab==='__q'){
       var QS=A.qv, cur=QS[QS.length-1], vw=A.qView==null?QS.length-1:A.qView, V=QS[vw], ed=!!A.qEdit, D=ed?A.qDraft:V.d;
       var QF=QFIELDS, QSC=QSECT, met=U.wt==='kg', cmU=U.len==='cm', both=U.wt==='both';
@@ -6077,6 +6097,15 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "The photo is larger than 10 MB":["Լուսանկարը 10 ՄԲ-ից մեծ է","Фото больше 10 МБ","La foto pesa más de 10 MB"],
 "Example: man in sports shorts, front pose":["Օրինակ՝ տղամարդ սպորտային շորտով, դիմացից","Пример: мужчина в спортивных шортах, спереди","Ejemplo: hombre con short deportivo, de frente"],
 "Example: woman in sports wear, front pose":["Օրինակ՝ կին սպորտային հագուստով, դիմացից","Пример: женщина в спортивной одежде, спереди","Ejemplo: mujer con ropa deportiva, de frente"]
+}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"Protein today":["Սպիտակուց այսօր","Белок сегодня","Proteína hoy"],
+"Your plan gives about this much protein a day. Protein keeps you full and protects muscle while you lose weight.":["Ձեր ծրագիրը օրական մոտավորապես այսքան սպիտակուց է տալիս։ Սպիտակուցը երկար է կշտացնում և պահպանում մկանները նիհարելիս։","Ваша программа даёт примерно столько белка в день. Белок дольше насыщает и сохраняет мышцы при похудении.","Tu plan da más o menos esta proteína al día. La proteína sacia y protege el músculo mientras bajas de peso."],
+"From your meals":["Ձեր ուտեստներից","Из ваших блюд","De tus comidas"],
+"Tick meals as eaten on the Today tab. Grams are an estimate for your plan.":["Կերած ուտեստները նշեք «Այսօր» բաժնում։ Գրամները մոտավոր են՝ ըստ ձեր ծրագրի։","Отмечайте съеденное во вкладке «Сегодня». Граммы примерные, по вашей программе.","Marca lo que comiste en Hoy. Los gramos son aproximados según tu plan."],
+"Good protein in our menu":["Սպիտակուցով հարուստ մեր մենյուում","Белок в нашем меню","Proteína en nuestro menú"],
+"Chicken breast":["Հավի կրծքամիս","Куриная грудка","Pechuga de pollo"],"Salmon":["Սաղմոն","Лосось","Salmón"],"Shrimp":["Ծովախեցգետին","Креветки","Camarones"],"Eggs":["Ձու","Яйца","Huevos"],"Greek yogurt":["Հունական յոգուրտ","Греческий йогурт","Yogur griego"],"Cottage cheese":["Կաթնաշոռ","Творог","Requesón"],"Lentils and chickpeas":["Ոսպ և սիսեռ","Чечевица и нут","Lentejas y garbanzos"],
+"Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
