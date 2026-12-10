@@ -233,6 +233,7 @@ html:root .mb-sms a,html:root #oStartReq a,html:root .qchk a{color:#155F57!impor
 #aWeek{color:#155F57!important}
 html:root .tile.on{background:#1B6F66!important}
 #axCreate .eyebrow{color:#A84B22}
+.cno{font-size:12px;font-weight:700;color:#155F57;background:#E3F6F3;border-radius:6px;padding:1px 6px;margin-right:2px}
 .zl{display:grid;gap:10px}.zl-c b{display:block;font-size:14px;margin-bottom:4px}.zl-z{display:flex;flex-wrap:wrap;gap:6px}
 .zl-b{min-height:40px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font:600 14px var(--body);color:var(--ink)}
 .zl-b small{font-size:12px;color:var(--muted)}.zl-b.on{background:#1B6F66;border-color:#1B6F66;color:#fff}.zl-b.on small{color:#D9F1EC}
@@ -2496,7 +2497,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
   function axSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(x){} axDbPush(); }
   /* Admin settings are also kept in the artifact's private store (owner only), so they are the same on every device
      and Claude can read them to update Chef Apri. */
-  var AXSYNC=['myapri-curov','myapri-curorder','myapri-ppl','myapri-size','myapri-excl','myapri-menu','myapri-exp','myapri-expon','myapri-buys','myapri-buyck','myapri-buyx','myapri-prices','myapri-paycfg','myapri-zips'];
+  var AXSYNC=['myapri-curov','myapri-curorder','myapri-ppl','myapri-size','myapri-excl','myapri-menu','myapri-exp','myapri-expon','myapri-buys','myapri-buyck','myapri-buyx','myapri-prices','myapri-paycfg','myapri-zips','myapri-custno'];
   var axDbRef=null, axDbLoaded=false, axDbBusy=false, axDbAgain=false, axDbT=null, axDbLast='';
   function axClaude(){ var W=[window]; try{ W.push(window.parent); }catch(x){} try{ W.push(window.top); }catch(x){} for(var i=0;i<W.length;i++){ try{ if(W[i].claude&&W[i].claude.use) return W[i].claude; }catch(x){} } return null; }
   function axDbPayload(){ var v={}; AXSYNC.forEach(function(k){ var x=axLS(k,null); if(x!=null) v[k]=x; }); var chef=null; try{ chef=JSON.parse(chefExport()); delete chef.at; }catch(x){} return {v:v,chef:chef}; }
@@ -2771,7 +2772,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     var F=mgr?[['now','Current customers']]:[['all','All'],['now','Current customers'],['top','Top 25'],['rep','Returning'],['new','New this year'],['lost','Not ordered 3+ months'],['two','2 people'],['web','From website']];
     var S=[['month','Last month'],['last','Last order'],['top','Top customers'],['weeks','Most weeks'],['newest','Newest customers'],['oldest','Longest with us'],['name','Name A–Z']];
     var sum=R.reduce(function(a,c){ return a+(c.total||0); },0);
-    var h='<h1 class="ax-h1">Customers</h1><div class="sumrow" style="flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start"><input id="axQ" type="search" placeholder="Search name, surname, city or phone" value="'+qzEsc(ADX.q)+'" style="max-width:340px;flex:1 1 220px;border-radius:999px">'+
+    var h='<h1 class="ax-h1">Customers</h1><div class="sumrow" style="flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-start"><input id="axQ" type="search" placeholder="Search name, phone, city or customer №" value="'+qzEsc(ADX.q)+'" style="max-width:340px;flex:1 1 220px;border-radius:999px">'+
       '<label class="cl-sel"><span>Sort</span><select id="axCs">'+S.map(function(o){ return '<option value="'+o[0]+'"'+(cs===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></label><button type="button" class="cl-dir" data-ax-cdir title="Reverse order">'+(ADX.cd==='rev'?'↑':'↓')+'</button>'+
       '<label class="cl-sel"><span>City</span><select id="axCc"><option value="">All cities</option>'+Object.keys(cities).sort().map(function(k){ return '<option value="'+qzEsc(k)+'"'+(cc===k?' selected':'')+'>'+qzEsc(k)+' ('+cities[k]+')</option>'; }).join('')+'</select></label></div>'+
       '<div class="ax-chips" style="flex-wrap:wrap">'+F.map(function(f){ return '<button type="button" data-ax-cf="'+f[0]+'" class="'+(cf===f[0]?'on':'')+'">'+f[1]+(f[0]==='now'?' <b class="num cl-cnt">'+L.filter(avIsCur).length+'</b>':'')+'</button>'; }).join('')+'</div>'+
@@ -2786,7 +2787,7 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
     h+=R.length?'<div class="pb cl"><div class="pb-h cl-g"><span data-ax-sort="name">Customer'+arr('name')+'</span><span data-ax-sort="last">Last order'+arr('last')+'</span><span class="num" data-ax-sort="weeks">Weeks'+arr('weeks')+'</span><span class="num" data-ax-sort="top">Total paid'+arr('top')+'</span><span>Status</span></div>'+R.slice(0,300).map(function(c,k){
       var hd='';if(cs==='last'){var mk=c.last||0,pv=k?(R[k-1].last||0):-1;if(mk!==pv){var cnt=R.filter(function(x){return (x.last||0)===mk;}).length;hd='<div class="cl-mh">'+(mk?hfMon(Math.floor(mk/100),mk%100):'–')+' · <span class="num">'+cnt+'</span> '+sp(cnt===1?'customer':'customers')+'</div>';}}
       var last=c.hf&&c.last?hfMon(Math.floor(c.last/100),c.last%100):(c.prog?axProg(c.prog):'–');
-      return hd+'<button type="button" class="pb-r cl-g'+(c.id===ADX.sel?' on':'')+'" data-ax-cust="'+c.id+'"'+(cf==='now'?' data-cur-row="'+qzEsc(c.id)+'"':'')+'><span class="pb-who">'+(cf==='now'?'<span class="cur-drag" data-cur-drag title="Drag to reorder" aria-label="Drag to reorder">⠿</span><span class="cur-no num">'+(k+1)+'</span>':'')+'<i class="pb-av c'+(k%4)+'">'+qzEsc(ini(c.name))+'</i><span><b>'+qzEsc(c.name)+'</b>'+(cf==='now'?' <span role="button" tabindex="0" class="ppl-t" data-ppl="'+qzEsc(c.id)+'">👤 <span class="num">'+(c.two?2:1)+'</span> <span>'+(c.two?'people':'person')+'</span> ▾</span><span class="sz-t">'+['S','M','L'].map(function(z){ return '<span role="button" tabindex="0" data-sz="'+qzEsc(c.id)+'|'+z+'" class="'+(c.sizeSet&&c.size===z?'on':'')+'">'+z+'</span>'; }).join('')+'</span>':'')+(cf!=='now'&&c.two?' <span class="ax-tag w">'+sp('2 people')+'</span>':'')+(c.hf?'':' <span class="ax-tag">'+sp('From website')+'</span>')+'<small>'+(c.city?qzEsc(c.city)+' · ':'')+'<span class="num">'+qzEsc(c.phone||'')+'</span></small></span></span>'+
+      return hd+'<button type="button" class="pb-r cl-g'+(c.id===ADX.sel?' on':'')+'" data-ax-cust="'+c.id+'"'+(cf==='now'?' data-cur-row="'+qzEsc(c.id)+'"':'')+'><span class="pb-who">'+(cf==='now'?'<span class="cur-drag" data-cur-drag title="Drag to reorder" aria-label="Drag to reorder">⠿</span><span class="cur-no num">'+(k+1)+'</span>':'')+'<i class="pb-av c'+(k%4)+'">'+qzEsc(ini(c.name))+'</i><span>'+(axNo(c)?'<small class="cno num">№'+axNo(c)+'</small> ':'')+'<b>'+qzEsc(c.name)+'</b>'+(cf==='now'?' <span role="button" tabindex="0" class="ppl-t" data-ppl="'+qzEsc(c.id)+'">👤 <span class="num">'+(c.two?2:1)+'</span> <span>'+(c.two?'people':'person')+'</span> ▾</span><span class="sz-t">'+['S','M','L'].map(function(z){ return '<span role="button" tabindex="0" data-sz="'+qzEsc(c.id)+'|'+z+'" class="'+(c.sizeSet&&c.size===z?'on':'')+'">'+z+'</span>'; }).join('')+'</span>':'')+(cf!=='now'&&c.two?' <span class="ax-tag w">'+sp('2 people')+'</span>':'')+(c.hf?'':' <span class="ax-tag">'+sp('From website')+'</span>')+'<small>'+(c.city?qzEsc(c.city)+' · ':'')+'<span class="num">'+qzEsc(c.phone||'')+'</span></small></span></span>'+
         '<span class="cl-last">'+last+'</span><span class="num cl-wk">'+(c.hf&&c.hf.weeks?c.hf.weeks:'–')+'</span><span class="pb-t num">'+(c.hf?m2(c.total):'–')+'</span><span class="cl-st">'+(cf==='now'?'<span role="button" tabindex="0" class="cur-btn" data-cur-off="'+qzEsc(c.id)+'">⏸ <span>Stop</span></span>':(avIsCur(c)?'<span class="ax-tag g">'+sp('Current')+'</span>':axTag(c.status)))+'</span></button>'; }).join('')+'</div>'
       : '<div class="ax-card"><p style="margin:0;color:var(--muted)">Nothing found</p></div>';
     return h; }
@@ -2838,7 +2839,12 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var hq=['allwhat','diabwhat','condwhat','medwhat','digwhat','foodother'].filter(function(k){ return qz[k]; }).map(function(k){ return qzEsc(qz[k]); }); if(qz.foods&&qz.foods.length) hq.unshift('Չի ուտում՝ '+qz.foods.map(qzEsc).join(', '));
     if(hq.length) h+='<h4>Առողջություն և սնունդ</h4><p class="tiny" style="margin:0;font-size:14px">'+hq.join(' · ')+'</p>';
     return '<div class="aq mbx"><h3>📱 Անձնական էջ (my Apricota)</h3>'+h+'</div>'; }
-  function axHit(c,q){ if(!q) return true; var qq=aqOf(c)||{}, hay=(c.name+' '+(qq.first||'')+' '+(qq.last||'')+' '+(qq.email||'')+' '+c.city+' '+c.phone+' '+(c.addr||'')).toLowerCase(), dg=String(c.phone||'').replace(/\D/g,'')+' '+String(qq.phone||'').replace(/\D/g,'');
+  /* Customer numbers (Armen 2026-12-09): one number per person, the phone decides (apri_kv 'myapri-custno' = {next, ph:{digits|n:name: no}}) */
+  function axNoKey(p,n){ var d=String(p||'').replace(/\D/g,''); return d.length>=7?d.slice(-10):(n?'n:'+String(n).trim().toLowerCase():''); }
+  function axNo(c){ var M=axLS('myapri-custno',null); if(!M||!M.ph||!c) return ''; var ks=[axNoKey(c.phone,c.name)]; if(c.hf) ks.push(axNoKey(c.hf.phone,c.hf.name));
+    for(var i=0;i<ks.length;i++) if(ks[i]&&M.ph[ks[i]]) return M.ph[ks[i]];
+    if(!axIn()||!ks[0]||ks[0].indexOf('n:')===0) return ''; M.ph[ks[0]]=M.next=(+M.next||1001); M.next++; axSet('myapri-custno',M); return M.ph[ks[0]]; }
+  function axHit(c,q){ if(!q) return true; if(/^\s*[№#]?\s*\d{4}\s*$/.test(q)&&String(axNo(c))===q.replace(/\D/g,'')) return true; var qq=aqOf(c)||{}, hay=(c.name+' '+(qq.first||'')+' '+(qq.last||'')+' '+(qq.email||'')+' '+c.city+' '+c.phone+' '+(c.addr||'')).toLowerCase(), dg=String(c.phone||'').replace(/\D/g,'')+' '+String(qq.phone||'').replace(/\D/g,'');
     return q.split(/\s+/).filter(Boolean).every(function(w){ var wd=w.replace(/\D/g,''); return hay.indexOf(w)>=0||(wd.length>=3&&wd.length===w.replace(/[\s()+.-]/g,'').length&&dg.indexOf(wd)>=0); }); }
   /* invite a customer to make an account on apricota.am (my Apricota): a ready message by SMS, WhatsApp or email */
   function axInvLink(){ return 'https://apricota.am/?join=1#my-apri'; }
@@ -2855,6 +2861,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       '<p class="tiny" style="margin:0;font-size:13px">Կոճակը բացում է քո հեռախոսի կամ համակարգչի SMS, WhatsApp կամ նամակի ծրագիրը՝ պատրաստի տեքստով, ուղարկում ես դու։ Հղումը բացում է գրանցման էջը, որտեղ հաճախորդը նշում է համաձայնության վանդակը։ Գրանցվելուց հետո նրա էջը կերևա այս պատուհանում (կգտնենք հեռախոսով կամ email-ով)։</p>'+
       '<button type="button" class="ax-btn line" data-inv-back="1" style="align-self:flex-start">← Վերադառնալ</button>'; }
   function axDetail(c){ var dl=[], R=c.R, add=function(k,v){ if(v!=null&&v!=='') dl.push('<dt>'+sp(k)+'</dt><dd>'+v+'</dd>'); };
+    if(axNo(c)) add('Customer №','<b class="num">'+axNo(c)+'</b>');
     add('Phone','<a href="tel:'+String(c.phone).replace(/\D/g,'')+'">'+qzEsc(c.phone)+'</a>'); add('City',qzEsc(c.city)); if(!c.hf) add('Program',axProg(c.prog)); add('Status',axTag(c.status));
     if(!c.hf){
     add('Start',c.start?'<span class="num">'+fmtD(c.start)+'</span>':''); if(c.day>0&&c.day<=c.days) add('Day','<span class="num">'+c.day+' / '+c.days+'</span>');
@@ -5368,6 +5375,8 @@ Object.assign(D,{
 "Suggested":["Առաջարկվածը","Предложенные","Sugeridos"],
 "All":["Բոլորը","Все","Todos"],
 "None":["Ոչ մեկը","Ни одного","Ninguno"],
+"Search name, phone, city or customer №":["Որոնել անուն, հեռախոս, քաղաք կամ հաճախորդի №","Поиск: имя, телефон, город или № клиента","Buscar nombre, teléfono, ciudad o n.º de cliente"],
+"Customer №":["Հաճախորդի №","№ клиента","N.º de cliente"],
 "I sent the Zelle payment":["Ուղարկել եմ Zelle-ով", "Я отправил(а) Zelle", "Ya envié el Zelle"],
 "Thank you! Order received.":["Շնորհակալություն։ Պատվերը ստացված է։", "Спасибо! Заказ получен.", "¡Gracias! Pedido recibido."],
 "We will check your Zelle payment, then confirm your start day.":["Կստուգենք Zelle վճարումը, հետո կհաստատենք սկսելու օրը։", "Мы проверим оплату Zelle и подтвердим день начала.", "Revisaremos tu Zelle y confirmaremos tu día de inicio."],
