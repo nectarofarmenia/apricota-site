@@ -1582,6 +1582,17 @@ footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:c
 .dc-m.sel .dc-glow{opacity:.9;fill:#BFE8D9;transform:scale(1.18)}.dc-m.sel .dc-b{stroke:#2E9E8E;stroke-width:2}
 .dc-grab{cursor:grab;touch-action:none;pointer-events:all}.dayclock.dragging .dc-grab{cursor:grabbing}.dayclock.dragging #dcHand{transition:none}
 #dcHand circle:nth-of-type(1){transition:r .2s}.dayclock.dragging #dcHand circle:nth-of-type(1){r:7}
+.dc-clock{font:800 clamp(15px,4vw,19px) var(--body);color:#1F8075;letter-spacing:.02em;margin-bottom:2px}
+.dc-m text.dc-cap{font:800 7.5px var(--body);letter-spacing:0;fill:#5A2A14;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:2px;stroke-linejoin:round}
+#dayClock.soon .dc-c{animation:dcsoon 1.6s ease-in-out infinite}
+#dayClock.eat .dc-l{color:#C2410C;opacity:1}
+@keyframes dcsoon{50%{transform:translate(-50%,-50%) scale(1.04)}}
+.dc-bell{position:absolute;left:0;bottom:2%;border:0;border-radius:50%;background:#fff;color:var(--ink);font-size:20px;width:46px;height:46px;display:grid;place-items:center;padding:0;box-shadow:0 8px 16px -8px rgba(29,77,72,.5);cursor:pointer;z-index:2}
+.dc-bell.on{background:#1F8075;color:#fff}
+.dc-alert{position:absolute;left:50%;top:-4px;transform:translateX(-50%);max-width:92%;background:#fff;color:var(--ink);font:800 13px var(--body);padding:8px 14px;border-radius:999px;box-shadow:0 10px 24px -10px rgba(29,77,72,.55),inset 0 0 0 1.5px #FFC4A8;z-index:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-alert.pop{animation:dcpop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes dcpop{from{transform:translateX(-50%) translateY(-8px) scale(.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){#dayClock.soon .dc-c,.dc-alert.pop{animation:none}}
 .dc-now{position:absolute;right:0;bottom:2%;border:0;border-radius:999px;background:#fff;color:var(--ink);font:800 12px var(--body);padding:6px 12px;box-shadow:0 8px 16px -8px rgba(29,77,72,.5);cursor:pointer;z-index:2}
 .dc-row{cursor:pointer;transition:background .2s,color .2s;border-radius:8px}
 .menu-card .rows .dc-on{color:#1F8075!important;background:#E3F4EF}
@@ -4704,25 +4715,32 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var M=[[9,0,'🥣','Breakfast',420],[12,0,'🍎','Fruit snack',150],[13,30,'🥗','Lunch',520],[15,0,'🍓','Snack',180],[18,0,'🍲','Dinner',430]];
     var ang=function(h,m){ return ((h%12)+m/60)/12*360; }, pt=function(a,r){ var t=(a-90)*Math.PI/180; return [100+r*Math.cos(t),100+r*Math.sin(t)]; };
     var ticks=''; for(var i=0;i<60;i++){ var hr=i%5===0, q=i%15===0, p1=pt(i*6,q?89:hr?91:93.5), p2=pt(i*6,96.5); ticks+='<line class="dc-mt'+(hr?' hr':'')+'" x1="'+p1[0].toFixed(2)+'" y1="'+p1[1].toFixed(2)+'" x2="'+p2[0].toFixed(2)+'" y2="'+p2[1].toFixed(2)+'"/>'; }
-    var badges=M.map(function(x,k){ var p=pt(ang(x[0],x[1]),68); return '<g class="dc-m" data-k="'+k+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+')" role="button" tabindex="0" aria-label="'+x[3]+'"><circle class="dc-glow" r="15"/><circle class="dc-b" r="11.5"/><text y="4" text-anchor="middle" font-size="11.5">'+x[2]+'</text><g class="dc-ok" transform="translate(9 -9)"><circle r="5.5"/><path d="M-2.4 0l1.6 1.7 3.2-3.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>'; }).join('');
+    var badges=M.map(function(x,k){ var p=pt(ang(x[0],x[1]),68); return '<g class="dc-m" data-k="'+k+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+')" role="button" tabindex="0" aria-label="'+x[3]+'"><circle class="dc-glow" r="15"/><circle class="dc-b" r="11.5"/><text y="4" text-anchor="middle" font-size="11.5">'+x[2]+'</text><text class="dc-cap" y="'+(x[0]===18?-17:21)+'" text-anchor="middle">'+((x[0]+11)%12+1)+':'+String(x[1]).padStart(2,'0')+'</text><g class="dc-ok" transform="translate(9 -9)"><circle r="5.5"/><path d="M-2.4 0l1.6 1.7 3.2-3.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>'; }).join('');
     el.innerHTML='<div class="dc-bg" aria-hidden="true"><i></i><i></i><i></i></div><svg viewBox="0 0 200 200" class="dc-svg" role="group" aria-label="Today’s meals"><defs><linearGradient id="dcArc" x1="0" x2="1"><stop offset="0" stop-color="#2E9E8E" stop-opacity=".25"/><stop offset="1" stop-color="#2E9E8E"/></linearGradient></defs>'+ticks+
       '<circle cx="100" cy="100" r="99" fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.95)" stroke-width="1.4"/><circle cx="100" cy="100" r="47" fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.95)" stroke-width="1"/>'+
-      '<path id="dcDay" fill="none" stroke="url(#dcArc)" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>'+badges+
-      '<g id="dcHand"><circle cx="100" cy="44" r="4.6" fill="#1F8075" stroke="#fff" stroke-width="2"/><circle class="dc-grab" cx="100" cy="44" r="15" fill="transparent"/></g></svg>'+
-      '<div class="dc-c"><svg class="dc-apri" aria-hidden="true"><use href="#apri"/></svg><small class="dc-l"><span id="dcLbl">Next</span></small><b class="dc-n"><span id="dcName">Lunch</span></b><span class="dc-t num" id="dcTime">1:30</span></div>'+
-      '<button type="button" class="dc-now" id="dcNow" hidden>↺ <span>Now</span></button>';
-    var hand=document.getElementById('dcHand'), arc=document.getElementById('dcDay'), svg=el.querySelector('.dc-svg'), nowB=document.getElementById('dcNow');
+      '<path id="dcDay" fill="none" stroke="url(#dcArc)" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>'+
+      '<g id="dcMin" aria-hidden="true"><line x1="100" y1="53" x2="100" y2="9" stroke="#FF8466" stroke-width="1.6" stroke-linecap="round"/><circle cx="100" cy="9" r="2.4" fill="#FF8466"/></g>'+
+      '<g id="dcHr" aria-hidden="true"><line x1="100" y1="53" x2="100" y2="30" stroke="#1F8075" stroke-width="3.6" stroke-linecap="round"/></g>'+badges+
+      '<g id="dcHand"><circle cx="100" cy="30" r="4.6" fill="#1F8075" stroke="#fff" stroke-width="2"/><circle class="dc-grab" cx="100" cy="30" r="15" fill="transparent"/></g></svg>'+
+      '<div class="dc-c"><span class="dc-clock num" id="dcClock">9:00</span><small class="dc-l"><span id="dcLbl">Next</span></small><b class="dc-n"><span id="dcName">Lunch</span></b><span class="dc-t num" id="dcTime">1:30</span></div>'+
+      '<button type="button" class="dc-now" id="dcNow" hidden>↺ <span>Now</span></button>'+
+      '<button type="button" class="dc-bell" id="dcBell" aria-pressed="false" aria-label="Meal reminders"><span class="dc-bi" id="dcBellI" aria-hidden="true">🔕</span><span class="msg-sr" id="dcBellT">Remind me</span></button>'+
+      '<div class="dc-alert" id="dcAlert" role="status" aria-live="polite" hidden></div>';
+    var hand=document.getElementById('dcHand'), hrH=document.getElementById('dcHr'), minH=document.getElementById('dcMin'), arc=document.getElementById('dcDay'), svg=el.querySelector('.dc-svg'), nowB=document.getElementById('dcNow');
     var rows=[].slice.call(document.querySelectorAll('.menu-card .rows > *')), cur=0, manual=false, back=null, anim=null, drag=false;
     var fmt=function(h,m){ return ((h+11)%12+1)+':'+String(m).padStart(2,'0'); };
     var setTxt=function(id,t){ var e=document.getElementById(id); if(e.__t!==t){ e.__t=t; e.textContent=t; } };
-    var paint=function(mins,live){ cur=mins; var h=Math.floor(mins/60), m=Math.floor(mins%60), a=ang(h,m); hand.setAttribute('transform','rotate('+a.toFixed(2)+' 100 100)');
+    var paint=function(mins,live){ cur=mins; var h=Math.floor(mins/60), m=Math.floor(mins%60), a=ang(h,m); hand.setAttribute('transform','rotate('+a.toFixed(2)+' 100 100)'); hrH.setAttribute('transform','rotate('+a.toFixed(2)+' 100 100)'); minH.setAttribute('transform','rotate('+((mins%60)*6).toFixed(2)+' 100 100)');
       var a0=ang(9,0), on=mins>=540&&mins<=1080; if(on){ var s0=pt(a0,80), s1=pt(a,80), big=((a-a0+360)%360)>180?1:0; arc.setAttribute('d','M'+s0[0].toFixed(1)+' '+s0[1].toFixed(1)+' A80 80 0 '+big+' 1 '+s1[0].toFixed(1)+' '+s1[1].toFixed(1)); } else arc.setAttribute('d','');
       var next=-1, at=-1; M.forEach(function(x,k){ var t=x[0]*60+x[1], g=el.querySelector('.dc-m[data-k="'+k+'"]'); g.classList.toggle('done',mins>=t&&mins<1200); if(next<0&&mins<t) next=k; if(mins>=t&&mins<t+60) at=k; });
       el.querySelectorAll('.dc-m').forEach(function(g,k){ g.classList.toggle('next',!manual&&k===next); g.classList.toggle('sel',manual&&k===at); });
       rows.forEach(function(r,i){ r.classList.toggle('dc-on',manual&&Math.floor(i/2)===at); });
       if(!live&&!manual) return;
       if(manual){ setTxt('dcLbl',fmt(h,m)); if(at>=0){ setTxt('dcName',M[at][3]); setTxt('dcTime',M[at][4]+' kcal'); } else if(next>=0){ setTxt('dcName','Next'); setTxt('dcTime',M[next][3]+' · '+fmt(M[next][0],M[next][1])); } else { setTxt('dcName','Good night'); setTxt('dcTime','Breakfast · 9:00'); } return; }
-      if(next>=0){ setTxt('dcLbl','Next'); setTxt('dcName',M[next][3]); setTxt('dcTime',fmt(M[next][0],M[next][1])); } else { setTxt('dcLbl','Tomorrow'); setTxt('dcName','Breakfast'); setTxt('dcTime','9:00'); } };
+      var rn=new Date(); setTxt('dcClock',fmt(rn.getHours(),rn.getMinutes()));
+      if(at>=0&&mins<M[at][0]*60+M[at][1]+20){ el.classList.add('eat'); el.classList.remove('soon'); setTxt('dcLbl','Time to eat!'); setTxt('dcName',M[at][3]); setTxt('dcTime',fmt(M[at][0],M[at][1])); return; }
+      el.classList.remove('eat');
+      if(next>=0){ var left=Math.ceil(M[next][0]*60+M[next][1]-mins); el.classList.toggle('soon',left<=15); setTxt('dcLbl',left<=60?'In '+left+' min':'Next'); setTxt('dcName',M[next][3]); setTxt('dcTime',fmt(M[next][0],M[next][1])); } else { el.classList.remove('soon'); setTxt('dcLbl','Tomorrow'); setTxt('dcName','Breakfast'); setTxt('dcTime','9:00'); } };
     var now=function(){ var d=new Date(); return d.getHours()*60+d.getMinutes()+d.getSeconds()/60; };
     var tween=function(to,ms,done){ cancelAnimationFrame(anim); var from=cur, t0=performance.now(); (function step(t){ var k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3); paint(from+(to-from)*e,k>=1); if(k<1) anim=requestAnimationFrame(step); else if(done) done(); })(t0); };
     var goLive=function(){ manual=false; nowB.hidden=true; clearTimeout(back); tween(now(),700); };
@@ -4741,7 +4759,25 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
     var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce){ paint(now(),true); } else { cur=8*60; var to=now(); tween(to<cur?to+1440:to,2600,function(){ paint(now(),true); }); }
-    setInterval(function(){ if(!manual&&!drag) paint(now(),true); },20000);
+    setInterval(function(){ if(!manual&&!drag) paint(now(),true); remind(); },15000);
+    /* meal reminders while the page is open: a note 15 minutes before, a chime at meal time (and a phone notification if allowed) */
+    var AC=null, bell=document.getElementById('dcBell'), bellT=document.getElementById('dcBellT'), alertEl=document.getElementById('dcAlert'), aT=null;
+    var on=function(){ try{ return localStorage.getItem('apri-meal-bell')==='1'; }catch(x){ return !!bell.__on; } };
+    var setOn=function(v){ bell.__on=v; try{ localStorage.setItem('apri-meal-bell',v?'1':'0'); }catch(x){} bell.setAttribute('aria-pressed',String(v)); bell.classList.toggle('on',v); bellT.textContent=v?'Reminders on':'Remind me'; document.getElementById('dcBellI').textContent=v?'🔔':'🔕'; };
+    var chime=function(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); var t0=AC.currentTime+0.02;
+      [[1046.5,0],[1318.5,0.22],[1568,0.44],[2093,0.66]].forEach(function(n){ var o=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o2.type='sine'; o.frequency.value=n[0]; o2.frequency.value=n[0]*2.01;
+        g.gain.setValueAtTime(0.0001,t0+n[1]); g.gain.exponentialRampToValueAtTime(0.22,t0+n[1]+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t0+n[1]+1.4);
+        var g2=AC.createGain(); g2.gain.value=0.25; o.connect(g); o2.connect(g2); g2.connect(g); g.connect(AC.destination); o.start(t0+n[1]); o2.start(t0+n[1]); o.stop(t0+n[1]+1.5); o2.stop(t0+n[1]+1.5); }); }catch(x){} };
+    var say=function(t){ alertEl.textContent=t; alertEl.hidden=false; alertEl.classList.remove('pop'); void alertEl.offsetWidth; alertEl.classList.add('pop'); clearTimeout(aT); aT=setTimeout(function(){ alertEl.hidden=true; },12000); };
+    var notify=function(t){ try{ if(window.Notification&&Notification.permission==='granted'&&document.hidden){ var tr=(window.APRI_TRD&&document.documentElement.lang!=='en')?null:null; new Notification('Apricota',{body:alertEl.textContent||t,icon:'icon-192.png',tag:'apri-meal'}); } }catch(x){} };
+    var fired=function(k){ var d=new Date().toDateString(), F={}; try{ F=JSON.parse(localStorage.getItem('apri-meal-fired')||'{}'); }catch(x){} if(F.d!==d) F={d:d}; if(F[k]) return true; F[k]=1; try{ localStorage.setItem('apri-meal-fired',JSON.stringify(F)); }catch(x){} return false; };
+    function remind(){ if(!on()) return; var m=now(); M.forEach(function(x,k){ var t=x[0]*60+x[1];
+      if(m>=t-15&&m<t&&!fired(k+'p')){ say(x[3]+' in '+Math.ceil(t-m)+' minutes '+x[2]); notify(); }
+      if(m>=t&&m<t+10&&!fired(k+'a')){ chime(); say('Time for '+x[3]+' '+x[2]); notify(); } }); }
+    setOn(on());
+    bell.addEventListener('click',function(){ var v=!on(); setOn(v); if(v){ chime(); say('Reminders on · you’ll hear this at meal time'); try{ if(window.Notification&&Notification.permission==='default') Notification.requestPermission(); }catch(x){} } });
+    document.addEventListener('pointerdown',function u(){ if(on()&&!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); AC.resume(); }catch(x){} } document.removeEventListener('pointerdown',u); });
+    remind();
   })();
   renderTabs(); calc(); renderQuiz(); renderOrder(); renderAccount(); renderRows(); renderDriver(); renderApp(); show(); renderOQ(); mbGate();
 })();
@@ -6143,10 +6179,16 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "How your meals reach you. No preservatives.":["Ահա թե ինչպես են ուտեստները հասնում ձեզ։ Առանց կոնսերվանտների։","Как блюда приезжают к вам. Без консервантов.","Así llegan tus comidas. Sin conservantes."],
 "Accessibility":["Հասանելիություն","Доступность","Accesibilidad"]
 };for(var k in X){if(!D[k])D[k]=X[k];}})();
+;(function(){var X={"Remind me":["Հիշեցնել","Напоминать","Recordarme"],"Reminders on":["Հիշեցումները միացված են","Напоминания включены","Recordatorios activos"],"Time to eat!":["Ուտելու ժամն է","Пора есть!","¡Hora de comer!"],"Reminders on · you’ll hear this at meal time":["Հիշեցումները միացված են · այս ձայնը կհնչի ուտելու ժամին","Напоминания включены · этот звук прозвучит во время еды","Recordatorios activos · oirás esto a la hora de comer"],"Meal reminders":["Ուտելու հիշեցումներ","Напоминания о еде","Recordatorios de comidas"]};
+var ML={"Breakfast":["Նախաճաշ","Завтрак","Desayuno"],"Fruit snack":["Մրգային նախուտեստ","Фруктовый перекус","Snack de fruta"],"Lunch":["Ճաշ","Обед","Almuerzo"],"Snack":["Նախուտեստ","Перекус","Snack"],"Dinner":["Ընթրիք","Ужин","Cena"]}, IC={"Breakfast":"🥣","Fruit snack":"🍎","Lunch":"🥗","Snack":"🍓","Dinner":"🍲"};
+for(var n in ML){ var a=ML[n]; X[n+' in 15 minutes '+IC[n]]=[a[0]+'՝ 15 րոպեից '+IC[n],a[1]+' через 15 минут '+IC[n],a[2]+' en 15 minutos '+IC[n]]; X['Time for '+n+' '+IC[n]]=['Ժամանակն է՝ '+a[0]+' '+IC[n],'Пора: '+a[1].toLowerCase()+' '+IC[n],'Hora de: '+a[2].toLowerCase()+' '+IC[n]]; }
+for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 function look(t){
   if(D[t]) return D[t][li];
   for(var i=0;i<P.length;i++){ var m=t.match(P[i][0]); if(m){ var r=P[i][1]; return typeof r==='function'? r(m) : t.replace(P[i][0], r[li]); } }
   var mm=t.match(/^(Neck|Chest|Upper arm|Waist|Hips|Thigh|Calf) \((in|cm)\)$/); if(mm) return tw(mm[1])+' ('+(mm[2]==='cm'?['սմ','см','cm'][li]:['դյմ','дюйм','in'][li])+')';
+  var mi=t.match(/^(Breakfast|Fruit snack|Lunch|Snack|Dinner) in (\d+) minutes (.+)$/); if(mi&&D[mi[1]]){ var mn=D[mi[1]][li]; return [mn+'՝ '+mi[2]+' րոպեից ',mn+' через '+mi[2]+' мин ',mn+' en '+mi[2]+' min '][li]+mi[3]; }
+  var im=t.match(/^In (\d+) min$/); if(im) return [im[1]+' րոպեից','Через '+im[1]+' мин','En '+im[1]+' min'][li];
   var sv=t.match(/^Saved: (.+)$/); if(sv) return ['Պահպանված է՝ ','Сохранено: ','Guardado: '][li]+uconv(sv[1]);
   if(/^[\d.,\s·−+\-–″<>≈↘\/]*(lbs|kg|cm|kcal)[\d.,\s·−+\-–″<>≈↘\/a-z]*$/.test(t)) return uconv(t);
   return null;
