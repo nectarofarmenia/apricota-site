@@ -2785,7 +2785,9 @@ footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:c
     return L; }
   /* list for Chef Apri: name, size, people and the days each current customer gets food (next 5 weeks) */
   function chefExport(){ var L=axCust(), cur=curSort(L.filter(avIsCur)), out=cur.map(function(c){ var days=[]; for(var i=-7;i<=35;i++){ var d=axOff(i); if(c.hf?hfPaidOn(c.hf,d):(i>=0&&i<28)) days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); }
-      return {n:c.name,size:c.sizeSet?c.size:'M',ppl:c.two?2:1,end:days.length?days[days.length-1]:'',days:days}; });
+      /* the name Chef Apri knows this customer by (linked by phone), not the old payment book's: the book called Tatev "Tatevik" and Chef Apri then showed a second, address-less "Tatevik" (2026-12-10) */
+      var ce=(typeof cuOf==='function')?cuOf(c):null;
+      return {n:(ce&&ce.n)||c.name,size:c.sizeSet?c.size:'M',ppl:c.two?2:1,end:days.length?days[days.length-1]:'',days:days}; });
     return JSON.stringify({apri:'customers',at:new Date().toISOString(),list:out}); }
   function chefShowTx(t){ var b=document.getElementById('chefTx'); if(b){ b.hidden=false; b.value=t; b.select(); } }
   function axIsTest(n){ return /^(armen sargsyan|արմեն սարգսյան)$/i.test(String(n||'').trim()); }
