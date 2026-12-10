@@ -70,6 +70,24 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .msg-quick button:nth-child(4n+4){background:#F7F2EB;box-shadow:inset 0 0 0 1.5px #E6D9C6}
 .msg-in{background:#FBF7F2}
 .msg-in button{background:linear-gradient(135deg,#FFB38E,#FF9466);box-shadow:0 3px 8px rgba(255,120,70,.3)}
+
+.tile .dn{position:absolute!important;left:8px;right:8px;bottom:38px;text-align:left;font:700 11.5px/1.25 var(--body);color:#5A3A2C;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tile.on .dn{color:#E8F6F2}
+.rt-card{margin-top:14px;background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(60,40,20,.08);display:flex;flex-direction:column;gap:8px}
+.rt-card h3{margin:0;font:800 17px var(--display);color:var(--ink)}
+.rt-sub{margin:0;font-size:13px;color:#4F5D59}
+.rt-row{display:flex;align-items:center;gap:8px;border-radius:14px;padding:8px 10px;flex-wrap:wrap}
+.rt-n{flex:1 1 140px;min-width:0;display:flex;flex-direction:column}.rt-n small{font-size:11px;font-weight:800;color:#4F5D59;text-transform:uppercase;letter-spacing:.06em}.rt-n b{font-size:15px;color:var(--ink)}
+.rt-st{display:flex}.rt-st button{width:34px;height:34px;border:0;background:none;font-size:22px;line-height:1;color:#B9B1A6;cursor:pointer;padding:0}.rt-st button.on{color:#E58A00}
+.rt-fav{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:20px;color:#C2410C;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)}.rt-fav.on{background:#FFE3D6}
+.rt-favs{background:linear-gradient(135deg,#FFF5EE,#FDEBEF)}
+.rt-fl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.rt-fl li{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 6px 6px 12px}.rt-fl li b{flex:1;font-size:14px;color:var(--ink)}.rt-fl li span{color:#B86E00;font-size:13px}
+.rt-x{width:32px;height:32px;border-radius:50%;border:0;background:#F3EEE7;color:var(--ink);font-size:18px;cursor:pointer}
+.rt-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rt-tools select{min-height:40px;border-radius:10px;padding:0 10px;font:600 14px var(--body)}
+.rt-t{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}.rt-t th,.rt-t td{padding:8px 10px;text-align:left;border-bottom:1px solid #EFE6DC}.rt-t thead th{font-size:12px;color:#4F5D59;text-transform:uppercase;letter-spacing:.04em}
+.rt-t tbody th{font-weight:700;color:var(--ink)}
+.rt-bar{display:inline-block;width:54px;height:8px;border-radius:9px;background:linear-gradient(90deg,#E58A00 var(--w),#EFE6DC var(--w));vertical-align:middle}
+.rt-s{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800}.rt-s.good{background:#E3F4EE;color:#17675E}.rt-s.watch{background:#FFF1D6;color:#8A5300}.rt-s.bad{background:#FDE2DC;color:#A3321A}.rt-s.few,.rt-s.none{background:#F1EEEA;color:#5B6670}
 #island .msg-dot{position:absolute;top:8px;right:14px;width:9px;height:9px;border-radius:50%;background:#E4572E}
 .rem-set{min-height:36px;padding:0 12px;border-radius:99px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px #EFE6DC;font:800 13px var(--body);color:var(--ink);cursor:pointer}
 .rem-set.on{background:#1F8075;color:#fff;box-shadow:none}
@@ -312,7 +330,7 @@ function gate(msg){var g=document.getElementById("apriGate");if(!g){g=document.c
 function load(first){sb.rpc("apri_role").then(function(r){role=r.data||null;
   if(r.error){gate(/apri_role/.test(r.error.message)?"Supabase-ում աշխատեցրեք apricota-admin.sql-ը":r.error.message);return;}
   if(role!=="admin"){ready=false;sb.auth.signOut();gate(role?"Մենեջերները աշխատում են Chef Apri Work-ում (☰ → Apricota → Պատվերներ, Դադարներ, Վճարումներ)։ Այս էջը միայն ադմինի համար է։":"Այս հաշիվը Apricota-ի ադմին չէ");return;}
-  Promise.all([sb.from("apri_kv").select("key,value"),sb.from("apri_hf").select("id,data"),cuLoad(),role==="admin"?null:sb.rpc("apri_hf_mgr"),sb.from("apri_member").select("uid,email,name,phone,consent_at,consent_v,data,created_at,updated_at")]).then(function(x){var kv=x[0],hf=x[1],mc=x[3];window.APRI_MEMBERS=x[4]&&!x[4].error?x[4].data||[]:null;if(kv.error||hf.error){gate((kv.error||hf.error).message);return;}
+  Promise.all([sb.from("apri_kv").select("key,value"),sb.from("apri_hf").select("id,data"),cuLoad(),role==="admin"?null:sb.rpc("apri_hf_mgr"),sb.from("apri_member").select("uid,email,name,phone,consent_at,consent_v,data,created_at,updated_at")]).then(function(x){var kv=x[0],hf=x[1],mc=x[3];window.APRI_MEMBERS=x[4]&&!x[4].error?x[4].data||[]:null;sb.rpc("apri_dish_stats").then(function(q){window.APRI_RATES=q.error?null:(q.data||[]);if(window.apriRatesRefresh)apriRatesRefresh();});if(kv.error||hf.error){gate((kv.error||hf.error).message);return;}
     var H={cust:[],months:[],inv:[],dates:{}};if(mc&&!mc.error&&Array.isArray(mc.data))H.cust=mc.data;(hf.data||[]).forEach(function(r){if(r.id==="cust"&&role==="admin")H.cust=r.data;else if(r.id==="dates")H.dates=r.data;else if(r.id==="fin"){H.months=r.data.months||[];H.inv=r.data.inv||[];}});
     /* extra payments recorded in Chef Apri (days added to a customer) count as income in the month they were received */
     if(role==="admin"){(kv.data||[]).forEach(function(r){if(r.key!=="myapri-charges"||!Array.isArray(r.value))return;r.value.forEach(function(x){if(!x||!x.paid||!(+x.amt))return;
@@ -2317,7 +2335,7 @@ footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:c
     <div class="col"><b>Contact</b><a href="tel:+15155225555">Office · (515) 522-5555</a><a href="tel:+18885281312">Delivery · (888) 528-1312</a><a href="/apricota-en.vcf">📇 Save our number</a><a href="/apricota-hy.vcf" lang="hy">📇 Պահպանել մեր համարը</a><a href="mailto:hello@apricota.am">hello@apricota.am</a><a href="https://www.instagram.com/healthyfood.usa/" target="_blank" rel="noopener">Instagram · @healthyfood.usa</a></div>
     
   </div>
-  <div class="wrap base"><span>© 2026 Apricota. All rights reserved.</span><a href="/terms.html" style="color:inherit"><span>Terms &amp; Privacy</span></a><a href="/accessibility.html" style="color:inherit"><span>Accessibility</span></a><button type="button" class="ck-foot" data-ckopen="1"><span>Cookie settings</span></button></div>
+  <div class="wrap base"><span>© 2026 Apricota. All rights reserved.</span><a href="/terms.html" style="color:inherit"><span>Terms &amp; Privacy</span></a><a href="/accessibility.html" style="color:inherit"><span>Accessibility</span> (ADA)</a><button type="button" class="ck-foot" data-ckopen="1"><span>Cookie settings</span></button></div>
 </footer>
 
 <button class="totop" id="toTop" aria-label="Back to top" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
@@ -2791,9 +2809,33 @@ footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:c
       '<label class="f"><span>Email</span><input id="axE" type="email" value="'+qzEsc(A.email)+'" autocomplete="username"></label><label class="f"><span>Password</span><input id="axP" type="password" autocomplete="current-password"></label>'+
       (e?'<p class="qerr">'+qzEsc(e)+'</p>':'')+'<button class="btn btn-green" style="min-height:54px">Sign in</button><a href="#home" style="text-align:center;font-weight:800;text-decoration:none">← Back to the website</a></form></div>'; }
 
+
+  /* Menu ratings: every dish's average stars from customers (apri_dish_stats, admin only) */
+  window.apriRatesRefresh=function(){ try{ if(ADX.tab==='rates') axRender(); }catch(x){} };
+  function axRates(){ var R=window.APRI_RATES, by={}; (R||[]).forEach(function(r){ by[r.dish]=r; });
+    var names={}; DISHES.forEach(function(d){ names[d[0]]=1; }); Object.keys(by).forEach(function(k){ names[k]=1; });
+    var st=function(r){ if(!r||!r.n) return ['none','No ratings yet']; var a=+r.avg; if(r.n>=5&&a<3) return ['bad','Replace']; if(r.n<5) return ['few','Few ratings']; if(a<3.8||r.low>=Math.max(2,r.n*0.3)) return ['watch','Watch']; return ['good','Keep']; };
+    var L=Object.keys(names).map(function(k){ return {d:k,r:by[k]||null}; }), sort=ADX.rtSort||'low';
+    var rank={bad:0,watch:1,few:2,good:3,none:4};
+    L.sort(function(a,b){ var ra=a.r||{}, rb=b.r||{};
+      if(sort==='best') return (+rb.avg||0)-(+ra.avg||0)||(rb.n||0)-(ra.n||0);
+      if(sort==='fav') return (rb.favs||0)-(ra.favs||0);
+      if(sort==='n') return (rb.n||0)-(ra.n||0);
+      return rank[st(a.r)[0]]-rank[st(b.r)[0]]||(+ra.avg||9)-(+rb.avg||9); });
+    var rated=L.filter(function(x){ return x.r&&x.r.n; }), tot=rated.reduce(function(a,x){ return a+x.r.n; },0), avg=tot?rated.reduce(function(a,x){ return a+x.r.avg*x.r.n; },0)/tot:0;
+    var cnt={bad:0,watch:0,good:0}; L.forEach(function(x){ var k=st(x.r)[0]; if(cnt[k]!=null) cnt[k]++; });
+    var h='<h1 class="ax-h1">⭐ '+sp('Menu ratings')+'</h1>';
+    h+='<div class="ax-kpis"><div class="ax-k"><span>Ratings</span><b class="num">'+tot+'</b></div><div class="ax-k"><span>Average</span><b class="num">'+(tot?avg.toFixed(1)+' ★':'—')+'</b></div><div class="ax-k"><span>Keep</span><b class="num">'+cnt.good+'</b></div><div class="ax-k hot"><span>Watch or replace</span><b class="num">'+(cnt.watch+cnt.bad)+'</b></div></div>';
+    h+='<div class="ax-card"><div class="rt-tools"><label for="rtSort">'+sp('Sort')+'</label><select id="rtSort">'+[['low','Needs attention first'],['best','Best rated'],['fav','Most favorites'],['n','Most ratings']].map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===sort?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select></div>';
+    if(R==null) h+='<p class="rt-sub"><span>Ratings load from the database after you sign in to the admin.</span></p>';
+    h+='<div class="ax-tbl"><table class="rt-t"><thead><tr><th scope="col">'+sp('Dish')+'</th><th scope="col">'+sp('Average')+'</th><th scope="col">'+sp('Ratings')+'</th><th scope="col">♥</th><th scope="col">'+sp('1–2 ★')+'</th><th scope="col">'+sp('Status')+'</th></tr></thead><tbody>'+
+      L.map(function(x){ var r=x.r||{}, s=st(x.r); return '<tr><th scope="row">'+qzEsc(x.d)+'</th><td class="num">'+(r.n?'<span class="rt-bar" style="--w:'+Math.round(r.avg/5*100)+'%"></span> '+(+r.avg).toFixed(1):'—')+'</td><td class="num">'+(r.n||0)+'</td><td class="num">'+(r.favs||0)+'</td><td class="num">'+(r.low||0)+'</td><td><span class="rt-s '+s[0]+'">'+sp(s[1])+'</span></td></tr>'; }).join('')+'</tbody></table></div>';
+    h+='<p class="rt-sub"><span>Replace: 5 or more ratings and an average under 3. Watch: average under 3.8 or many 1–2 star ratings.</span></p></div>';
+    setTimeout(function(){ var sel=document.getElementById('rtSort'); if(sel) sel.onchange=function(){ ADX.rtSort=sel.value; axRender(); }; },0);
+    return h; }
   function axNavs(L){ var O=admOrders(), P=axLS('myapri-pauses',[]);
     var q=L.filter(function(c){ return c.status==='waiting'||c.status==='unpaid'; }).length, pz=P.filter(function(p){ return p.status==='pending'; }).length, un=O.filter(function(o){ return !o.paid&&o.status!=='declined'; }).length;
-    return [['dash','📊','Dashboard',0],['fin','📈','Finances',0],['orders','🧾','Orders',q],['cust','👥','Customers',0],['kitchen','🍳','Kitchen',0],['menu','🍽️','Menu',0],['deliv','🚚','Deliveries and drivers',0],['zips','📍','Delivery area',0],['pauses','⏸️','Pause requests',pz],['pay','💳','Payments',un],['prices','🏷️','Programs and prices',0],['acct','⚙️','Admin account',0]]; }
+    return [['dash','📊','Dashboard',0],['fin','📈','Finances',0],['orders','🧾','Orders',q],['cust','👥','Customers',0],['kitchen','🍳','Kitchen',0],['menu','🍽️','Menu',0],['deliv','🚚','Deliveries and drivers',0],['zips','📍','Delivery area',0],['pauses','⏸️','Pause requests',pz],['pay','💳','Payments',un],['rates','⭐','Menu ratings',0],['prices','🏷️','Programs and prices',0],['acct','⚙️','Admin account',0]]; }
 
   function hfMonthRow(y,m){ for(var i=0;i<HF.months.length;i++){ var r=HF.months[i]; if(r.y===y&&r.m===m) return r; } return null; }
   function hfFood(r){ return r.food!=null?r.food:(r.buy?Object.keys(r.buy).reduce(function(a,k){ return a+r.buy[k]; },0):0); }
@@ -3463,7 +3505,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(b.id==='zSave'){ axSet('myapri-zips',Object.keys(S).sort()); ADX.zsug=false; ADX.zdirty=0; axToast('Saved'); axRender(); } });
   function axRender(){ var box=document.getElementById('adx'); if(!box) return; axSeed(); try{ var O0=admOrders(), O1=O0.filter(function(o){ return !axIsTest(o.name); }); if(O1.length!==O0.length) admSave(O1); }catch(x){}
     if(!axIn()){ box.innerHTML=axLogin(); return; }
-    var L=axCust(), N=axNavs(L), t=ADX.tab, body=t==='fin'?axFin():t==='orders'?axOrders(L):t==='cust'?axCustS(L):t==='kitchen'?axKitchen(L):t==='menu'?axMenuX():t==='deliv'?axDeliv(L):t==='pauses'?axPauses():t==='pay'?axPay(L):t==='prices'?axPrices():t==='zips'?axZipsX():t==='acct'?axAcct():axDash(L);
+    var L=axCust(), N=axNavs(L), t=ADX.tab, body=t==='fin'?axFin():t==='orders'?axOrders(L):t==='cust'?axCustS(L):t==='kitchen'?axKitchen(L):t==='menu'?axMenuX():t==='deliv'?axDeliv(L):t==='pauses'?axPauses():t==='pay'?axPay(L):t==='prices'?axPrices():t==='rates'?axRates():t==='zips'?axZipsX():t==='acct'?axAcct():axDash(L);
     box.innerHTML='<div class="ax"><nav class="ax-side" aria-label="Admin menu"><div class="ax-ttl"><b>Apricota</b><small>Admin</small></div>'+axLangs()+N.map(function(n){ return '<button type="button" class="ax-nav'+(t===n[0]?' on':'')+'" data-ax-tab="'+n[0]+'"><span aria-hidden="true">'+n[1]+'</span>'+sp(n[2])+(n[3]?'<span class="bd num">'+n[3]+'</span>':'')+'</button>'; }).join('')+'<a class="ax-nav" href="#home"><span aria-hidden="true">🏠</span><span>Website</span></a></nav><main class="ax-main">'+body+'</main></div>'; ADX.err=''; if(t==='zips') axZipMap(); }
   function axLangs(){ var cur='en'; try{ cur=localStorage.getItem('myapri-lang')||'en'; }catch(x){}
     return '<div class="langs ax-lang" role="group" aria-label="Language">'+[['en','EN'],['hy','ՀԱՅ'],['ru','РУС'],['es','ES']].map(function(l){ return '<button type="button" data-axlang="'+l[0]+'" lang="'+l[0]+'" aria-pressed="'+(cur===l[0])+'" class="'+(cur===l[0]?'on':'')+'">'+l[1]+'</button>'; }).join('')+'</div>'; }
@@ -4063,6 +4105,32 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     } else bio='<span>No program yet</span>';
     $('#aBio').innerHTML=bio+' · <span class="num">'+kc.toLocaleString('en-US')+'</span> <span>kcal/day</span>';
     $('#aLeft').textContent=left; $('#aStreak').textContent=nxt; $('#aBmi').textContent=endD; }
+
+  /* dish ratings: 1–5 stars and ♥ favorites. Saved on this device and, when signed in, in the database (apri_dish_rate);
+     the admin sees every dish's average in Menu ratings. Today's dish names are a sample rotation until the Chef Apri menu is linked. */
+  var RT={}; try{ RT=JSON.parse(localStorage.getItem('myapri-rates')||'{}')||{}; }catch(x){}
+  var RTsynced=false;
+  function rtSave(){ try{ localStorage.setItem('myapri-rates',JSON.stringify(RT)); }catch(x){} }
+  function rtToday(){ var d=new Date(), n=Math.floor((d-new Date(d.getFullYear(),0,1))/864e5), by=function(t,sk){ var L=DISHES.filter(function(x){ return x[1]===t; }); return L.length?L[(n*3+sk)%L.length][0]:''; };
+    return [by('b',0),'Fresh fruit',by('l',0),by('s',1+(n%3)),by('d',0)]; }
+  function rtStars(name,v){ var h='<div class="rt-st" role="group" aria-label="Rate '+qzEsc(name)+'">'; for(var i=1;i<=5;i++) h+='<button type="button" data-rs="'+i+'" data-rd="'+qzEsc(name)+'" aria-pressed="'+(v>=i)+'" aria-label="'+i+' stars"'+(v>=i?' class="on"':'')+'>★</button>'; return h+'</div>'; }
+  function rtCards(TD){ var tints=['#FFF1E8','#EEF3F8','#EEF7F4','#F7F2EB','#FFF1E8'];
+    var rows=MEALS.map(function(m,i){ var d=TD[i], r=RT[d]||{}; return '<div class="rt-row" style="background:'+tints[i]+'"><div class="rt-n"><small>'+m[0]+'</small><b>'+qzEsc(d)+'</b></div>'+rtStars(d,r.s||0)+'<button type="button" class="rt-fav'+(r.f?' on':'')+'" data-rf="'+qzEsc(d)+'" aria-pressed="'+!!r.f+'" aria-label="Favorite: '+qzEsc(d)+'">'+(r.f?'♥':'♡')+'</button></div>'; }).join('');
+    var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
+    return '<section class="rt-card" aria-labelledby="rtH"><h3 id="rtH">⭐ <span>Rate today’s dishes</span></h3><p class="rt-sub"><span>Your stars help us keep the best dishes and replace the ones you don’t like.</span></p>'+rows+'</section>'+
+      '<section class="rt-card rt-favs" aria-labelledby="rtF"><h3 id="rtF">♥ <span>My favorite dishes</span></h3>'+(favs.length?'<ul class="rt-fl">'+favs.map(function(k){ var r=RT[k]; return '<li><b>'+qzEsc(k)+'</b>'+(r.s?'<span class="num" aria-label="'+r.s+' stars">'+'★'.repeat(r.s)+'</span>':'')+'<button type="button" class="rt-x" data-rf="'+qzEsc(k)+'" aria-pressed="true" aria-label="Remove from favorites: '+qzEsc(k)+'">×</button></li>'; }).join('')+'</ul>':'<p class="rt-sub"><span>Tap ♡ next to a dish to save it here.</span></p>')+'</section>'; }
+  function rtPut(d){ var r=RT[d]||{}; rtSave(); try{ mbClient(function(sb){ sb.auth.getSession().then(function(q){ var ses=q.data&&q.data.session; if(!ses) return;
+      if(!r.s&&!r.f){ sb.from('apri_dish_rate').delete().eq('uid',ses.user.id).eq('dish',d).then(function(){}); return; }
+      sb.from('apri_dish_rate').upsert({uid:ses.user.id,dish:d,stars:r.s||null,fav:!!r.f,updated_at:new Date().toISOString()}).then(function(){}); }); }); }catch(x){} }
+  function rtBind(P){ P.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-rs],[data-rf]'); if(!b||!P.contains(b)) return;
+      if(b.dataset.rs){ var d=b.dataset.rd, v=+b.dataset.rs, r=RT[d]=RT[d]||{}; r.s=(r.s===v)?0:v; rtPut(d); renderApp(); if(r.s) toast('Thanks! '+'★'.repeat(r.s)); }
+      else { var d2=b.dataset.rf, r2=RT[d2]=RT[d2]||{}; r2.f=!r2.f; rtPut(d2); renderApp(); toast(r2.f?'Added to favorites ♥':'Removed from favorites'); }
+      setTimeout(function(){ var f=document.querySelector('[data-rd="'+(b.dataset.rd||'').replace(/"/g,'\\"')+'"][data-rs="'+b.dataset.rs+'"],.rt-fav[data-rf="'+(b.dataset.rf||'').replace(/"/g,'\\"')+'"]'); if(f) f.focus(); },0); },{once:true}); }
+  function rtSync(){ if(RTsynced) return; RTsynced=true; try{ mbClient(function(sb){ sb.auth.getSession().then(function(q){ if(!(q.data&&q.data.session)) return;
+      sb.from('apri_dish_rate').select('dish,stars,fav').then(function(x){ if(x.error||!x.data) return; var ch=false; x.data.forEach(function(row){ var r=RT[row.dish]||{}; if(r.s!==(row.stars||0)||!!r.f!==!!row.fav){ RT[row.dish]={s:row.stars||0,f:!!row.fav}; ch=true; } });
+        /* ratings made on this device before signing in go up to the database */
+        Object.keys(RT).forEach(function(k){ if(!x.data.some(function(r){ return r.dish===k; })&&(RT[k].s||RT[k].f)) rtPut(k); });
+        if(ch){ rtSave(); if(A.tab==='today') renderApp(); } }); }); }); }catch(x){} }
   function renderApp(){
     var RR=myReal(); if(RR&&A.realW!==RR.lb){ A.w=[RR.lb,RR.lb]; A.realW=RR.lb; }
     var w=A.w, now=w[w.length-1], lost=w[0]-now, pct=Math.max(0,Math.min(1,lost/20));
@@ -4129,8 +4197,10 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
           '<ol class="sos"><li>Season the chicken breast with salt, pepper and a little olive oil.</li><li>Grill or pan-cook 5–6 minutes on each side.</li><li>Steam the asparagus for 4 minutes.</li><li>Slice the chicken and serve with lemon.</li></ol>';
       } else { habTarget=RB; habK=A.focus; habBody(); habTarget=null; }
     } else if(A.tab==='today'){
-      P.innerHTML='<div class="tiles">'+MEALS.map(function(m,i){var on=A.eaten[i];return '<button class="tile'+(on?' on':'')+(i===5&&!on?' alt':'')+'" data-m="'+i+'" aria-pressed="'+on+'"><span class="lbl">'+m[0]+'</span><span class="ov num">'+m[1]+' · '+m[2]+' kcal</span><span class="ck">'+(on?'✓':'')+'</span></button>';}).join('')+'</div><p style="color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0">Tap a meal when you eat it · photos will go here</p>';
+      var TD=rtToday();
+      P.innerHTML='<div class="tiles">'+MEALS.map(function(m,i){var on=A.eaten[i];return '<button class="tile'+(on?' on':'')+(i===5&&!on?' alt':'')+'" data-m="'+i+'" aria-pressed="'+on+'"><span class="lbl">'+m[0]+'</span><span class="dn">'+qzEsc(TD[i])+'</span><span class="ov num">'+m[1]+' · '+m[2]+' kcal</span><span class="ck">'+(on?'✓':'')+'</span></button>';}).join('')+'</div><p style="color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0">Tap a meal when you eat it · photos will go here</p>';
       $$('.tile',P).forEach(function(t){ t.onclick=function(){ var i=+t.dataset.m; A.eaten[i]=!A.eaten[i]; renderApp(); if(A.eaten[i]) toast(MEALS[i][0]+' eaten ✓'); }; });
+      P.insertAdjacentHTML('beforeend',rtCards(TD)); rtBind(P); rtSync();
     } else if(A.tab==='progress'){
       var big=w.map(function(v,i){return [Math.round(i/(w.length-1)*300)+10, Math.round(10+(mx-v)/(mx-mn)*120)];}), gy2=Math.round(10+(mx-160)/(mx-mn)*120);
       var M=BODY, H_IN=66, waist=M[3].v, hips=M[4].v, whr=waist/hips, whtrMax=H_IN/2;
@@ -6182,6 +6252,8 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 ;(function(){var X={"Remind me":["Հիշեցնել","Напоминать","Recordarme"],"Reminders on":["Հիշեցումները միացված են","Напоминания включены","Recordatorios activos"],"Time to eat!":["Ուտելու ժամն է","Пора есть!","¡Hora de comer!"],"Reminders on · you’ll hear this at meal time":["Հիշեցումները միացված են · այս ձայնը կհնչի ուտելու ժամին","Напоминания включены · этот звук прозвучит во время еды","Recordatorios activos · oirás esto a la hora de comer"],"Meal reminders":["Ուտելու հիշեցումներ","Напоминания о еде","Recordatorios de comidas"]};
 var ML={"Breakfast":["Նախաճաշ","Завтрак","Desayuno"],"Fruit snack":["Մրգային նախուտեստ","Фруктовый перекус","Snack de fruta"],"Lunch":["Ճաշ","Обед","Almuerzo"],"Snack":["Նախուտեստ","Перекус","Snack"],"Dinner":["Ընթրիք","Ужин","Cena"]}, IC={"Breakfast":"🥣","Fruit snack":"🍎","Lunch":"🥗","Snack":"🍓","Dinner":"🍲"};
 for(var n in ML){ var a=ML[n]; X[n+' in 15 minutes '+IC[n]]=[a[0]+'՝ 15 րոպեից '+IC[n],a[1]+' через 15 минут '+IC[n],a[2]+' en 15 minutos '+IC[n]]; X['Time for '+n+' '+IC[n]]=['Ժամանակն է՝ '+a[0]+' '+IC[n],'Пора: '+a[1].toLowerCase()+' '+IC[n],'Hora de: '+a[2].toLowerCase()+' '+IC[n]]; }
+for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={"Rate today’s dishes":["Գնահատեք այսօրվա ուտեստները","Оцените сегодняшние блюда","Califica los platos de hoy"],"Your stars help us keep the best dishes and replace the ones you don’t like.":["Ձեր աստղերը օգնում են պահել լավագույն ուտեստները և փոխել այն, ինչ չեք հավանում։","Ваши звёзды помогают оставить лучшие блюда и заменить те, что не нравятся.","Tus estrellas nos ayudan a mantener los mejores platos y cambiar los que no te gustan."],"My favorite dishes":["Իմ սիրելի ուտեստները","Мои любимые блюда","Mis platos favoritos"],"Tap ♡ next to a dish to save it here.":["Սեղմեք ♡ ուտեստի կողքին, որ պահվի այստեղ։","Нажмите ♡ рядом с блюдом, чтобы сохранить его здесь.","Toca ♡ junto a un plato para guardarlo aquí."],"Added to favorites ♥":["Ավելացվեց սիրելիներին ♥","Добавлено в любимые ♥","Añadido a favoritos ♥"],"Removed from favorites":["Հանվեց սիրելիներից","Удалено из любимых","Quitado de favoritos"],"Menu ratings":["Ճաշացանկի գնահատում","Оценки меню","Valoraciones del menú"],"Ratings":["Գնահատականներ","Оценки","Valoraciones"],"Average":["Միջին","Среднее","Promedio"],"Keep":["Պահել","Оставить","Mantener"],"Watch":["Հետևել","Наблюдать","Vigilar"],"Replace":["Փոխարինել","Заменить","Reemplazar"],"Few ratings":["Քիչ գնահատական","Мало оценок","Pocas valoraciones"],"No ratings yet":["Դեռ գնահատված չէ","Пока нет оценок","Sin valoraciones"],"Watch or replace":["Հետևել կամ փոխարինել","Наблюдать или заменить","Vigilar o reemplazar"],"Dish":["Ուտեստ","Блюдо","Plato"],"Status":["Կարգավիճակ","Статус","Estado"],"Needs attention first":["Սկզբում՝ ուշադրություն պահանջողները","Сначала требующие внимания","Primero los que requieren atención"],"Best rated":["Լավագույն գնահատվածները","Лучшие по оценкам","Mejor valorados"],"Most favorites":["Ամենաշատ ♥","Больше всего ♥","Más favoritos"],"Most ratings":["Ամենաշատ գնահատվածները","Больше всего оценок","Más valoraciones"],"Ratings load from the database after you sign in to the admin.":["Գնահատականները բեռնվում են տվյալների բազայից ադմին մուտք գործելուց հետո։","Оценки загружаются из базы после входа в админку.","Las valoraciones se cargan de la base al entrar al admin."],"Replace: 5 or more ratings and an average under 3. Watch: average under 3.8 or many 1–2 star ratings.":["Փոխարինել՝ 5 և ավելի գնահատական և 3-ից ցածր միջին։ Հետևել՝ 3.8-ից ցածր միջին կամ շատ 1–2 աստղ։","Заменить: 5+ оценок и среднее ниже 3. Наблюдать: среднее ниже 3.8 или много оценок 1–2 звезды.","Reemplazar: 5+ valoraciones y promedio bajo 3. Vigilar: promedio bajo 3.8 o muchas de 1–2 estrellas."]};
 for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 function look(t){
   if(D[t]) return D[t][li];
