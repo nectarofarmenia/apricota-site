@@ -115,10 +115,10 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .bm-pn{font:700 26px var(--body);fill:#4F5D59}.bm-pv{font:900 34px var(--display);fill:#1D3B37}
 .bm-ring{cursor:pointer}
 .bm-rows{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:18px;padding:10px;box-shadow:inset 0 0 0 1px #EFE6DC}
-.bm-r{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;background:#FAFBFB;border:0;border-radius:14px;padding:8px 12px 8px 8px;box-shadow:inset 0 0 0 1px #EEF1F0;font:inherit;text-align:left;cursor:pointer;width:100%}
+.bm-r{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:12px;background:#FAFBFB;border:0;border-radius:14px;padding:8px 12px 8px 8px;box-shadow:inset 0 0 0 1px #EEF1F0;font:inherit;text-align:left;cursor:pointer;width:100%}
 .bm-r.sel{box-shadow:inset 0 0 0 2px #F29B72}
-.bm-th{width:64px;height:56px;border-radius:12px;background:linear-gradient(180deg,#F1F6F5,#E3ECEA);display:grid;place-items:center;overflow:hidden}.bm-th svg{width:56px;height:52px}.bm-th svg g{fill:#AFC4BF}
-.bm-rn{font-size:16px;color:var(--ink)}
+.bm-th{position:relative;width:76px;height:64px;border-radius:12px;background-color:#E9E6E4;background-repeat:no-repeat;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}.bm-th svg{position:absolute;inset:0;width:100%!important;height:100%!important}.bm-th svg{width:56px;height:52px}.bm-th svg g{fill:#AFC4BF}
+.bm-rn{font-size:16px;color:var(--ink);overflow-wrap:anywhere}
 .bm-rv{display:flex;flex-direction:column;align-items:flex-end}.bm-rv b{font:900 21px var(--display);color:var(--ink)}.bm-rv .bm-d{font-size:13px}
 .bm-split{display:grid;grid-template-columns:1fr;gap:12px}.bm-side{display:flex;flex-direction:column;gap:10px;min-width:0}
 @media (min-width:900px){.bm-split{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.bm-split .bm-fig{position:sticky;top:90px}}
@@ -3846,6 +3846,12 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       h+='<div class="seg bm-sex" role="group" aria-label="Figure"><button type="button" data-bmx="m" class="'+(sex==='m'?'on':'')+'" aria-pressed="'+(sex==='m')+'">♂ <span>Male</span></button><button type="button" data-bmx="f" class="'+(sex==='f'?'on':'')+'" aria-pressed="'+(sex==='f')+'">♀ <span>Female</span></button></div>';
       var PI={m:{Neck:[512,262,58,'L'],Chest:[512,445,165,'R'],'Upper arm':[302,532,0,'L'],Waist:[512,612,140,'L'],Hips:[512,835,180,'R'],Thigh:[612,1008,68,'R'],Calf:[388,1225,48,'L']},
               f:{Neck:[510,258,44,'L'],Chest:[507,430,135,'R'],'Upper arm':[304,470,0,'L'],Waist:[507,590,108,'L'],Hips:[505,745,172,'R'],Thigh:[586,940,78,'R'],Calf:[398,1185,52,'L']}}[sex];
+      var CROP={Neck:300,Chest:440,'Upper arm':230,Waist:400,Hips:460,Thigh:300,Calf:230};
+      function bmThumb(k){ var TW=76, TH=64;
+        if(k==='Height'){ var sc=TH/1536; return '<span class="bm-th" aria-hidden="true" style="background-image:url(/body-'+sex+'.webp);background-size:'+Math.round(1024*sc)+'px '+TH+'px;background-position:center"><svg viewBox="0 0 '+TW+' '+TH+'"><line x1="12" y1="4" x2="12" y2="60" stroke="#1F8075" stroke-width="2"/><path d="M8 8l4-4 4 4M8 56l4 4 4-4" fill="none" stroke="#1F8075" stroke-width="2"/></svg></span>'; }
+        var r=PI[k]; if(!r) return '<span class="bm-th"></span>'; var W=CROP[k]||300, H=W*TH/TW, sc=TW/W, bx=-(r[0]-W/2)*sc, by=-(r[1]-H/2)*sc;
+        var rx=(r[2]||20)*sc, ry=r[2]?Math.max(3.5,r[2]*0.17*sc):42*sc;
+        return '<span class="bm-th" aria-hidden="true" style="background-image:url(/body-'+sex+'.webp);background-size:'+(1024*sc).toFixed(1)+'px '+(1536*sc).toFixed(1)+'px;background-position:'+bx.toFixed(1)+'px '+by.toFixed(1)+'px"><svg viewBox="0 0 '+TW+' '+TH+'"><ellipse cx="'+TW/2+'" cy="'+TH/2+'" rx="'+rx.toFixed(1)+'" ry="'+ry.toFixed(1)+'" fill="none" stroke="#fff" stroke-width="3.5" opacity=".75"/><ellipse cx="'+TW/2+'" cy="'+TH/2+'" rx="'+rx.toFixed(1)+'" ry="'+ry.toFixed(1)+'" fill="none" stroke="#1F8075" stroke-width="2" stroke-dasharray="3 2"/></svg></span>'; }
       var svg='<div class="bm-photo"><img src="/body-'+sex+'.webp" alt="" width="768" height="1152"><svg viewBox="0 0 1024 1536" class="bm-svg" role="img" aria-label="Where to measure">';
       BODY.forEach(function(m){ var r=PI[m.k]; if(!r) return; var x=r[0], y=r[1], w=r[2], sel=A.bmSel===m.k, col=sel?'#FF9A6B':'#7FE0D3', rx=w||20, ry=w?Math.max(12,w*0.17):42, ex=x+rx, v=bm.cur[m.k];
         svg+='<g class="bm-ring'+(sel?' sel':'')+'" data-bmk="'+m.k+'"><ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="'+col+'" stroke-width="16" opacity=".35"/><ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/>'+
@@ -3859,8 +3865,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       h+='<div class="bm-split"><div class="bm-fig">'+svg+'</div><div class="bm-side">';
       h+='<div class="sumrow" style="align-items:center;margin-top:4px"><b class="hh" style="font-size:17px">My measurements</b>'+(last?'<span class="tsub">📅 <span>Last:</span> <span class="num">'+last+'</span></span>':'')+'</div>'+
         '<div class="bm-rows">'+BODY.map(function(m){ var v=bm.cur[m.k], d=dl(m.k);
-          return '<button type="button" class="bm-r'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'"><span class="bm-th">'+(ICONS[m.k]||'')+'</span><b class="bm-rn">'+m.k+'</b><span class="bm-rv"><b class="num">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</b><em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+(cm?f1(d*2.54)+' cm':f1(d)+'″')+'</em></span></button>'; }).join('')+
-          '<div class="bm-r"><span class="bm-th" aria-hidden="true" style="font-size:26px;color:#1F8075">↕</span><b class="bm-rn">Height</b><span class="bm-rv"><b class="num">'+(cm?Math.round(H_IN*2.54)+' cm':Math.floor(H_IN/12)+'′ '+(H_IN%12)+'″')+'</b></span></div></div>'+
+          return '<button type="button" class="bm-r'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'">'+bmThumb(m.k)+'<b class="bm-rn">'+m.k+'</b><span class="bm-rv"><b class="num">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</b><em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+(cm?f1(d*2.54)+' cm':f1(d)+'″')+'</em></span></button>'; }).join('')+
+          '<div class="bm-r">'+bmThumb('Height')+'<b class="bm-rn">Height</b><span class="bm-rv"><b class="num">'+(cm?Math.round(H_IN*2.54)+' cm':Math.floor(H_IN/12)+'′ '+(H_IN%12)+'″')+'</b></span></div></div>'+
         '</div></div>'+GD+
         '<div class="seg bm-u" role="group" aria-label="Units"><button type="button" data-bmu="in" class="'+(cm?'':'on')+'">in (″)</button><button type="button" data-bmu="cm" class="'+(cm?'on':'')+'">cm</button></div>';
       if(A.bmEdit){
