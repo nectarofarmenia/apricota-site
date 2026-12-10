@@ -3748,10 +3748,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     $('#habBody').innerHTML='<div class="uplbl">Units</div><div class="seg" id="setSeg">'+[['imp','in · lb'],['met','cm · kg'],['both','both']].map(function(u){ return '<button type="button" data-su="'+u[0]+'" class="'+(u[0]===mode?'on':'')+'">'+u[1]+'</button>'; }).join('')+'</div>'+
       '<p class="tiny" style="margin:0">Changes weight and body measurements everywhere in my Apricota.</p>'+
       notifSet()+
-      '<div class="uplbl" style="margin-top:6px">Progress</div><button type="button" class="btn btn-line" id="setShare" style="width:100%">Share progress</button>'+
       '<button type="button" class="btn btn-green" id="setDone" style="width:100%">Done</button>';
     $$('[data-su]').forEach(function(b){ b.onclick=function(){ setUnits('all',b.dataset.su); settingsSheet(); toast('Units saved'); }; });
-    $('#setShare').onclick=function(){ toast('A progress card to share on Instagram'); };
     $$('[data-ns]').forEach(function(b){ b.onclick=function(){ var H=A.hl, k=b.dataset.ns, on=!(H.rem[k]!==false&&(H.rem[k]||k==='renew'||k==='weekly')); H.rem[k]=on; saveHL(); settingsSheet(); if(A.tab==='health') renderApp(); var n=document.getElementById('setNotif'), sh=document.querySelector('#habSheet>.sheet'); if(n&&sh) sh.scrollTop=Math.max(0,n.offsetTop-40); }; });
     if($('#nsWake')) $('#nsWake').onchange=function(){ A.hl.wake=this.value||'07:00'; saveHL(); if(A.tab==='health') renderApp(); };
     if($('#nsSleep')) $('#nsSleep').onchange=function(){ A.hl.sleep=this.value||'23:00'; saveHL(); if(A.tab==='health') renderApp(); };
