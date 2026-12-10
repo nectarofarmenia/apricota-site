@@ -93,6 +93,23 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .bm-slot:focus-within{outline:3px solid #1F8075;outline-offset:2px}
 .bm-cmp{display:flex;flex-direction:column;gap:8px}.bm-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bm-two figure{margin:0}.bm-two img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}.bm-two figcaption{font-size:12px;font-weight:700;color:var(--muted);text-align:center;margin-top:4px}
 .bm-tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink)}.bm-tips li::before{content:"✓ ";color:#1F8075;font-weight:900}
+.bm-sex{display:flex;align-self:center}.bm-sex button{min-width:120px;display:flex;gap:6px;align-items:center;justify-content:center}
+.bm-top{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){.bm-top{grid-template-columns:1fr 1fr;align-items:start}}
+.bm-no{font:800 11px var(--body);fill:#fff}
+.bm-guide{background:#fff;border-radius:16px;box-shadow:inset 0 0 0 1px #EFE6DC;overflow:hidden}
+.bm-guide summary{cursor:pointer;padding:12px 14px;font-weight:800;color:#fff;background:#1F8075;list-style:none;display:flex;justify-content:space-between}
+.bm-guide summary::after{content:"▾"}.bm-guide[open] summary::after{content:"▴"}
+.bm-guide ol{list-style:none;margin:0;padding:6px 10px 10px;display:flex;flex-direction:column}
+.bm-guide li{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid #F1EAE1;cursor:pointer}.bm-guide li:last-child{border-bottom:0}
+.bm-guide li b{display:block;color:var(--ink);font-size:14px}.bm-guide li small{font-size:12px;color:var(--muted)}
+.bm-n{flex:none;width:24px;height:24px;border-radius:50%;background:#1F8075;color:#fff;font:800 12px/24px var(--body);text-align:center}
+.bm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bm-tile{display:flex;align-items:center;gap:8px;background:#fff;border:0;border-radius:14px;padding:10px;box-shadow:inset 0 0 0 1px #EFE6DC;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.bm-tile.sel{box-shadow:inset 0 0 0 2px #F29B72}
+.bm-tt{display:flex;flex-direction:column;min-width:0}.bm-tt small{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bm-tt b{font:900 19px var(--display);color:var(--ink);line-height:1.15}.bm-tt .bm-d{justify-self:auto}
+.bm-row{grid-template-columns:28px minmax(0,1fr) auto!important;grid-template-areas:"ic nm st"!important}
+.bm-row .bm-n{grid-area:ic}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -3796,25 +3813,28 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var h='<div class="prow bmc"><div class="sumrow" style="align-items:center"><b class="hh">Body measurements</b><span class="tsub">since day 1</span></div>'+
       '<div class="seg bm-seg" role="tablist"><button type="button" role="tab" data-bmt="m" aria-selected="'+(tab==='m')+'" class="'+(tab==='m'?'on':'')+'">📏 <span>Measurements</span></button><button type="button" role="tab" data-bmt="p" aria-selected="'+(tab==='p')+'" class="'+(tab==='p'?'on':'')+'">📷 <span>Photos</span></button></div>';
     if(tab==='m'){
-      var svg='<svg viewBox="0 0 360 440" class="bm-svg" role="img" aria-label="Body measurements on the figure"><defs><linearGradient id="bmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D7F0EB"/><stop offset="1" stop-color="#BFE5DE"/></linearGradient></defs>'+
-        '<g transform="translate(80,0)"><ellipse cx="100" cy="434" rx="48" ry="5" fill="rgba(31,128,117,.12)"/><path d="'+FIGP[sex]+'" fill="url(#bmg)" stroke="#1F8075" stroke-width="1.6"/><rect x="91" y="60" width="18" height="22" fill="#D2EEE8"/><ellipse cx="100" cy="40" rx="'+(sex==='f'?20:22)+'" ry="'+(sex==='f'?26:27)+'" fill="#D7F0EB" stroke="#1F8075" stroke-width="1.6"/>';
-      var labels='';
-      BODY.forEach(function(m){ var r=R[m.k]; if(!r) return; var x=r[0]+80, y=r[1], w=r[2], L=r[3]==='L', sel=A.bmSel===m.k;
-        svg+= w? '<ellipse cx="'+r[0]+'" cy="'+y+'" rx="'+(w+3)+'" ry="'+Math.max(4,w*0.22)+'" fill="'+(sel?'rgba(242,155,114,.35)':'rgba(255,255,255,.35)')+'" stroke="'+(sel?'#E4572E':'#F29B72')+'" stroke-width="'+(sel?3:2.2)+'" stroke-dasharray="5 3"/>'
-                 : '<ellipse cx="'+r[0]+'" cy="'+y+'" rx="5" ry="11" fill="none" stroke="'+(sel?'#E4572E':'#F29B72')+'" stroke-width="'+(sel?3:2.2)+'" stroke-dasharray="4 3"/>';
-        var ex=L? x-(w?w+3:5) : x+(w?w+3:5), lx=L? 78 : 282;
-        labels+='<line x1="'+ex+'" y1="'+y+'" x2="'+lx+'" y2="'+y+'" stroke="#2E9E91" stroke-width="1.2"/><circle cx="'+ex+'" cy="'+y+'" r="2.5" fill="#2E9E91"/>'+
-          '<g class="bm-lab" data-bmk="'+m.k+'"><rect x="'+(L?2:284)+'" y="'+(y-19)+'" width="74" height="38" rx="10" fill="#fff" stroke="'+(sel?'#E4572E':'#E6DCD0')+'"/>'+
-          '<text x="'+(L?8:290)+'" y="'+(y-4)+'" class="bm-ln">'+m.k+'</text><text x="'+(L?8:290)+'" y="'+(y+13)+'" class="bm-lv">'+(cm?f1(bm.cur[m.k]*2.54):f1(bm.cur[m.k]))+(cm?' cm':'″')+'</text></g>'; });
-      svg+='</g>'+labels+'</svg>';
-      h+='<div class="bm-fig">'+svg+'</div>'+
-        '<div class="seg bm-u" role="group" aria-label="Units"><button type="button" data-bmu="in" class="'+(cm?'':'on')+'">in (″)</button><button type="button" data-bmu="cm" class="'+(cm?'on':'')+'">cm</button></div>'+
-        '<div class="bm-list">'+BODY.map(function(m){ var v=bm.cur[m.k], d=dl(m.k), dv=cm?f1(d*2.54):f1(d);
-          return '<div class="bm-row'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'"><span class="bm-ic">'+(ICONS[m.k]||'')+'</span><span class="bm-nm"><b>'+m.k+'</b><small>'+(HINTS[m.k]||'')+'</small></span>'+
-            '<span class="bm-st"><button type="button" data-bms="-1" data-k="'+m.k+'" aria-label="−">−</button><b class="num">'+(cm?f1(v*2.54):f1(v))+'</b><button type="button" data-bms="1" data-k="'+m.k+'" aria-label="+">+</button></span>'+
-            '<em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+dv+(cm?' cm':'″')+'</em></div>'; }).join('')+'</div>'+
-        '<button type="button" class="btn btn-green" id="bmSave" style="width:100%">Save this week’s measurements</button>'+
-        (bm.hist.length?'<p class="tiny" style="margin:0"><span>Last saved:</span> <span class="num">'+bm.hist[bm.hist.length-1].d+'</span> · <span class="num">'+bm.hist.length+'</span> <span>times</span></p>':'');
+      var NUM={Neck:1,Chest:2,Waist:3,Hips:4,Thigh:5,'Upper arm':7,Calf:8}, H_IN=66, last=bm.hist.length?bm.hist[bm.hist.length-1].d:'';
+      h+='<div class="seg bm-sex" role="group" aria-label="Figure"><button type="button" data-bmx="m" class="'+(sex==='m'?'on':'')+'" aria-pressed="'+(sex==='m')+'">♂ <span>Male</span></button><button type="button" data-bmx="f" class="'+(sex==='f'?'on':'')+'" aria-pressed="'+(sex==='f')+'">♀ <span>Female</span></button></div>';
+      var svg='<svg viewBox="0 0 260 450" class="bm-svg" role="img" aria-label="Where to measure"><defs><linearGradient id="bmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D7F0EB"/><stop offset="1" stop-color="#BFE5DE"/></linearGradient></defs>'+
+        '<g transform="translate(40,4)"><ellipse cx="100" cy="434" rx="50" ry="5" fill="rgba(31,128,117,.12)"/><path d="'+FIGP[sex]+'" fill="url(#bmg)" stroke="#1F8075" stroke-width="1.6"/><rect x="91" y="60" width="18" height="22" fill="#D2EEE8"/><ellipse cx="100" cy="40" rx="'+(sex==='f'?20:22)+'" ry="'+(sex==='f'?26:27)+'" fill="#D7F0EB" stroke="#1F8075" stroke-width="1.6"/>';
+      BODY.forEach(function(m){ var r=R[m.k]; if(!r) return; var y=r[1], w=r[2], sel=A.bmSel===m.k, n=NUM[m.k];
+        svg+= (w? '<ellipse cx="'+r[0]+'" cy="'+y+'" rx="'+(w+3)+'" ry="'+Math.max(4,w*0.22)+'" fill="'+(sel?'rgba(242,155,114,.35)':'rgba(255,255,255,.3)')+'" stroke="'+(sel?'#E4572E':'#F29B72')+'" stroke-width="'+(sel?3:2.2)+'" stroke-dasharray="5 3"/>'
+                 : '<ellipse cx="'+r[0]+'" cy="'+y+'" rx="5" ry="11" fill="none" stroke="'+(sel?'#E4572E':'#F29B72')+'" stroke-width="'+(sel?3:2.2)+'" stroke-dasharray="4 3"/>');
+        var bx=(w? r[0]+(r[3]==='L'?-(w+14):(w+14)) : r[0]-16), by=y;
+        svg+='<g class="bm-lab" data-bmk="'+m.k+'"><circle cx="'+bx+'" cy="'+by+'" r="10" fill="'+(sel?'#E4572E':'#1F8075')+'" stroke="#fff" stroke-width="2"/><text x="'+bx+'" y="'+(by+4)+'" text-anchor="middle" class="bm-no">'+n+'</text></g>'; });
+      svg+='<line x1="-22" y1="12" x2="-22" y2="428" stroke="#1F8075" stroke-width="1.6"/><line x1="-29" y1="12" x2="-15" y2="12" stroke="#1F8075" stroke-width="1.6"/><line x1="-29" y1="428" x2="-15" y2="428" stroke="#1F8075" stroke-width="1.6"/><circle cx="-22" cy="220" r="10" fill="#1F8075" stroke="#fff" stroke-width="2"/><text x="-22" y="224" text-anchor="middle" class="bm-no">6</text></g></svg>';
+      var GUIDE=[['Neck',1],['Chest',2],['Waist',3],['Hips',4],['Thigh',5],['Height',6],['Upper arm',7],['Calf',8]];
+      h+='<div class="bm-top"><div class="bm-fig">'+svg+'</div><details class="bm-guide"'+(A.bmGuide?' open':'')+'><summary><span>How to measure</span></summary><ol>'+GUIDE.map(function(g){ return '<li data-bmk="'+(g[0]==='Height'?'':g[0])+'"><span class="bm-n">'+g[1]+'</span><span><b>'+g[0]+'</b><small>'+(g[0]==='Height'?'Without shoes, standing straight against a wall':(HINTS[g[0]]||''))+'</small></span></li>'; }).join('')+'</ol></details></div>';
+      h+='<div class="sumrow" style="align-items:center;margin-top:4px"><b class="hh" style="font-size:17px">My measurements</b>'+(last?'<span class="tsub">📅 <span>Last:</span> <span class="num">'+last+'</span></span>':'')+'</div>'+
+        '<div class="bm-tiles">'+BODY.map(function(m){ var v=bm.cur[m.k], d=dl(m.k);
+          return '<button type="button" class="bm-tile'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'"><span class="bm-ic">'+(ICONS[m.k]||'')+'</span><span class="bm-tt"><small>'+m.k+'</small><b class="num">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</b><em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+(cm?f1(d*2.54)+' cm':f1(d)+'″')+'</em></span></button>'; }).join('')+
+          '<div class="bm-tile"><span class="bm-ic" aria-hidden="true" style="font-size:22px">↕</span><span class="bm-tt"><small>Height</small><b class="num">'+(cm?Math.round(H_IN*2.54)+' cm':Math.floor(H_IN/12)+'′ '+(H_IN%12)+'″')+'</b></span></div></div>'+
+        '<div class="seg bm-u" role="group" aria-label="Units"><button type="button" data-bmu="in" class="'+(cm?'':'on')+'">in (″)</button><button type="button" data-bmu="cm" class="'+(cm?'on':'')+'">cm</button></div>';
+      if(A.bmEdit){
+        h+='<div class="bm-list">'+BODY.map(function(m){ var v=bm.cur[m.k];
+          return '<div class="bm-row'+(A.bmSel===m.k?' sel':'')+'"><span class="bm-n">'+NUM[m.k]+'</span><span class="bm-nm"><b>'+m.k+'</b></span><span class="bm-st"><button type="button" data-bms="-1" data-k="'+m.k+'" aria-label="−">−</button><b class="num">'+(cm?f1(v*2.54):f1(v))+'</b><button type="button" data-bms="1" data-k="'+m.k+'" aria-label="+">+</button></span></div>'; }).join('')+'</div>'+
+          '<button type="button" class="btn btn-green" id="bmSave" style="width:100%">Save measurements</button>';
+      } else h+='<button type="button" class="btn btn-green" id="bmAdd" style="width:100%">📏 <span>Add new measurements</span></button>';
     } else {
       var ph=phLoad(), POS=[['front','Front'],['side','Side'],['back','Back']];
       h+='<div class="bm-ph">'+POS.map(function(p){ var L=ph[p[0]]||[], last=L[L.length-1];
@@ -3829,10 +3849,13 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   }
   function bodyBind(P){
     $$('[data-bmt]',P).forEach(function(b){ b.onclick=function(){ A.bmTab=b.dataset.bmt; renderApp(); }; });
+    $$('[data-bmx]',P).forEach(function(b){ b.onclick=function(){ A.hl.sex=b.dataset.bmx; saveHL(); renderApp(); }; });
+    var ad=$('#bmAdd'); if(ad) ad.onclick=function(){ A.bmEdit=true; renderApp(); var l=document.querySelector('.bm-list'); if(l) l.scrollIntoView({block:'center'}); };
+    $$('.bm-guide',P).forEach(function(d){ d.addEventListener('toggle',function(){ A.bmGuide=d.open; }); });
     $$('[data-bmu]',P).forEach(function(b){ b.onclick=function(){ setUnits('all',b.dataset.bmu==='cm'?'met':'imp'); renderApp(); }; });
     $$('[data-bms]',P).forEach(function(b){ b.onclick=function(){ var bm=bmLoad(), k=b.dataset.k, st=U.len==='cm'?0.5/2.54:0.25; bm.cur[k]=Math.max(1,Math.round((bm.cur[k]+st*(+b.dataset.bms))*100)/100); A.bmSel=k; renderApp(); }; });
-    $$('[data-bmk],[data-bmrow]',P).forEach(function(g){ g.onclick=function(e){ if(e.target.closest('[data-bms]')) return; A.bmSel=g.dataset.bmk||g.dataset.bmrow; renderApp(); }; });
-    var sv=$('#bmSave'); if(sv) sv.onclick=function(){ var bm=bmLoad(), d=new Date(), ds=(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); bm.hist.push({d:ds,v:JSON.parse(JSON.stringify(bm.cur))}); if(bm.hist.length>60) bm.hist.shift(); bmSave(); BODY.forEach(function(m){ m.v=bm.cur[m.k]; m.d=Math.round((bm.cur[m.k]-bm.start[m.k])*10)/10; }); renderApp(); toast('Measurements saved'); };
+    $$('[data-bmk],[data-bmrow]',P).forEach(function(g){ g.onclick=function(e){ if(e.target.closest('[data-bms]')) return; var k=g.dataset.bmk||g.dataset.bmrow; if(!k) return; A.bmSel=A.bmSel===k?null:k; renderApp(); }; });
+    var sv=$('#bmSave'); if(sv) sv.onclick=function(){ var bm=bmLoad(), d=new Date(), ds=(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(); bm.hist.push({d:ds,v:JSON.parse(JSON.stringify(bm.cur))}); A.bmEdit=false; if(bm.hist.length>60) bm.hist.shift(); bmSave(); BODY.forEach(function(m){ m.v=bm.cur[m.k]; m.d=Math.round((bm.cur[m.k]-bm.start[m.k])*10)/10; }); renderApp(); toast('Measurements saved'); };
     $$('[data-phc]',P).forEach(function(b){ b.onclick=function(){ A.phCmp=b.dataset.phc; renderApp(); }; });
     $$('[data-php]',P).forEach(function(inp){ inp.onchange=function(){ var f=inp.files&&inp.files[0], pos=inp.dataset.php; if(!f) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var W=600, sc=Math.min(1,W/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
         var ph=phLoad(), d=new Date(); (ph[pos]=ph[pos]||[]).push({d:(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear(),s:c.toDataURL('image/jpeg',0.72)}); if(ph[pos].length>12) ph[pos].splice(1,1);
@@ -5977,6 +6000,17 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "Photo saved":["Լուսանկարը պահպանվեց","Фото сохранено","Foto guardada"],
 "Not enough space on this phone for more photos":["Հեռախոսում տեղ չկա նոր լուսանկարների համար","На телефоне не хватает места для новых фото","No hay espacio en este teléfono para más fotos"],
 "Body measurements on the figure":["Մարմնի չափումները պատկերի վրա","Замеры на фигуре","Medidas en la figura"]
+}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"Male":["Տղամարդ","Мужчина","Hombre"],"Female":["Կին","Женщина","Mujer"],
+"How to measure":["Ինչպես չափել","Как измерять","Cómo medir"],
+"Height":["Հասակ","Рост","Estatura"],
+"Without shoes, standing straight against a wall":["Առանց կոշիկի, ուղիղ կանգնած պատին","Без обуви, стоя ровно у стены","Sin zapatos, derecho contra la pared"],
+"My measurements":["Իմ չափումները","Мои замеры","Mis medidas"],
+"Last:":["Վերջինը՝","Последний:","Último:"],
+"Add new measurements":["Ավելացնել նոր չափումներ","Добавить новые замеры","Agregar nuevas medidas"],
+"Save measurements":["Պահպանել չափումները","Сохранить замеры","Guardar medidas"],
+"Where to measure":["Որտեղ չափել","Где измерять","Dónde medir"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
