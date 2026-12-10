@@ -44,23 +44,22 @@ $L = [
 
 $amt = '$' . number_format((float)($o['amt'] ?? 0), 2);
 $row = function ($k, $v) { return '<tr><td style="padding:9px 0;color:#5B6E6A;font-size:14px">' . $k . '</td><td style="padding:9px 0;text-align:right;color:#1D3B37;font-size:14px;font-weight:700">' . $v . '</td></tr>'; };
-$html = '<!doctype html><html lang="' . $lang . '"><body style="margin:0;background:#F4EFE8;font-family:Helvetica,Arial,sans-serif">'
- . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4EFE8;padding:28px 12px"><tr><td align="center">'
+$html = '<!doctype html><html lang="' . $lang . '"><body style="margin:0;background:#FBF7F2;font-family:Helvetica,Arial,sans-serif">'
+ . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF7F2;padding:28px 12px"><tr><td align="center">'
  . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:460px;background:#ffffff;border-radius:20px;overflow:hidden">'
- . '<tr><td style="background:#1D4D48;padding:26px 28px;text-align:center">'
- . '<div style="font:800 30px Georgia,serif;color:#ffffff;letter-spacing:-.5px">apricota</div>'
- . '<div style="height:3px;width:120px;margin:6px auto 0;background:#F2B596;border-radius:3px"></div>'
- . '<div style="margin-top:14px;font-size:12px;letter-spacing:3px;color:#CFE7E1;text-transform:uppercase">' . $L[0] . '</div></td></tr>'
+ . '<tr><td bgcolor="#FDF3EC" style="background:#FDF3EC;background-image:linear-gradient(120deg,#E3F4F0 0%,#FDF3EC 55%,#FFE3D3 100%);padding:26px 28px 22px;text-align:center;border-bottom:3px solid #FFC4A8">'
+ . '<img src="https://apricota.am/icon-192.png" width="88" height="88" alt="Apricota" style="display:block;margin:0 auto;border:0;border-radius:22px">'
+ . '<div style="margin-top:14px;font-size:12px;letter-spacing:3px;color:#1F8075;font-weight:700;text-transform:uppercase">' . $L[0] . '</div></td></tr>'
  . '<tr><td style="padding:26px 28px 6px">'
  . '<p style="margin:0 0 18px;color:#1D3B37;font-size:16px">' . $L[1] . '</p>'
- . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px dashed #DCD3C7;border-bottom:1px dashed #DCD3C7">'
+ . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px dashed #F2C9B3;border-bottom:1px dashed #F2C9B3">'
  . $row($L[2], '#' . $t('no')) . $row($L[3], $t('od')) . $row($L[4], $t('prog') . ' · ' . $t('len'))
  . $row($L[5], $t('from') . ' – ' . $t('to')) . $row($L[6], $t('ppl')) . $row($L[7], $t('pay'))
  . '</table>'
  . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0 6px"><tr>'
  . '<td style="font-size:16px;color:#1D3B37;font-weight:700">' . $L[8] . '</td>'
- . '<td style="text-align:right;font:800 28px Georgia,serif;color:#1D3B37">' . $amt . '</td></tr></table>'
- . '<div style="text-align:center;margin:18px 0 8px"><span style="display:inline-block;border:2px solid #1F8075;color:#1F8075;border-radius:8px;padding:6px 16px;font-weight:800;letter-spacing:3px;font-size:13px">' . $L[9] . ' ✓</span></div>'
+ . '<td style="text-align:right;font:800 28px Georgia,serif;color:#1F8075">' . $amt . '</td></tr></table>'
+ . '<div style="text-align:center;margin:18px 0 8px"><span style="display:inline-block;border:2px solid #1F8075;color:#1F8075;background:#E3F4F0;border-radius:8px;padding:6px 16px;font-weight:800;letter-spacing:3px;font-size:13px">' . $L[9] . ' ✓</span></div>'
  . '</td></tr>'
  . '<tr><td style="padding:16px 28px 24px;color:#5B6E6A;font-size:13px;line-height:1.5;text-align:center;border-top:1px solid #F0EAE1">' . $L[10]
  . '<br>Apricota · Glendale, California · <a href="https://apricota.am" style="color:#1F8075">apricota.am</a></td></tr>'
