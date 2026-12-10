@@ -89,7 +89,7 @@ function dig(x){return String(x||"").replace(/\D/g,"").slice(-10);}
    a Customers entry (Chef Apri) whose phone or second phone matches a book record IS that customer, whatever the name */
 function cuByPh(p){p=dig(p);if(!CU||p.length<7)return null;var L=CU.list||[];for(var i=0;i<L.length;i++){var e=L[i];if(dig(e.ph)===p||(e.ph2&&dig(e.ph2)===p))return e;}return null;}
 var newestPhMemo=null;function newestPh(){if(newestPhMemo)return newestPhMemo;var m={};try{var H=JSON.parse(LS.getItem("apri-hf-cache")||"{}");(H.cust||[]).forEach(function(c){var h=c.hist||[],l=h.length?h[h.length-1][0]*100+h[h.length-1][1]:0,p=dig(c.phone);if(p&&(!m[p]||l>m[p]))m[p]=l;});}catch(e){}return newestPhMemo=m;}
-function cuOf(c){if(!c)return null;var hf=c.hf||c;if(!hf.hist)return cuFind(hf.name);var e=cuByPh(hf.phone);if(e){var h=hf.hist||[],l=h.length?h[h.length-1][0]*100+h[h.length-1][1]:0,n=newestPh()[dig(hf.phone)];return (!n||l>=n)?e:null;}
+function cuOf(c){if(!c)return null;var hf=c.hf||c;if(!hf.hist)return cuFind(hf.name);var e=cuByPh(hf.phone);if(e){var h=hf.hist||[],l=h.length?h[h.length-1][0]*100+h[h.length-1][1]:0,N=newestPh(),n=Math.max(N[dig(e.ph)]||0,e.ph2?N[dig(e.ph2)]||0:0);return (!n||l>=n)?e:null;}
   var f=cuFind(hf.name);if(!f)return null;if(f.ph||f.ph2)return null;var n2=newest()[hf.name];return (!n2||n2.p===hf.phone)?f:null;}
 function isNewest(c){if(!c)return false;var hf=c.hf||c;if(!hf.hist)return true;if(cuOf(hf))return true;if(cuByPh(hf.phone))return false;var f=cuFind(hf.name);if(f&&(f.ph||f.ph2))return false;var n=newest()[hf.name];return !n||n.p===hf.phone;}
 window.apriCuApply=function(L){var CH=[];
