@@ -15,6 +15,26 @@
 .tcd b{font:900 28px/1 var(--display)}
 @media (prefers-reduced-motion:reduce){.tc-pg,.tcd{animation:none}}
 html.a11y-nomotion .tc-pg,html.a11y-nomotion .tcd{animation:none}
+.trk{position:relative;display:flex;flex-direction:column;gap:14px;background:linear-gradient(120deg,#E3F4F0,#FDF3EC 60%,#FFE3D3);border-radius:22px;padding:16px;box-shadow:inset 0 0 0 1px #F2DCCD}
+.trk-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.trk-t{display:flex;flex-direction:column;gap:4px}.trk-t>b{font:800 20px var(--display);color:var(--ink)}.trk-t>b b{font-weight:900;color:#1F8075}
+.trk-t small{font-size:13px;color:var(--muted);font-weight:600}
+.trk-b{background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;box-shadow:0 1px 0 #F2DCCD;white-space:nowrap}
+.trk-s{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.trk-s li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);position:relative}
+.trk-s li::before{content:"";position:absolute;top:8px;left:-50%;width:100%;height:3px;background:#EADFD5;z-index:0}
+.trk-s li:first-child::before{display:none}
+.trk-s li.done::before,.trk-s li.now::before{background:#28968A}
+.trk-s li i{position:relative;z-index:1;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #EADFD5}
+.trk-s li.done i{background:#28968A;box-shadow:none}
+.trk-s li.now i{background:#FFC4A8;box-shadow:0 0 0 4px rgba(255,196,168,.45),inset 0 0 0 3px #1F8075;animation:trkP 1.6s ease-in-out infinite}
+.trk-s li.done,.trk-s li.now{color:var(--ink)}
+@keyframes trkP{50%{box-shadow:0 0 0 8px rgba(255,196,168,.15),inset 0 0 0 3px #1F8075}}
+.trk-f{font-size:13px;color:var(--muted);font-weight:600}
+.trk-demo{position:absolute;top:10px;right:12px;font-size:11px;font-weight:800;color:#8A3B1E;background:var(--peach-soft);border-radius:99px;padding:2px 8px}
+.trk-demo+.trk-top{padding-right:58px}
+@media (prefers-reduced-motion:reduce){.trk-s li.now i{animation:none}}
+html.a11y-nomotion .trk-s li.now i{animation:none}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -3659,6 +3679,25 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function openHab(k){ habTarget=null; habK=k; if(k==='rings') ringEditor(); else if(k==='settings') settingsSheet(); else habBody(); $('#habSheet').hidden=false; }
   function closeHab(){ $('#habSheet').hidden=true; habK=null; }
 
+  function trkCard(){
+    var T=window.APRI_TRK, demo=!T||!T.linked, lg='en'; try{ lg=localStorage.getItem('myapri-lang')||'en'; }catch(x){}
+    if(!window.APRI_TRK_AT||Date.now()-window.APRI_TRK_AT>60000){ window.APRI_TRK_AT=Date.now(); try{ mbClient(function(sb){ sb.auth.getSession().then(function(r){ if(!(r.data&&r.data.session)) return; sb.rpc('apri_my_delivery').then(function(x){ if(x.error||!x.data) return; window.APRI_TRK=x.data; if(A.tab==='delivery'&&!A.focus) renderApp(); }); }); }); }catch(e){} }
+    if(demo) T={linked:false,hist:{n:12,p20:1125,p50:1150,p80:1170},stop:{today:true,status:'assigned',planned:true,ahead:3,eta:'19:10'}};
+    var h24=lg==='hy'||lg==='ru'||lg==='es';
+    function fm(m){ m=Math.round(m); var H=Math.floor(m/60)%24, M=('0'+(m%60)).slice(-2); return h24? H+':'+M : ((H%12)||12)+':'+M+(H<12?' am':' pm'); }
+    function eMin(e){ var m=String(e||'').match(/(\d{1,2}):(\d{2})\s*(am|pm)?/i); if(!m) return null; var H=+m[1]; if(m[3]){ H=H%12+(/pm/i.test(m[3])?12:0); } return H*60+(+m[2]); }
+    var st=T.stop||{}, hs=T.hist||{}, step=1, title='', sub='', badge='';
+    if(st.status==='delivered'){ step=4; var d=st.done_at?new Date(st.done_at):null; title='<span>Delivered</span>'+(d?' <span class="num">'+fm(d.getHours()*60+d.getMinutes())+'</span>':'')+' ✓'; }
+    else if(st.today&&st.planned){ step=(st.ahead!=null&&st.ahead<=3)?3:2; var em=eMin(st.eta); title=em!=null?'<span>Expected around</span> <b class="num">'+fm(em)+'</b>':'<span>On the way</span>';
+      if(st.ahead!=null) badge=st.ahead===0?'<span>You’re next</span>':'<span class="num">'+st.ahead+'</span> <span>'+(st.ahead===1?'stop before you':'stops before you')+'</span>'; }
+    else { title='<span>Tonight, 3–10 pm</span>'; }
+    if(hs.n>=3&&hs.p20!=null) sub='<span>Usually</span> <span class="num">'+fm(hs.p20)+'–'+fm(Math.max(hs.p80,hs.p20+10))+'</span> · <span>based on your last</span> <span class="num">'+hs.n+'</span> <span>deliveries</span>';
+    var S=['Ready','On the way','Almost there','Delivered'];
+    return '<div class="trk" aria-live="polite">'+(demo?'<span class="trk-demo">Sample</span>':'')+
+      '<div class="trk-top"><div class="trk-t"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+(badge?'<span class="trk-b">'+badge+'</span>':'')+'</div>'+
+      '<ol class="trk-s">'+S.map(function(x,i){ var c=i+1<step?'done':i+1===step?'now':''; return '<li class="'+c+'"'+(c==='now'?' aria-current="step"':'')+'><i></i><span>'+x+'</span></li>'; }).join('')+'</ol>'+
+      '<small class="trk-f">Tomorrow’s bag · 5 meals + juice</small></div>';
+  }
   function tcBlock(OR){
     var cur=OR.filter(function(o){return o.st==='a';})[0]||OR[0]; if(!cur) return '';
     var lg='en'; try{ lg=localStorage.getItem('myapri-lang')||'en'; }catch(x){}
@@ -3957,7 +3996,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
         ? '<div class="stopst"><b>Pause requested: '+A.pause.days+' days from '+fd(A.pause.date)+'</b><br><span>Waiting for our team to confirm.</span><br><span>If approved, your program ends on</span> <b>'+fd(NEWEND)+'</b><br><button class="lnk" id="aStopCancel">Cancel request</button></div>'
         : '<button class="btn btn-green" id="aStopBtn" style="width:100%">Pause deliveries</button><p class="tiny">Programs can\u2019t be cancelled. You can pause deliveries for a few days instead: send the request at least 24 hours ahead and our team will confirm it. Paused days are added to the end of your program.</p>';
       P.innerHTML='<div class="plist">'+
-        '<div class="prow" style="background:var(--green);color:#fff"><span><b>Tonight, 3–10 pm</b><br><span style="color:#E6F4F0;font-size:14px">Tomorrow’s bag · 5 meals + juice</span></span><span class="badge" style="background:var(--peach);color:var(--ink)">On schedule</span></div>'+
+        trkCard()+
         '<div class="prow" style="flex-direction:column;align-items:stretch;gap:10px"><div class="sumrow" style="align-items:center"><button class="calnav" id="aCalPrev" aria-label="Previous month"'+(A.calM?'':' disabled')+'>‹</button><b style="color:var(--ink)"><span>'+MO[mM]+'</span> '+mY+'</b><button class="calnav" id="aCalNext" aria-label="Next month"'+(A.calM?' disabled':'')+'>›</button></div>'+
           '<div class="cal">'+cells+'</div>'+
           '<div class="legend2"><span><i class="lg done"></i>Delivered</span><span><i class="lg up"></i>Coming</span><span><i class="lg today"></i>Today</span>'+(A.pause?'<span><i class="lg stopq"></i>Stop days</span>':'')+'</div></div>'+
@@ -5661,6 +5700,20 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 "Sign in to get receipts by email":["Մուտք գործեք, որ անդորրագիրը ստանաք էլ. փոստով","Войдите, чтобы получить квитанцию на почту","Inicia sesión para recibir el recibo por correo"],
 "Too many receipts. Try again in an hour.":["Չափից շատ անդորրագրեր։ Փորձեք մեկ ժամից։","Слишком много квитанций. Попробуйте через час.","Demasiados recibos. Inténtalo en una hora."],
 "Couldn’t send the receipt. Please try again.":["Չհաջողվեց ուղարկել անդորրագիրը։ Փորձեք կրկին։","Не удалось отправить квитанцию. Попробуйте ещё раз.","No se pudo enviar el recibo. Inténtalo de nuevo."]
+}; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={
+"Expected around":["Ակնկալվում է մոտ","Ожидается около","Llega sobre las"],
+"On the way":["Ճանապարհին","В пути","En camino"],
+"You’re next":["Հաջորդը դուք եք","Вы следующий","Eres el siguiente"],
+"stop before you":["կանգառ ձեզնից առաջ","остановка до вас","parada antes de ti"],
+"stops before you":["կանգառ ձեզնից առաջ","остановки до вас","paradas antes de ti"],
+"Usually":["Սովորաբար","Обычно","Normalmente"],
+"based on your last":["ըստ ձեր վերջին","по последним","según tus últimas"],
+"deliveries":["առաքումների","доставкам","entregas"],
+"Ready":["Պատրաստ","Готово","Listo"],
+"Almost there":["Մոտենում է","Почти у вас","Casi llega"],
+"Delivered":["Առաքված","Доставлено","Entregado"],
+"Sample":["Օրինակ","Пример","Ejemplo"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "cooking since":["եփում ենք սկսած","готовим с","cocinamos desde"],
