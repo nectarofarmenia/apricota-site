@@ -139,6 +139,7 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .ph-ex figure::after{transform:scaleX(-1)}
 .ph-ex img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
 .ph-ok{position:absolute;right:8px;bottom:8px;width:30px;height:30px;border-radius:50%;background:#1F8075;color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 3px #fff}
+.ph-h{display:flex;align-items:center;gap:10px}.ph-h b{font:800 19px var(--display);color:var(--ink)}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -3878,7 +3879,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       var ph=phLoad(), POS=[['front','Front'],['side','Side'],['back','Back']], pose=A.phPose||'front', pl=(POS.filter(function(p){return p[0]===pose;})[0]||POS[0])[1];
       var cloud='<svg width="64" height="48" viewBox="0 0 64 48" fill="none" stroke="#1F8075" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 40h-4A11 11 0 0 1 13 18a15 15 0 0 1 29-4 10 10 0 0 1 9 15 8 8 0 0 1-3 11h-4"/><path d="M32 44V24M24 31l8-8 8 8"/></svg>';
       var cam='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="4"/></svg>';
-      h+='<div class="ph-split"><div class="ph-up">'+
+      h+='<div class="ph-split"><div class="ph-up"><div class="ph-h"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F8075" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/></svg><b>Photo upload</b></div>'+
         '<div class="ph-poses" role="group" aria-label="Pose">'+POS.map(function(p){ var L=ph[p[0]]||[], last=L[L.length-1]; return '<button type="button" class="ph-pose'+(pose===p[0]?' on':'')+'" data-php2="'+p[0]+'" aria-pressed="'+(pose===p[0])+'">'+(last?'<img src="'+last.s+'" alt="">':'<span aria-hidden="true">+</span>')+'<small>'+p[1]+'</small></button>'; }).join('')+'</div>'+
         '<label class="ph-drop"><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,image/*" data-php="'+pose+'" class="msg-sr">'+cloud+'<b><span>Upload photo</span> · <span>'+pl+'</span></b><small>JPG, PNG, HEIC (<span>up to 10 MB</span>)</small></label>'+
         '<label class="btn btn-green ph-cam"><input type="file" accept="image/*" capture="environment" data-php="'+pose+'" class="msg-sr">'+cam+' <span>Open camera</span></label>'+
@@ -6059,6 +6060,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
 "Upload photo":["Վերբեռնել լուսանկար","Загрузить фото","Subir foto"],
+"Photo upload":["Լուսանկարի վերբեռնում","Загрузка фото","Subir foto"],
 "up to 10 MB":["մինչև 10 ՄԲ","до 10 МБ","hasta 10 MB"],
 "Open camera":["Բացել տեսախցիկը","Открыть камеру","Abrir cámara"],
 "For the best result":["Լավ արդյունքի համար","Для лучшего результата","Para el mejor resultado"],
