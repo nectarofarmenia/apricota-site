@@ -263,7 +263,7 @@ function cuLoose(n){n=String(n||"").trim().toLowerCase();if(!CU||!n)return null;
    Returns [{d: day, a: amount}] (one item on the payment day when there are no such days). */
 function apriPaySplit(name,amt,pd,from,to,next,n){var e=cuLoose(name),D=e?cuDays(e):[];pd=String(pd||"").slice(0,10);
   /* its own number of paid days (28, 56…) when the payment has one: the first N food days after the payment day */
-  D=n>0?D.filter(function(d){return d>pd&&(!from||d>=from);}).slice(0,n):from&&to?D.filter(function(d){return d>=from&&d<=to;}):D.filter(function(d){return d>=pd&&(!next||d<next);});
+  D=n>0?(function(){var st=from||(e&&String(e.start||'')===pd?pd:'');/* 2026-12-10 Olga: a package counts from its start day when it has one (paid on or after the start), not from the day after the payment: 56 days stay 56 */return D.filter(function(d){return st?d>=st:d>pd;}).slice(0,n);})():from&&to?D.filter(function(d){return d>=from&&d<=to;}):D.filter(function(d){return d>=pd&&(!next||d<next);});
   if(!D.length)return [{d:pd,a:amt}];var per=amt/D.length;return D.map(function(d){return {d:d,a:per};});}
 window.apriPaySplit=apriPaySplit;
 function cuSet(n){if(!cuMemo[n]){var e=cuFind(n),o={};if(e)cuDays(e).forEach(function(x){o[x]=1;});cuMemo[n]=o;}return cuMemo[n];}
