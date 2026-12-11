@@ -16,5 +16,18 @@
       "sizes": "512x512",
       "type": "image/png"
     }
+  ],
+  "id": "/",
+  "scope": "/",
+  "orientation": "any",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "description": "Apricota — healthy meals delivered daily, and my Apricota, your free daily health companion.",
+  "categories": [
+    "food",
+    "health",
+    "lifestyle"
   ]
 }

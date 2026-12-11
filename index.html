@@ -790,14 +790,19 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-left,.a-right{min-width:0}
 @media (min-width:700px){
   .hero-art{max-width:440px}
-  #v-my-apri .app{max-width:720px}
+  /* tablets and unfolded phones use the whole screen, never a narrow phone column */
+  #v-my-apri .app{max-width:1120px;padding-left:24px;padding-right:24px}
+  .tiles{margin-inline:0;gap:8px}.tile{border-radius:18px}
+  .msg-app{max-width:960px}
 }
+/* wide but short screens (tablet or phone in landscape): meal tiles stay compact */
+@media (min-width:700px) and (orientation:landscape){.tile{aspect-ratio:4/3}}
 @media (min-width:760px) and (max-width:999px){
   .hero>*{flex:1 1 300px}
   .hero-art{max-width:360px}
 }
-@media (min-width:1000px){
-  #v-my-apri .app{max-width:1120px;display:grid;grid-template-columns:minmax(340px,400px) minmax(0,1fr);column-gap:28px;align-items:start;padding-left:28px;padding-right:28px}
+@media (min-width:820px){
+  #v-my-apri .app{max-width:1200px;display:grid;grid-template-columns:minmax(340px,400px) minmax(0,1fr);column-gap:28px;align-items:start;padding-left:28px;padding-right:28px}
   #v-my-apri .app>.a-top{grid-column:1/-1}
   #v-my-apri .a-left{position:sticky;top:12px}
   #v-my-apri .a-right{padding-top:4px}
@@ -872,7 +877,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .tile{position:relative;aspect-ratio:1;border:0;padding:0;cursor:pointer;background:var(--peach-soft);color:#8A4E3A;font:600 11px var(--body);overflow:hidden}
 .tile .lbl{position:absolute;left:8px;top:8px;right:8px;text-align:left;font:800 14px var(--display);color:var(--ink)}
 .tile .ov{position:absolute;left:8px;bottom:7px;display:flex;gap:4px;align-items:center;font:800 12px var(--body);color:var(--ink)}
-.tile .ck{position:absolute;right:7px;bottom:7px;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.tile .ck{position:absolute;left:auto;transform:none;z-index:auto;padding:0;gap:0;flex-direction:row;box-shadow:none;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;right:7px;top:7px;bottom:auto;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
 .tile.on{background:var(--green)}
 .tile.on .lbl,.tile.on .ov{color:#fff}
 .tile.on .ck{background:var(--peach);color:var(--ink)}
@@ -1306,7 +1311,7 @@ body.ringdrag{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .signbox #qIni{font:900 26px var(--display);letter-spacing:.08em;text-transform:uppercase}
 .qchk{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--ink)}.qchk input{width:20px;height:20px;min-height:0}
 .qver.on{box-shadow:inset 0 0 0 2px var(--green-btn)}
-.a-btn{font-size:13px!important;line-height:1.15;padding:4px 6px!important;overflow-wrap:anywhere}
+.a-btn{font-size:clamp(11.5px,3.2vw,13px)!important;line-height:1.15;padding:4px 6px!important;overflow-wrap:normal;word-break:normal;hyphens:none}
 
 .qsec{display:flex;flex-direction:column;gap:8px}
 .qsh{font:800 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--green-btn);margin-top:6px}
