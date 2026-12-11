@@ -4618,6 +4618,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   /* the menu is grouped by kind of dish, not by meal time (Armen 2026-12-11) */
   var CATN={b:'Breakfast',soup:'Soups',salad:'Salads',meat:'Meat dishes',grain:'Plov, grains & noodles',fish:'Fish & seafood',veg:'Vegetable dishes',s:'Snacks'};
   function catOf(x){ if(x[1]==='b') return 'b'; if(x[1]==='s') return 's'; if(x[2]==='soup') return 'soup'; if(x[2]==='salad') return 'salad'; if(x[3]==='fi') return 'fish'; if(/plov|noodle|buckwheat|pasta/i.test(x[0])) return 'grain'; if(x[3]==='ve') return 'veg'; return 'meat'; }
+  /* dishes that also belong to another group */
+  var CATX={'Khashlama':['soup']};
   var MF=[['all','All'],['b','Breakfast'],['soup','Soups'],['salad','Salads'],['meat','Meat dishes'],['grain','Plov, grains & noodles'],['fish','Fish & seafood'],['veg','Vegetable dishes'],['hy','Armenian classics'],['s','Snacks']], mSel='all', mAll=false;
   /* real photos taken in Chef Apri (📷 next to each dish) replace the drawn placeholder; matched by the dish name */
   /* menu photos made for the site (numbered as in the dish list: dish/NN.webp) */
@@ -4634,7 +4636,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var kp=document.getElementById('kitchenPh'); if(!kp){ kp=document.createElement('div'); kp.id='kitchenPh'; kp.className='kph'; fr.parentNode.insertBefore(kp,fr); }
     kp.hidden=!DPL.length; kp.innerHTML=DPL.length?'<div class="kph-h"><b>📷 <span>From our kitchen</span></b><small><span>Real photos of this week’s meals</span></small></div><div class="kph-row">'+DPL.map(function(x){ var e=document.createElement('i'); e.textContent=x.name||''; return '<figure><img src="'+String(x.img).replace(/"/g,'%22')+'" alt="'+e.innerHTML.replace(/"/g,'&quot;')+'" loading="lazy"><figcaption>'+e.innerHTML+'</figcaption></figure>'; }).join('')+'</div>':'';
     document.getElementById('mFilters').innerHTML=MF.map(function(f){ return '<button class="chip'+(f[0]===mSel?' on':'')+'" role="tab" aria-selected="'+(f[0]===mSel)+'" data-mf="'+f[0]+'">'+f[1]+'</button>'; }).join('');
-    var list=DISHES.filter(function(x){ return mSel==='all'||catOf(x)===mSel||(mSel==='hy'&&x[4]); });
+    var list=DISHES.filter(function(x){ return mSel==='all'||catOf(x)===mSel||(mSel==='hy'&&x[4])||(CATX[x[0]]||[]).indexOf(mSel)>=0; });
     list=list.filter(phOf).concat(list.filter(function(x){ return !phOf(x); })); /* dishes with a photo first */
     var show=(mAll||mSel!=='all')?list:list.slice(0,12);
     document.getElementById('mGrid').innerHTML=show.map(dCard).join('');
