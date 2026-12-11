@@ -2159,7 +2159,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
         </div>
         <p id="payErr" class="qerr" hidden>Please check your card details</p>
         <div id="pmZelle" hidden style="display:flex;flex-direction:column;gap:12px">
-          <div class="note-mint" style="display:block;line-height:1.6"><span>Send</span> <b class="num" id="zAmt">$1,300</b> <span>by Zelle to</span> <b class="num" style="white-space:nowrap" id="zPhone">(515) 522-5555</b>.</div>
+          <div class="note-mint" style="display:block;line-height:1.6"><span>Send</span> <b class="num" id="zAmt">$1,300</b> <span>by Zelle to</span> <b class="num" style="white-space:nowrap" id="zPhone">(515) 522-5555</b>.<span id="zNameW"><br><span>Recipient name in Zelle:</span> <b id="zName">Apricota Inc · Armen Sargsyan</b></span></div>
           <label class="f">Zelle sent from (person or company name)<input id="zFrom" placeholder="e.g. Anna Petrosyan or ABC Company LLC" autocomplete="off"></label>
           <label class="f">Zelle confirmation number (optional)<input id="zRef" autocomplete="off"></label>
           <p id="zErr" class="qerr" hidden>Please enter the name the Zelle payment was sent from</p>
@@ -2853,7 +2853,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
 
   /* prices and payment settings come from the admin */
   function axApplyPrices(){ var P=axLS('myapri-prices',null)||(window.APRI_CFG&&window.APRI_CFG.prices); if(!P) return; PLANS.forEach(function(p,i){ if(P[i]){ p.price=+P[i].price||p.price; p.group=+P[i].group||p.group; p.pair=+P[i].pair||0; } }); }
-  function axPayCfg(){ var c=axLS('myapri-paycfg',null)||(window.APRI_CFG&&window.APRI_CFG.pay)||{}; return {zphone:c.zphone||'(515) 522-5555',zname:c.zname||'',fee:c.fee==null?3:+c.fee}; }
+  function axPayCfg(){ var c=axLS('myapri-paycfg',null)||(window.APRI_CFG&&window.APRI_CFG.pay)||{}; return {zphone:c.zphone||'(515) 522-5555',zname:c.zname||'Apricota Inc · Armen Sargsyan',fee:c.fee==null?3:+c.fee}; }
   function axApplyPay(){ var c=axPayCfg(), z=document.getElementById('zPhone'), n=document.getElementById('zName'), w=document.getElementById('zNameW'); if(z) z.textContent=c.zphone; if(n) n.textContent=c.zname; if(w) w.hidden=!c.zname; }
 
   /* real customers and finances from Armen's Excel books (2023–2026) */
@@ -5987,6 +5987,7 @@ Object.assign(D,{
 "Paid":["Վճարված", "Оплачено", "Pagado"],
 "Send":["Ուղարկեք", "Отправьте", "Envía"],
 "by Zelle to":["Zelle-ով այս համարին՝", "через Zelle на номер", "por Zelle a"],
+"Recipient name in Zelle:":["Ստացողի անունը Zelle-ում՝", "Имя получателя в Zelle:", "Nombre del destinatario en Zelle:"],
 "Zelle sent from (person or company name)":["Ում անունից է ուղարկվել Zelle-ը (անձի կամ կազմակերպության անուն)", "От кого отправлен Zelle (имя человека или компании)", "Zelle enviado por (nombre de persona o empresa)"],
 "e.g. Anna Petrosyan or ABC Company LLC":["օր.՝ Աննա Պետրոսյան կամ ABC Company LLC", "напр. Анна Петросян или ABC Company LLC", "p. ej. Ana López o ABC Company LLC"],
 "Zelle confirmation number (optional)":["Zelle-ի հաստատման համարը (ոչ պարտադիր)", "Номер подтверждения Zelle (необязательно)", "Número de confirmación de Zelle (opcional)"],
