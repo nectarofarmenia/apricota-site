@@ -1226,6 +1226,16 @@ html,body{max-width:100%;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x
 .dph{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 .dph svg{width:38%;height:38%;opacity:.9}
 .dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
+.dzoom{position:absolute;inset:0;border:0;padding:0;margin:0;background:none;cursor:zoom-in;display:block;width:100%;height:100%}
+.dzoom:focus-visible{outline:3px solid #1F8075;outline-offset:-3px}
+.dz-k{cursor:zoom-in}
+dialog.dz{border:0;padding:0;border-radius:24px;max-width:min(92vw,760px);width:100%;background:#fff;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+dialog.dz::backdrop{background:rgba(18,32,30,.78)}
+dialog.dz figure{margin:0}
+dialog.dz img{display:block;width:100%;max-height:78vh;object-fit:contain;background:#F7F2EB}
+dialog.dz figcaption{padding:14px 56px 16px 18px;font:800 17px var(--display,var(--body));color:var(--ink)}
+.dz-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.dz-x:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
 .dph.b{background:#FFEDE3;color:#FF8466}.dph.l{background:#E3F6F3;color:#28968A}.dph.d{background:#FFF1DB;color:#E39A3B}.dph.s{background:#F1EDF8;color:#8E7CC3}
 .dbadge{position:absolute;left:10px;top:10px;background:#fff;color:var(--ink);font:800 11px var(--body);padding:5px 9px;border-radius:99px}
 .dbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px}
@@ -4628,13 +4638,22 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   var phOf=function(x){ var tr=window.APRI_TRD&&window.APRI_TRD(x[0]), ks=[dishK(x[0])].concat(tr?tr.map(dishK):[]); for(var i=0;i<ks.length;i++) if(DPH[ks[i]]) return DPH[ks[i]]; return x[6]&&DIMG[x[6]]||''; };
   setTimeout(function(){ try{ fetch('https://oddqwjvqqvoeqdrnasqc.supabase.co/rest/v1/apri_dish_photo?select=k,name,img,updated_at&order=updated_at.desc',{headers:{apikey:'sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0',Authorization:'Bearer sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0'}})
     .then(function(r){ return r.ok?r.json():[]; }).then(function(L){ if(!Array.isArray(L)||!L.length) return; L.forEach(function(x){ if(x&&x.k&&/^data:image\//.test(x.img)) DPH[x.k]=x.img; }); DPL=L.filter(function(x){ return x&&/^data:image\//.test(x.img); }).slice(0,10); try{ renderMenu(); }catch(e){} }).catch(function(){}); }catch(e){} },900);
-  function dCard(x){ var ph=phOf(x); return '<article class="dc"><div class="dph '+x[1]+'">'+(ph?'<img class="dimg" src="'+ph+'" alt="'+x[0].replace(/"/g,'')+'" loading="lazy">':'<svg aria-hidden="true"><use href="#apri"/></svg>')+(x[4]?'<span class="dbadge">Armenian classic</span>':'')+'</div><div class="dbody"><h3>'+x[0]+'</h3><div class="dmeta"><span class="mt">'+CATN[catOf(x)]+'</span><span class="pt">'+PROT[x[3]]+'</span></div></div></article>'; }
+  function dCard(x){ var ph=phOf(x); return '<article class="dc"><div class="dph '+x[1]+'">'+(ph?'<button type="button" class="dzoom"><img class="dimg" src="'+ph+'" alt="'+x[0].replace(/"/g,'')+'" loading="lazy"></button>':'<svg aria-hidden="true"><use href="#apri"/></svg>')+(x[4]?'<span class="dbadge">Armenian classic</span>':'')+'</div><div class="dbody"><h3>'+x[0]+'</h3><div class="dmeta"><span class="mt">'+CATN[catOf(x)]+'</span><span class="pt">'+PROT[x[3]]+'</span></div></div></article>'; }
+  /* tap a dish photo to see it large */
+  (function(){ var dl;
+    function open(img){ if(!dl){ dl=document.createElement('dialog'); dl.className='dz'; dl.innerHTML='<figure><img id="dzImg" alt=""><figcaption id="dzCap"></figcaption></figure><button type="button" class="dz-x" aria-label="Close">×</button>'; document.body.appendChild(dl);
+        dl.addEventListener('click',function(e){ if(e.target===dl||e.target.closest('.dz-x')) dl.close(); }); }
+      var n=img.getAttribute('alt')||''; document.getElementById('dzImg').src=img.currentSrc||img.src; document.getElementById('dzImg').alt=n; document.getElementById('dzCap').textContent=n; dl.setAttribute('aria-label',n);
+      if(dl.showModal) dl.showModal(); else dl.setAttribute('open',''); }
+    document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.dzoom,.dz-k'); if(!b) return; var img=b.tagName==='IMG'?b:b.querySelector('img'); if(img){ e.preventDefault(); open(img); } });
+    document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('dz-k')){ e.preventDefault(); open(e.target); } });
+  })();
   function renderMenu(){
     var fr=document.getElementById('featRow'); if(!fr) return;
     fr.innerHTML=DISHES.filter(function(x){return x[5];}).map(dCard).join('');
     /* the newest real photos from our kitchen (taken in Chef Apri), with their names as written in the menu */
     var kp=document.getElementById('kitchenPh'); if(!kp){ kp=document.createElement('div'); kp.id='kitchenPh'; kp.className='kph'; fr.parentNode.insertBefore(kp,fr); }
-    kp.hidden=!DPL.length; kp.innerHTML=DPL.length?'<div class="kph-h"><b>📷 <span>From our kitchen</span></b><small><span>Real photos of this week’s meals</span></small></div><div class="kph-row">'+DPL.map(function(x){ var e=document.createElement('i'); e.textContent=x.name||''; return '<figure><img src="'+String(x.img).replace(/"/g,'%22')+'" alt="'+e.innerHTML.replace(/"/g,'&quot;')+'" loading="lazy"><figcaption>'+e.innerHTML+'</figcaption></figure>'; }).join('')+'</div>':'';
+    kp.hidden=!DPL.length; kp.innerHTML=DPL.length?'<div class="kph-h"><b>📷 <span>From our kitchen</span></b><small><span>Real photos of this week’s meals</span></small></div><div class="kph-row">'+DPL.map(function(x){ var e=document.createElement('i'); e.textContent=x.name||''; return '<figure><img tabindex="0" role="button" class="dz-k" src="'+String(x.img).replace(/"/g,'%22')+'" alt="'+e.innerHTML.replace(/"/g,'&quot;')+'" loading="lazy"><figcaption>'+e.innerHTML+'</figcaption></figure>'; }).join('')+'</div>':'';
     document.getElementById('mFilters').innerHTML=MF.map(function(f){ return '<button class="chip'+(f[0]===mSel?' on':'')+'" role="tab" aria-selected="'+(f[0]===mSel)+'" data-mf="'+f[0]+'">'+f[1]+'</button>'; }).join('');
     var list=DISHES.filter(function(x){ return mSel==='all'||catOf(x)===mSel||(mSel==='hy'&&x[4])||(CATX[x[0]]||[]).indexOf(mSel)>=0; });
     list=list.filter(phOf).concat(list.filter(function(x){ return !phOf(x); })); /* dishes with a photo first */
