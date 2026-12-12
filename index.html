@@ -4376,7 +4376,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var vals=w.concat(tgt?[tgt]:[]), mx=Math.max.apply(null,vals)+2, mn=Math.min.apply(null,vals)-2, n=Math.max(1,w.length-1), Y=function(v){ return Math.round(4+(mx-v)/(mx-mn)*52); };
     var pts=w.map(function(v,i){ return [Math.round(i/n*192)+4, Y(v)]; });
     $('#aSpark').innerHTML=(tgt?'<line x1="4" x2="196" y1="'+Y(tgt)+'" y2="'+Y(tgt)+'" stroke="#FFC4A8" stroke-width="2" stroke-dasharray="5 5"/>':'')+'<polyline fill="none" stroke="#2E9E91" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(function(p){return p.join(',');}).join(' ')+'"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="4.5" fill="#2E9E91"/>';
-    if(R.name) $('#aName').textContent=R.name;
+    if(R.name) $('#aName').textContent=R.name; try{ nameFix(); }catch(x){}
     var O=admOrders(), o=O[O.length-1], kc=myKcal(R), bio, left='–', nxt='–', endD='–';
     if(o){ var days=o.days||((+(String(o.prog).match(/(\d) week/)||[0,1])[1])*7), parts=String(o.prog).split(' · ');
       bio=parts.map(function(x){ return '<span>'+qzEsc(x)+'</span>'; }).join(' · ')+' · ';
@@ -5043,6 +5043,13 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       try{ localStorage.setItem('myapri-photo',JSON.stringify(u)); }catch(e){ toast('Photo is too large'); return; } avPaint(); try{ if(typeof MB!=='undefined'&&MB.user) mbSave(true); }catch(e){} toast('Photo saved ✓'); cb&&cb(); }; im.onerror=function(){ toast('This photo can’t be opened'); }; im.src=rd.result; }; rd.readAsDataURL(file); }
   function avRemove(){ try{ localStorage.removeItem('myapri-photo'); }catch(e){} avPaint(); try{ if(typeof MB!=='undefined'&&MB.user) mbSave(true); }catch(e){} toast('Photo removed'); }
   setInterval(avPaint,1200); window.avPaint=avPaint;
+  /* signed-in customer: the page shows THEIR name, never the example «Anna Petrosyan» (Armen 2026-12-12) */
+  function myNameNow(){ if(!(typeof MB!=='undefined'&&MB.user)) return ''; var q=(typeof QZ!=='undefined'&&QZ)||{}, n=((q.first||'')+' '+(q.last||'')).trim();
+    if(!n){ try{ n=((JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}).name||'').trim(); }catch(e){} }
+    if(!n){ var md=MB.user.user_metadata||{}; n=(md.name||md.full_name||'').trim(); }
+    if(!n&&MB.user.email) n=MB.user.email.split('@')[0]; return n; }
+  function nameFix(){ var n=myNameNow(), el=document.getElementById('aName'); if(n&&el&&el.textContent!==n) el.textContent=n; }
+  setInterval(nameFix,800);
   /* personal details: short form used after sign-up («Only orders») and in «My details» (Armen 2026-12-12) */
   function pfFields(pre){ var a={}; try{ a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; }catch(e){} var nm=(a.name||'').trim().split(/\s+/);
     return '<div class="qf pf-g">'+mbF(pre+'F','First name','text','given-name',QZ.first||nm[0]||'')+mbF(pre+'L','Last name','text','family-name',QZ.last||nm.slice(1).join(' ')||'')+mbF(pre+'P','Phone','tel','tel',QZ.phone||a.phone||'')+
