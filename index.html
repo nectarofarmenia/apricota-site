@@ -903,6 +903,20 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .who-c.on{background:#1F8075;border-color:#1F8075;color:#fff}
 .who-c:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
 .who-n{margin:0;padding:10px 12px;border-radius:14px;background:#FFF1E8;color:#7A3B1D;font-size:14px;font-weight:700}
+.wcard{flex-direction:column;align-items:stretch;gap:12px}
+.w-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.w-add{min-height:44px;padding:0 16px;white-space:nowrap}
+.w-next{margin:0;padding:8px 12px;border-radius:12px;background:#FFF1E8;color:#7A3B1D;font-weight:700;font-size:14px}
+.w-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.w-st{background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 0 0 1px #EDE6DC}.w-st span{font-size:12px;color:#4F5D59;font-weight:700}.w-st b{font-size:16px;color:var(--ink)}
+.w-st.dn b{color:#17675E}.w-st.up b{color:#B4401C}
+.w-svg{width:100%;height:170px}
+.w-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.w-row{display:grid;grid-template-columns:70px 1fr auto 44px;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:4px 4px 4px 12px;box-shadow:inset 0 0 0 1px #EDE6DC}
+.w-d{font-size:13px;color:#4F5D59;font-weight:700}.w-row b{font-size:16px;color:var(--ink)}
+.w-ch{font-size:13px;font-weight:800;color:#4F5D59}.w-ch.up{color:#B4401C}.w-ch.dn{color:#17675E}
+.w-ed{width:44px;height:44px;border:0;border-radius:10px;background:#F3EDE5;color:var(--ink);font-size:18px;cursor:pointer}.w-ed:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
+dialog.w-dlg{border:0;border-radius:24px;padding:20px;width:min(92vw,400px);background:#FFFCF8;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}dialog.w-dlg::backdrop{background:rgba(20,30,28,.5)}
+.w-dlg form{display:flex;flex-direction:column;gap:12px}.w-dlg h2{margin:0;font-size:20px}.w-db{display:grid;grid-template-columns:1fr 1fr;gap:8px}.w-del{color:#B4401C!important;align-self:center}
 .a-namerow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .a-call{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#1F8075;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(31,128,117,.35);flex:0 0 auto}
 .a-call:focus-visible{outline:3px solid #1F8075;outline-offset:3px}
@@ -1393,7 +1407,7 @@ body.ringdrag{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .a-btn{font-size:clamp(11.5px,3.2vw,13px)!important;line-height:1.15;padding:4px 6px!important;overflow-wrap:normal;word-break:normal;hyphens:none}
 
 .qsec{display:flex;flex-direction:column;gap:8px}
-.qsh{font:800 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--green-btn);margin-top:6px}
+.qsh{font:800 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#17675E;margin-top:6px}
 .qtags{display:inline-flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.qtags span{background:var(--mint);color:var(--ink);border-radius:99px;padding:2px 8px;font-size:12px}
 .qform .f.full{grid-column:1/-1}
 .qseg{min-width:210px}
@@ -2860,7 +2874,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     pg.innerHTML=h;
   }
   (function(){ var pg=$('#stPage'); if(!pg) return;
-    window.addEventListener('click',function(e){ var qw=e.target.closest&&e.target.closest('#qPage [data-stwho]'); if(qw){ var v=qw.dataset.stwho; if(v==='me'){ QZ.who='me'; qzSave(); qzBuild(); window.scrollTo(0,0); } else famGo(v); return; } },true);
+    window.addEventListener('click',function(e){ var aw=e.target.closest&&e.target.closest('#aPanel [data-stwho]'); if(aw){ if(aw.dataset.stwho!=='me') famGo(aw.dataset.stwho); return; } var qw=e.target.closest&&e.target.closest('#qPage [data-stwho]'); if(qw){ var v=qw.dataset.stwho; if(v==='me'){ QZ.who='me'; qzSave(); qzBuild(); window.scrollTo(0,0); } else famGo(v); return; } },true);
     window.addEventListener('click',function(e){
       if(!e.target.closest||!e.target.closest('#stPage')) return;
       var pmb=e.target.closest('.pm'); if(pmb){ e.stopPropagation(); try{ setPeople(S.people+(+pmb.dataset.p)); }catch(x){ S.people=Math.max(1,Math.min(10,S.people+(+pmb.dataset.p))); } stRender(); return; }
@@ -4279,6 +4293,50 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function myKcal(R){ var kg=R.lb*0.4536, cm=R.inch*2.54, age=qzAge()||30, m=QZ.gender==='Male';
     var act=[1.2,1.375,1.55,1.725][Math.max(0,['Mostly sitting (office work)','Light: walks, 1–2 workouts a week','Active: 3–5 workouts a week','Very active: daily training'].indexOf(QZ.act))];
     var k=(10*kg+6.25*cm-5*age+(m?5:-161))*act; if(QZ.goal==='Lose weight'||(R.tgt&&R.tgt<R.lb)) k-=500; return Math.max(m?1500:1200,Math.round(k/50)*50); }
+  /* ===== weight history (Armen 2026-12-12): ups and downs, key numbers, weekly «+ Add weight», edit or delete a wrong entry ===== */
+  function wIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function wList(){ var signed=typeof MB!=='undefined'&&MB.user, L;
+    if(signed){ L=MB.wlog=(MB.wlog||[]).filter(function(x){ return x&&x.w>0&&x.d; }); }
+    else { if(!A.wl){ var n=A.w.length; A.wl=A.w.map(function(w,i){ return {d:wIso(new Date(Date.now()-(n-1-i)*7*864e5)),w:w}; }); } L=A.wl;
+      var lw=A.w[A.w.length-1]; if(L.length&&L[L.length-1].w!==lw){ var t=wIso(new Date()); if(L[L.length-1].d===t) L[L.length-1].w=lw; else L.push({d:t,w:lw}); } }
+    L.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:0; }); return L; }
+  function wCommit(){ var L=((typeof MB!=='undefined'&&MB.user)?MB.wlog:A.wl)||[]; L.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:0; }); if(L.length){ var ws=L.map(function(x){ return x.w; }).slice(-16); A.w=ws.length>1?ws:[ws[0],ws[0]]; } try{ if(typeof MB!=='undefined'&&MB.user) mbSave(true); }catch(x){} renderApp(); }
+  function wGoal(){ var R=myReal(); if(R&&R.tgt) return R.tgt; return (typeof MB!=='undefined'&&MB.user)?0:160; }
+  function wFmtD(iso){ var d=new Date(iso+'T12:00:00'), l='en'; try{ l=localStorage.getItem('myapri-lang')||'en'; }catch(x){} try{ return d.toLocaleDateString({hy:'hy-AM',ru:'ru-RU',es:'es-US'}[l]||'en-US',{month:'short',day:'numeric'}); }catch(x){ return (d.getMonth()+1)+'/'+d.getDate(); } }
+  function weightCard(){ var L=wList(), kg=U.wt==='kg';
+    if(!L.length) return '<div class="prow wcard" data-wcard="1"><div class="w-top"><b class="hh">Weight history</b><button type="button" class="btn btn-green w-add" data-wadd="1">+ <span>Add weight</span></button></div><p class="tsub">Weigh yourself once a week, on the same day, in the morning. Your history will appear here.</p></div>';
+    var first=L[0], last=L[L.length-1], ch=last.w-first.w, g=wGoal(), R=myReal(), wk=Math.max(1,(new Date(last.d)-new Date(first.d))/(7*864e5)), avg=L.length>1?ch/wk:0;
+    var bmi=R&&R.inch?703*last.w/(R.inch*R.inch):0, nxt=Math.ceil((new Date(last.d+'T12:00:00').getTime()+7*864e5-Date.now())/864e5);
+    var vals=L.map(function(x){ return x.w; }).concat(g?[g]:[]), mx=Math.max.apply(null,vals)+1, mn=Math.min.apply(null,vals)-1, n=Math.max(1,L.length-1), Y=function(v){ return Math.round(14+(mx-v)/(mx-mn)*112); }, X=function(i){ return Math.round(14+i/n*292); };
+    var svg='<svg viewBox="0 0 320 150" class="w-svg" role="img" aria-label="Weight chart">'+(g?'<line x1="14" x2="306" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#FFC4A8" stroke-width="2" stroke-dasharray="6 6"/><text x="306" y="'+(Y(g)-6)+'" text-anchor="end" font-size="11" font-weight="700" fill="#C2410C">goal '+wtNum(g)+'</text>':'')+
+      '<polyline fill="none" stroke="#2E9E91" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+L.map(function(x,i){ return X(i)+','+Y(x.w); }).join(' ')+'"/>'+
+      L.map(function(x,i){ var up=i&&x.w>L[i-1].w; return '<circle cx="'+X(i)+'" cy="'+Y(x.w)+'" r="'+(i===L.length-1?6:3.5)+'" fill="'+(up?'#E0603A':'#2E9E91')+'"/>'; }).join('')+
+      '<text x="14" y="146" font-size="11" fill="#4F5D59">'+wFmtD(first.d)+'</text><text x="306" y="146" text-anchor="end" font-size="11" fill="#4F5D59">'+wFmtD(last.d)+'</text></svg>';
+    var st=function(lab,val,cls){ return '<div class="w-st'+(cls?' '+cls:'')+'"><span>'+lab+'</span><b class="num">'+val+'</b></div>'; };
+    var stats='<div class="w-stats">'+st('<span>Now</span>',wtNum(last.w)+(kg?' kg':' lbs'))+st('<span>Start</span>',wtNum(first.w)+(kg?' kg':' lbs'))+st('<span>Total change</span>',fWtD(ch),ch<=0?'dn':'up')+
+      (g?st('<span>To goal</span>',Math.abs(last.w-g)<0.1?'✓':fWtD(g-last.w)):'')+(L.length>1?st('<span>Average per week</span>',fWtD(avg),avg<=0?'dn':'up'):'')+(bmi?st('BMI',bmi.toFixed(1)):'')+'</div>';
+    var rows=L.map(function(x,i){ var d=i?x.w-L[i-1].w:null; return '<li class="w-row"><span class="w-d">'+wFmtD(x.d)+'</span><b class="num">'+wtNum(x.w)+'</b><span class="w-ch '+(d==null?'':d>0.05?'up':d<-0.05?'dn':'eq')+'">'+(d==null?'<span>start</span>':(d>0.05?'▲ '+fWtD(d):d<-0.05?'▼ '+fWtD(d):'= 0'))+'</span><button type="button" class="w-ed" data-wed="'+x.d+'" aria-label="Edit '+wFmtD(x.d)+'">✎</button></li>'; }).reverse().join('');
+    return '<div class="prow wcard" data-wcard="1"><div class="w-top"><b class="hh">Weight history</b><button type="button" class="btn btn-green w-add" data-wadd="1">+ <span>Add weight</span></button></div>'+
+      '<p class="w-next">⏰ '+(nxt>0?'<span>Next weigh-in in</span> <b class="num">'+nxt+'</b> <span>days</span>':'<span>Time for this week’s weigh-in</span>')+'</p>'+stats+svg+
+      '<p class="tsub" style="margin:0"><span>Weigh yourself once a week, on the same day, in the morning before breakfast.</span> <span>Small ups and downs (water, salt, cycle) are normal — look at the line over weeks.</span></p>'+
+      '<b class="hh" style="font-size:16px">History</b><ul class="w-list">'+rows+'</ul></div>'; }
+  function wDialog(iso){ var L=wList(), e=iso?L.filter(function(x){ return x.d===iso; })[0]:null, kg=U.wt==='kg', d=document.getElementById('wDlg');
+    if(!d){ d=document.createElement('dialog'); d.id='wDlg'; d.className='w-dlg'; d.setAttribute('aria-labelledby','wDlgH'); document.body.appendChild(d); }
+    var today=wIso(new Date());
+    d.innerHTML='<form method="dialog" id="wDlgF" novalidate><h2 id="wDlgH">'+(e?'Edit weight':'Add weight')+'</h2>'+
+      '<label class="f"><span>Date</span><input type="date" id="wDlgD" max="'+today+'" value="'+(e?e.d:today)+'" required></label>'+
+      '<label class="f"><span>'+(kg?'Weight (kg)':'Weight (lbs)')+'</span><input type="number" id="wDlgW" step="0.1" min="'+(kg?20:45)+'" max="'+(kg?320:700)+'" inputmode="decimal" value="'+(e?wtNum(e.w):'')+'" required></label>'+
+      '<p class="qerr" id="wDlgE" role="alert" hidden></p><div class="w-db"><button type="submit" class="btn btn-green">Save</button><button type="button" class="btn btn-line" data-wclose="1">Cancel</button></div>'+
+      (e&&L.length>1?'<button type="button" class="lnk w-del" data-wdel="1">Delete this entry</button>':'')+'</form>';
+    var f=d.querySelector('form');
+    f.onsubmit=function(ev){ ev.preventDefault(); var dt=f.querySelector('#wDlgD').value, v=parseFloat(f.querySelector('#wDlgW').value), lb=kg?v/0.4536:v, er=f.querySelector('#wDlgE');
+      if(!dt||dt>today||!(lb>=45&&lb<=700)){ er.innerHTML='<span>Please enter a date (not in the future) and a real weight.</span>'; er.hidden=false; return; }
+      lb=Math.round(lb*10)/10; var L2=wList(); if(e){ var ix=L2.indexOf(e); if(ix>=0) L2.splice(ix,1); }
+      var same=L2.filter(function(x){ return x.d===dt; })[0]; if(same) same.w=lb; else L2.push({d:dt,w:lb});
+      d.close(); wCommit(); toast(e?'Weight updated ✓':'Weight saved ✓'); };
+    d.onclick=function(ev){ if(ev.target===d||ev.target.closest('[data-wclose]')){ d.close(); return; } if(ev.target.closest('[data-wdel]')&&e){ var L3=wList(), ix=L3.indexOf(e); if(ix>=0) L3.splice(ix,1); d.close(); wCommit(); toast('Entry deleted'); } };
+    if(d.showModal) d.showModal(); else d.setAttribute('open',''); setTimeout(function(){ var w=d.querySelector('#wDlgW'); if(w) w.focus(); },30); }
+  document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-wadd],[data-wed]'); if(!b) return; ev.preventDefault(); wDialog(b.dataset.wed||null); });
   function myGoalK(){ var R=myReal(); return R? myKcal(R) : 1700; }
   function aMD(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
   function PROGCLEAN(P){ /* signed-in customer: example charts stay hidden until we build them from the customer's own data (virtual testers 2026-12-11) */
@@ -4286,14 +4344,11 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     P.querySelectorAll('[data-demo]').forEach(function(el){ var k=el.dataset.demo; if(k==='cal'||(k==='tgt'&&!(RRp&&RRp.inch))||(k==='wt'&&!(RRp&&(A.w||[]).length>2))||(k==='body'&&!hasBody)) el.hidden=true; });
     /* real cards built from the customer's own data */ var pl0=P.querySelector('.plist'), add=function(html){ var d=document.createElement('div'); d.className='prow'; d.style.cssText='flex-direction:column;align-items:stretch;gap:10px'; d.innerHTML=html; if(pl0) pl0.appendChild(d); return d; };
     var WL=(MB.wlog||[]).filter(function(x){ return x&&x.w>0; }).slice(-30);
-    if(WL.length>=2){ var tg=RRp&&RRp.tgt||0, vals=WL.map(function(x){ return x.w; }).concat(tg?[tg]:[]), mx=Math.max.apply(null,vals)+1, mn=Math.min.apply(null,vals)-1, n=WL.length-1, Y=function(v){ return Math.round(10+(mx-v)/(mx-mn)*110); }, pts=WL.map(function(x,i){ return [Math.round(10+i/n*300),Y(x.w)]; }), ch=WL[WL.length-1].w-WL[0].w;
-      add('<div class="sumrow"><b class="hh">My weight</b><span class="num" style="font-weight:800;color:var(--green-btn)">'+fWtD(ch)+'</span></div><svg viewBox="0 0 320 130" style="width:100%;height:140px" role="img" aria-label="Weight chart">'+(tg?'<line x1="10" x2="310" y1="'+Y(tg)+'" y2="'+Y(tg)+'" stroke="#FFC4A8" stroke-width="2" stroke-dasharray="6 6"/><text x="310" y="'+(Y(tg)-6)+'" text-anchor="end" font-size="11" font-weight="700" fill="#C2410C">'+wtNum(tg)+'</text>':'')+'<polyline fill="none" stroke="#2E9E91" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(function(q){ return q.join(','); }).join(' ')+'"/><circle cx="'+pts[n][0]+'" cy="'+pts[n][1]+'" r="5" fill="#2E9E91"/></svg><span class="tsub"><span class="num">'+WL[0].d+'</span> → <span class="num">'+WL[WL.length-1].d+'</span> · <span class="num">'+WL.length+'</span> <span>entries</span></span>');
-    } else if(WL.length===1){ add('<b class="hh">My weight</b><span class="tsub"><span>Starting weight</span> <b class="num">'+wtNum(WL[0].w)+'</b> · <span>log again in a few days to see your line</span></span>'); }
     var LG=MB.log||{}, days=[]; for(var di=6;di>=0;di--){ var dd=new Date(Date.now()-di*864e5), k=dd.toISOString().slice(0,10); days.push({d:['Su','Mo','Tu','We','Th','Fr','Sa'][dd.getDay()],m:(LG[k]&&LG[k].meals)||0,wt:(LG[k]&&LG[k].water)||0}); }
     if(days.some(function(x){ return x.m||x.wt; })) add('<b class="hh">Last 7 days</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center">'+days.map(function(x){ return '<div><div class="num" style="font-weight:800">'+x.m+'/5</div><div class="tsub">🍽</div><div class="num" style="font-weight:700">'+x.wt+'</div><div class="tsub">💧</div><div class="tsub" style="font-weight:700">'+x.d+'</div></div>'; }).join('')+'</div><span class="tsub">Meals eaten and glasses of water each day.</span>');
     if(RRp&&RRp.inch){ var hi=RRp.inch, lo=Math.round(18.5*hi*hi/703), hi2=Math.round(24.9*hi*hi/703), ft=Math.floor(hi/12), inn=Math.round(hi-ft*12);
       add('<b class="hh">Your healthy targets</b><span class="tsub"><span>Based on your height</span> <span class="num">'+ft+'′'+inn+'″</span> <span>and health guidelines</span></span><div class="trow"><span><b>Healthy weight</b><br><span class="tsub">BMI 18.5–24.9</span></span><span class="num tv">'+wtNum(lo)+'–'+wtNum(hi2)+'</span><span></span></div><div class="trow"><span><b>Waist</b><br><span class="tsub">less than half your height</span></span><span class="num tv">&lt; '+Math.round(hi/2)+'″</span><span></span></div>'); }
-    if(!hasBody){ var eb=document.createElement('div'); eb.className='prow'; eb.style.cssText='flex-direction:column;align-items:stretch;gap:10px'; eb.innerHTML='<b class="hh">Your progress will appear here</b><span class="tsub">Log your weight and this week’s measurements — we’ll draw your charts from your own numbers.</span><button type="button" class="btn btn-green" id="aMeasFirst">Add this week’s measurements</button>'; var pl=P.querySelector('.plist'); if(pl) pl.insertBefore(eb,pl.firstChild); eb.querySelector('#aMeasFirst').onclick=function(){ openMeas(); }; } }
+    if(!hasBody){ var eb=document.createElement('div'); eb.className='prow'; eb.style.cssText='flex-direction:column;align-items:stretch;gap:10px'; eb.innerHTML='<b class="hh">Your progress will appear here</b><span class="tsub">Log your weight and this week’s measurements — we’ll draw your charts from your own numbers.</span><button type="button" class="btn btn-green" id="aMeasFirst">Add this week’s measurements</button>'; var pl=P.querySelector('.plist'), wc=pl&&pl.querySelector('[data-wcard]'); if(pl) pl.insertBefore(eb,wc?wc.nextSibling:pl.firstChild); eb.querySelector('#aMeasFirst').onclick=function(){ openMeas(); }; } }
   function myPersonal(){ var R=myReal(); if(!R){ if(typeof MB!=='undefined'&&MB.user){ $('#aRing').setAttribute('stroke-dashoffset','283'); $('#aPct').textContent='0%'; $('#aNow').textContent='–'; $('#aDelta').textContent=''; $('#aGoal').textContent=''; $('#aWeek').textContent='Fill in the questionnaire to see your progress'; $('#aPlanD').hidden=true; $('#aSince').textContent='Start'; $('#aLost').textContent='–'; $('#aSpark').innerHTML='';
       var O=admOrders(), o=O[O.length-1]; $('#aLeft').textContent='–'; $('#aStreak').textContent='–'; $('#aBmi').textContent='–'; if(!o) $('#aBio').innerHTML='<span>No program yet</span>'; } return; } var w=A.w, now=w[w.length-1], tgt=R.tgt, lost=w[0]-now, gl=tgt&&w[0]>tgt? w[0]-tgt : 0, pct=gl?Math.max(0,Math.min(1,lost/gl)):0;
     $('#aRing').setAttribute('stroke-dashoffset',(283*(1-pct)).toFixed(0)); $('#aPct').textContent=Math.round(pct*100)+'%';
@@ -4442,7 +4497,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       var bars=C.map(function(c,i){var h=Math.round(c.kcal/maxC*120), over=c.kcal>target;return '<div class="cb"><span class="num cv'+(over?' over':'')+'">'+c.kcal.toLocaleString('en-US')+'</span><span class="bar2'+(over?' over':'')+'" style="height:'+h+'px"></span><span class="cd">'+c.d+'</span></div>';}).join('');
       var ty=150-Math.round(target/maxC*120);
       P.innerHTML='<div class="plist">'+
-        '<div class="prow" data-demo="wt" style="flex-direction:column;align-items:stretch"><div class="sumrow"><b style="color:var(--ink)">Weight · last 16 days</b><span style="color:var(--green-btn);font-weight:800" class="num">'+fWtD(-lost)+'</span></div><svg viewBox="0 0 320 140" style="width:100%;height:150px" role="img" aria-label="Weight chart"><line x1="10" x2="310" y1="'+gy2+'" y2="'+gy2+'" stroke="#FFC4A8" stroke-width="2" stroke-dasharray="6 6"/><text x="310" y="'+(gy2-6)+'" text-anchor="end" font-size="11" font-weight="700" fill="#C2410C">goal '+wtNum(160)+'</text><polyline fill="none" stroke="#2E9E91" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="'+big.map(function(p){return p.join(',');}).join(' ')+'"/><circle cx="'+big[big.length-1][0]+'" cy="'+big[big.length-1][1]+'" r="6" fill="#2E9E91"/></svg></div>'+
+        weightCard()+
         bodyCard()+
         '<div class="prow" data-demo="tgt" style="flex-direction:column;align-items:stretch;gap:10px"><b style="color:var(--ink)">Your healthy targets</b><span style="font-size:13px;color:var(--muted)">Based on your height (5 ft 6 in) and health guidelines</span>'+
           '<div class="trow"><span><b>Healthy weight</b><br><span class="tsub">BMI 18.5–24.9</span></span><span class="num tv">'+(U.wt==='kg'?Math.round(lo*0.4536)+'–'+Math.round(hi*0.4536)+' kg':lo+'–'+hi+' lbs')+'</span>'+chk(now<=hi)+'</div>'+
@@ -4481,7 +4536,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         '<div class="prow" style="flex-direction:column;align-items:stretch;gap:8px"><b class="hh">Good protein in our menu</b><div class="pr-chips"><span>🍗 <span>Chicken breast</span></span><span>🐟 <span>Salmon</span></span><span>🍤 <span>Shrimp</span></span><span>🥚 <span>Eggs</span></span><span>🥛 <span>Greek yogurt</span></span><span>🧀 <span>Cottage cheese</span></span><span>🫘 <span>Lentils and chickpeas</span></span></div></div></div>';
     } else if(A.tab==='__q'&&!(A.qv&&A.qv.length)){
       /* new account: no questionnaire saved yet (found by the virtual testers 2026-12-11: the tab crashed) */
-      P.innerHTML='<div class="plist"><div class="prow" style="flex-direction:column;align-items:stretch;gap:10px"><b class="hh">You haven’t filled in the questionnaire yet</b><span class="tsub">It takes about 3 minutes. Your answers help us plan meals for your goal and avoid foods you don’t eat.</span><a class="btn btn-green" href="#quiz">Fill in the questionnaire</a></div></div>';
+      P.innerHTML=whoBox('me')+'<div class="plist"><div class="prow" style="flex-direction:column;align-items:stretch;gap:10px"><b class="hh">You haven’t filled in the questionnaire yet</b><span class="tsub">It takes about 3 minutes. Your answers help us plan meals for your goal and avoid foods you don’t eat.</span><a class="btn btn-green" href="#quiz">Fill in the questionnaire</a></div></div>';
     } else if(A.tab==='__q'){
       var QS=A.qv, cur=QS[QS.length-1], vw=A.qView==null?QS.length-1:A.qView, V=QS[vw], ed=!!A.qEdit, D=ed?A.qDraft:V.d;
       var QF=QFIELDS, QSC=QSECT, met=U.wt==='kg', cmU=U.len==='cm', both=U.wt==='both';
@@ -4508,7 +4563,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       var changed=vw>0?QF.filter(function(f){ return JSON.stringify(V.d[f[0]])!==JSON.stringify(QS[vw-1].d[f[0]]); }).map(function(f){ return f[1]; }):[];
       var body=QSC.map(function(sc){ if(sc[0]==='women'&&D.sex!=='f') return ''; var fs=QF.filter(function(f){ return f[4]===sc[0]; });
         return '<div class="qsec"><b class="qsh">'+sc[1]+'</b><div class="'+(ed?'form2 qform':'qlist')+'">'+fs.map(fld).join('')+'</div></div>'; }).join('');
-      P.innerHTML='<div class="plist"><div class="prow hcard">'+
+      P.innerHTML=whoBox('me')+'<div class="plist"><div class="prow hcard">'+
         '<div class="sumrow" style="align-items:center"><span class="uplbl">Units</span><div class="seg qseg">'+[['imp','in · lb'],['met','cm · kg'],['both','both']].map(function(u){ return '<button type="button" data-qu="'+u[0]+'" class="'+(u[0]===mode?'on':'')+'">'+u[1]+'</button>'; }).join('')+'</div></div>'+
         (ed?'<div class="alert"><span>Editing. Your first version is always kept.</span></div>':
           '<div class="sumrow" style="align-items:center"><span class="badge '+(vw===0?'b-pause':'b-act')+'"><span>Version</span> '+V.n+(vw===0?' · <span>original</span>':'')+'</span><span class="tsub">'+V.date+' · <span>signed</span> <b>'+V.ini+'</b></span></div>'+
@@ -4741,7 +4796,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     }
     if(A.focus){
       var f=FOC[A.focus], list=P.querySelector('.plist');
-      if(f&&f.length>1&&list){ var rows=[].filter.call(list.children,function(e){ return e.classList.contains('prow'); }); [].slice.call(list.children).forEach(function(e){ if(e!==rows[f[1]]) e.remove(); }); }
+      if(f&&f.length>1&&list){ var rows=[].filter.call(list.children,function(e){ return e.classList.contains('prow'); }); if(A.focus==='weight'){ var wcd=list.querySelector('[data-wcard]'); if(wcd) rows=[wcd]; f=[f[0],0]; } [].slice.call(list.children).forEach(function(e){ if(e!==rows[f[1]]) e.remove(); }); }
       var nm=A.focus==='quest'?{n:'Questionnaire'}:(A.ringAll||[]).filter(function(x){ return x.k===A.focus; })[0];
       var hd=document.createElement('div'); hd.className='focushead'; hd.innerHTML='<b>'+(nm?nm.n:'')+'</b><button class="a-icon" id="focX" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
       P.insertBefore(hd,P.firstChild); $('#focX').onclick=function(){ A.focus=null; renderApp(); };
@@ -5197,6 +5252,26 @@ var D={
 "Your answers help us plan your meals.":["Ձեր պատասխանները օգնում են կազմել ձեր սննդակարգը։", "Ваши ответы помогают составить ваше питание.", "Tus respuestas nos ayudan a planear tus comidas."],
 "Edit the questionnaire":["Փոխել հարցաշարը", "Изменить анкету", "Editar el cuestionario"],
 "Saved ✓":["Պահպանված է ✓", "Сохранено ✓", "Guardado ✓"],
+"Weight history":["Քաշի պատմություն", "История веса", "Historial de peso"],
+"Add weight":["Ավելացնել քաշ", "Добавить вес", "Añadir peso"],
+"Edit weight":["Փոխել քաշը", "Изменить вес", "Editar peso"],
+"Next weigh-in in":["Հաջորդ կշռումը՝", "Следующее взвешивание через", "Próximo pesaje en"],
+"Time for this week’s weigh-in":["Ժամանակն է այս շաբաթվա կշռման", "Пора взвеситься на этой неделе", "Es hora del pesaje de esta semana"],
+"Total change":["Ընդհանուր փոփոխություն", "Всего изменилось", "Cambio total"],
+"To goal":["Մինչև նպատակ", "До цели", "Hasta la meta"],
+"Average per week":["Միջինը շաբաթական", "В среднем за неделю", "Promedio por semana"],
+"History":["Պատմություն", "История", "Historial"],
+"start":["սկիզբ", "начало", "inicio"],
+"Weigh yourself once a week, on the same day, in the morning before breakfast.":["Կշռվեք շաբաթը մեկ անգամ, նույն օրը, առավոտյան՝ նախաճաշից առաջ։", "Взвешивайтесь раз в неделю, в один и тот же день, утром до завтрака.", "Pésate una vez por semana, el mismo día, por la mañana antes de desayunar."],
+"Small ups and downs (water, salt, cycle) are normal — look at the line over weeks.":["Փոքր բարձրացումներն ու իջեցումները (ջուր, աղ, ցիկլ) նորմալ են. նայեք գծին շաբաթների ընթացքում։", "Небольшие колебания (вода, соль, цикл) — это нормально, смотрите на линию за недели.", "Las pequeñas subidas y bajadas (agua, sal, ciclo) son normales: mira la línea a lo largo de semanas."],
+"Weigh yourself once a week, on the same day, in the morning. Your history will appear here.":["Կշռվեք շաբաթը մեկ անգամ, նույն օրը, առավոտյան։ Ձեր պատմությունը կերևա այստեղ։", "Взвешивайтесь раз в неделю, в один день, утром. Здесь появится ваша история.", "Pésate una vez por semana, el mismo día, por la mañana. Aquí aparecerá tu historial."],
+"Weight (lbs)":["Քաշ (ֆունտ)", "Вес (фунты)", "Peso (lb)"],
+"Weight (kg)":["Քաշ (կգ)", "Вес (кг)", "Peso (kg)"],
+"Delete this entry":["Ջնջել այս գրառումը", "Удалить эту запись", "Borrar este registro"],
+"Please enter a date (not in the future) and a real weight.":["Նշեք ամսաթիվը (ոչ ապագայի) և իրական քաշը։", "Укажите дату (не в будущем) и реальный вес.", "Indica una fecha (no futura) y un peso real."],
+"Weight updated ✓":["Քաշը թարմացվեց ✓", "Вес обновлён ✓", "Peso actualizado ✓"],
+"Weight saved ✓":["Քաշը պահպանվեց ✓", "Вес сохранён ✓", "Peso guardado ✓"],
+"Entry deleted":["Գրառումը ջնջվեց", "Запись удалена", "Registro borrado"],
 "Who is the plan for?":["Ո՞ւմ համար է ծրագիրը", "Для кого план?", "¿Para quién es el plan?"],
 "Me":["Ինձ համար", "Для меня", "Para mí"],
 "Mother":["Մայր", "Мама", "Madre"],
