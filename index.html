@@ -895,6 +895,17 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:10px}
 .a-btn{min-height:44px;border-radius:12px;border:0;background:var(--sand);color:var(--ink);font:800 14px var(--body);cursor:pointer;padding:0 6px}
 .a-btn.primary{background:var(--green-btn);color:#fff}
+.a-namerow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.a-call{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#1F8075;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(31,128,117,.35);flex:0 0 auto}
+.a-call:focus-visible{outline:3px solid #1F8075;outline-offset:3px}
+dialog.call-dlg{border:0;padding:0 0 16px;border-radius:24px;width:min(94vw,420px);background:#FFFCF8;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
+dialog.call-dlg::backdrop{background:rgba(20,30,28,.5)}
+.call-top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 6px 20px}.call-top h2{margin:0;font-size:20px}
+.call-x{width:44px;height:44px;border-radius:50%;border:1.5px solid #E4DDD3;background:#fff;font-size:24px;color:var(--ink);cursor:pointer}
+.call-g{margin:8px 14px 0;padding:14px;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px #EDE6DC;display:flex;flex-direction:column;gap:10px}
+.call-g:nth-of-type(3){background:#EEF7F4}
+.call-h{display:flex;gap:10px;align-items:center}.call-ic{font-size:26px}.call-h b{display:block;font-size:16px;color:var(--ink)}.call-h small{font-size:13px;color:#4F5D59}
+.call-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.call-b .btn{min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .med-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.med-times:empty{display:none}.med-times .f:only-child{grid-column:1/-1}
 .pf-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pf-full{grid-column:1/-1;display:grid}
 @media (max-width:420px){.pf-g{grid-template-columns:1fr!important}}
@@ -2264,7 +2275,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     </div>
 
     <div class="a-bio">
-      <div style="font-weight:800;font-size:17px;color:var(--ink)"><button type="button" class="a-who" id="aWho" aria-haspopup="dialog" aria-label="Switch profile: me or a family member"><span id="aName">Anna Petrosyan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button> <span class="badge b-act" style="font-size:11px;padding:3px 8px;vertical-align:2px">Member</span></div>
+      <div class="a-namerow" style="font-weight:800;font-size:17px;color:var(--ink)"><button type="button" class="a-who" id="aWho" aria-haspopup="dialog" aria-label="Switch profile: me or a family member"><span id="aName">Anna Petrosyan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button> <span class="badge b-act" style="font-size:11px;padding:3px 8px;vertical-align:2px">Member</span><button type="button" class="a-call" id="aContactBtn" aria-haspopup="dialog" aria-label="Contact us: call or text"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button></div>
       <div style="color:var(--muted);font-size:14px" id="aBio"><span>Lose weight · 4 weeks · Day 16 · 1,700 kcal/day</span></div>
     </div>
 
@@ -2282,9 +2293,9 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
 
     <div class="a-btns">
       <button class="a-btn primary" id="aLogBtn">Questionnaire</button>
-      <button class="a-btn" id="aMeBtn">👤 My details</button>
+      <button class="a-btn" id="aFamBtn">👨‍👩‍👧 Family</button>
       <button class="a-btn" id="aShareBtn">Settings</button>
-      <button class="a-btn" id="aContactBtn">Contact us</button>
+      <button class="a-btn" id="aMeBtn" hidden>👤 My details</button>
     </div>
 
     <div class="pf-join" id="aJoinApp" hidden></div>
@@ -4755,7 +4766,15 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   $('#mForm').addEventListener('submit',function(e){ e.preventDefault(); var cm=U.len==='cm'; var ent={}; $$('#mFields input').forEach(function(inp){ var v=parseFloat(inp.value); if(v>0){ var m=BODY[+inp.dataset.mi]; m.v=Math.round((cm?v/2.54:v)*10)/10; m.d=Math.round((m.v-m.s)*10)/10; ent[m.k]=m.v; } }); if(typeof MB!=='undefined'&&MB.user&&Object.keys(ent).length){ /* real customer: keep the history in myapri-body (synced) so the card shows their own numbers */ var bx=null; try{ bx=JSON.parse(localStorage.getItem('myapri-body')||'null'); }catch(x){} if(!bx||!bx.hist) bx={start:{},cur:{},hist:[]}; Object.keys(ent).forEach(function(k){ if(bx.start[k]==null) bx.start[k]=ent[k]; bx.cur[k]=ent[k]; }); bx.hist.push({d:new Date().toISOString().slice(0,10),v:Object.assign({},ent)}); A.bm=bx; bmSave(); if(typeof mbSave==='function') mbSave(); } $('#mSheet').hidden=true; A.tab='progress'; renderApp(); toast('Measurements saved'); });
   $('#aShareBtn').onclick=function(){ openHab('settings'); };
   $('#aMeBtn').onclick=function(){ openHab('me'); }; pfJoin();
-  $('#aContactBtn').onclick=function(){ toast('Call us: (515) 522-5555'); };
+  $('#aFamBtn').onclick=function(){ location.hash='family'; };
+  /* contact: phone icon next to the name → call or text the office or the driver line (Armen 2026-12-12) */
+  $('#aContactBtn').onclick=function(){ var d=document.getElementById('callDlg'); if(!d){ d=document.createElement('dialog'); d.id='callDlg'; d.className='call-dlg'; d.setAttribute('aria-labelledby','callH');
+      var row=function(ic,t1,t2,num,lbl){ return '<div class="call-g"><div class="call-h"><span class="call-ic" aria-hidden="true">'+ic+'</span><span><b>'+t1+'</b><small>'+t2+'</small></span></div><div class="call-b"><a class="btn btn-green" href="tel:'+num+'"><span>📞</span> <span>Call</span></a><a class="btn btn-line" href="sms:'+num+'"><span>💬</span> <span>Text</span></a></div></div>'; };
+      d.innerHTML='<div class="call-top"><h2 id="callH">Contact us</h2><button type="button" class="call-x" aria-label="Close">×</button></div>'+
+        row('🏢','<span>Office</span>','<span>Orders, payments, your plan</span> · <span class="num">(515) 522-5555</span>','+15155225555')+
+        row('🚚','<span>My driver</span>','<span>Today’s delivery</span> · <span class="num">(888) 528-1312</span>','+18885281312');
+      document.body.appendChild(d); d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('.call-x')) d.close(); }); }
+    if(d.showModal) d.showModal(); else d.setAttribute('open',''); var f=d.querySelector('a'); if(f) f.focus(); };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#aSheet').hidden) closeSheet(); });
 
   paintUnits();
@@ -5159,6 +5178,13 @@ var D={
 "Your answers help us plan your meals.":["Ձեր պատասխանները օգնում են կազմել ձեր սննդակարգը։", "Ваши ответы помогают составить ваше питание.", "Tus respuestas nos ayudan a planear tus comidas."],
 "Edit the questionnaire":["Փոխել հարցաշարը", "Изменить анкету", "Editar el cuestionario"],
 "Saved ✓":["Պահպանված է ✓", "Сохранено ✓", "Guardado ✓"],
+"👨‍👩‍👧 Family":["👨‍👩‍👧 Ընտանիք", "👨‍👩‍👧 Семья", "👨‍👩‍👧 Familia"],
+"Office":["Գրասենյակ", "Офис", "Oficina"],
+"Orders, payments, your plan":["Պատվերներ, վճարումներ, ձեր ծրագիրը", "Заказы, оплата, ваш план", "Pedidos, pagos, tu plan"],
+"My driver":["Իմ վարորդը", "Мой водитель", "Mi repartidor"],
+"Today’s delivery":["Այսօրվա առաքումը", "Сегодняшняя доставка", "La entrega de hoy"],
+"Call":["Զանգել", "Позвонить", "Llamar"],
+"Text":["SMS", "SMS", "SMS"],
 "These are your own details. To add or change a family member, use Family at the top of the page.":["Սրանք ձեր սեփական տվյալներն են։ Ընտանիքի անդամ ավելացնելու կամ փոխելու համար օգտվեք էջի վերևի «Ընտանիք» հատվածից։", "Это ваши собственные данные. Чтобы добавить или изменить члена семьи, используйте «Семья» вверху страницы.", "Estos son tus propios datos. Para añadir o cambiar a un familiar, usa Familia arriba de la página."],
 "Forgot your password?":["Մոռացե՞լ եք գաղտնաբառը", "Забыли пароль?", "¿Olvidaste tu contraseña?"],
 "We will email you a link to set a new password.":["Մենք ձեզ նամակով կուղարկենք հղում՝ նոր գաղտնաբառ դնելու համար։", "Мы отправим вам ссылку для нового пароля.", "Te enviaremos un enlace para crear una nueva contraseña."],
