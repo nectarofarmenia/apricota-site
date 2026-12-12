@@ -1830,6 +1830,13 @@ footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:c
 @keyframes plR{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.18) translate(-6px,6px);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.pl-deco i,.pl-deco b,.pl-deco u{animation:none}}
 
+/* tablets and laptops (Armen's iPad 2026-12-12: the clock slid down under the bottom bar and the kcal tag went off the edge):
+   the clock sits at the top of the hero next to the headline and is never taller than the screen allows */
+@media (min-width:700px) and (max-width:1400px){
+ .hero{align-items:flex-start!important}
+ .hero>.hero-art{align-self:flex-start;margin-top:12px;max-width:min(440px,calc(100vh - 250px))!important}
+ .hero-art .stage .kcal-tag{right:14px!important;transform:translateZ(60px)}
+}
 /* phone: the day clock leads the home page, with the headline and order button right under it on the same screen */
 @media (max-width:699px){
  .hero{flex-direction:column;padding-top:8px!important;gap:14px!important}
