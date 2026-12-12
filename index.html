@@ -470,7 +470,9 @@ html:root .hero .stats>div:first-child{background:var(--green-btn)!important;box
 <title>Apricota — Healthy Meal Delivery in Los Angeles</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;0,9..144,900;1,9..144,600&family=Manrope:wght@400;500;600;700;800&family=Nunito:wght@900&family=Noto+Sans+Armenian:wght@400;500;700;800&family=Noto+Serif+Armenian:wght@700;900&display=swap">
+<!-- fonts load without blocking the first paint (speed step 2, 2026-12-11); text shows at once in the fallback font, then swaps -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;0,9..144,900;1,9..144,600&family=Manrope:wght@400;500;600;700;800&family=Nunito:wght@900&family=Noto+Sans+Armenian:wght@400;500;700;800&family=Noto+Serif+Armenian:wght@700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;0,9..144,900;1,9..144,600&family=Manrope:wght@400;500;600;700;800&family=Nunito:wght@900&family=Noto+Sans+Armenian:wght@400;500;700;800&family=Noto+Serif+Armenian:wght@700;900&display=swap"></noscript>
 <style>
 /* Layout: green brand bands top & bottom, cream body, white cards; one page per hash route. Single brand look by design. */
 :root{
