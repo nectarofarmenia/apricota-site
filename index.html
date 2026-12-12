@@ -895,6 +895,14 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:10px}
 .a-btn{min-height:44px;border-radius:12px;border:0;background:var(--sand);color:var(--ink);font:800 14px var(--body);cursor:pointer;padding:0 6px}
 .a-btn.primary{background:var(--green-btn);color:#fff}
+.who-box{background:#fff;border-radius:22px;padding:16px;box-shadow:0 2px 10px rgba(60,40,20,.08);margin:12px 0 16px;display:flex;flex-direction:column;gap:10px}
+.who-box h2{margin:0;font-size:20px;color:var(--ink)}
+.who-ch{display:flex;flex-wrap:wrap;gap:8px}
+.who-c{min-height:46px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DDD3;background:#fff;color:var(--ink);font:800 15px var(--body,inherit);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.who-c.me{flex-basis:100%;justify-content:center;background:#EEF7F4;border-color:#BFE1D9}
+.who-c.on{background:#1F8075;border-color:#1F8075;color:#fff}
+.who-c:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
+.who-n{margin:0;padding:10px 12px;border-radius:14px;background:#FFF1E8;color:#7A3B1D;font-size:14px;font-weight:700}
 .a-namerow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .a-call{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#1F8075;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(31,128,117,.35);flex:0 0 auto}
 .a-call:focus-visible{outline:3px solid #1F8075;outline-offset:3px}
@@ -2747,6 +2755,8 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   }
   function qzBuild(){
     var pg=$('#qPage'); if(!pg) return;
+    if(!QZ.who&&(QZ.sent||QZ.goal||QZ.weight)) QZ.who='me';
+    if(!QZ.who){ pg.innerHTML='<div class="qp-head"><a href="#home" style="font-weight:800;text-decoration:none">← Back to home</a><h1>Questionnaire</h1></div>'+whoBox(''); return; }
     pg.innerHTML='<div class="qp-head"><a href="#home" style="font-weight:800;text-decoration:none">← Back to home</a><p class="eyebrow">Step 2 of 3 · Questionnaire</p><h1>Questionnaire</h1><p>Answer in any order. Your answers are saved as you go.</p></div>'+
       QS.map(qzCard).join('')+
       '<div class="qbar"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span class="qcnt" id="qCnt"></span><div class="bar"><i id="qBar2" style="width:0"></i></div></div><button type="button" class="btn btn-green" id="qSend">Send questionnaire</button></div>';
@@ -2830,20 +2840,27 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     '<p class="fp-note"><span>You can choose a plan later. It’s not required.</span></p></div>'; }
   function igInvite(){ return '<a class="ig-inv" href="'+IG_URL+'" target="_blank" rel="noopener"><span class="ig-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></span><span><b><span>Follow us on Instagram</span></b><small><span>Our programs, menu and all the details are on our page.</span></small></span></a>'; }
   function stAcct(){ try{ return JSON.parse(localStorage.getItem('myapri-acct')||'null'); }catch(x){ return null; } }
+  /* who is the plan for — asked before the questionnaire (Armen 2026-12-12): me or a family member */
+  var WHO=[['me','🙋 Me'],['0','👩 Mother'],['1','👨 Father'],['2','👦 Son'],['3','👧 Daughter'],['4','💑 Spouse'],['5','👤 Other']];
+  function whoBox(cur){ var fam=cur&&cur!=='me', nm=fam?(WHO.filter(function(w){ return w[0]===cur; })[0]||['',''])[1].replace(/^\S+\s/,''):'';
+    return '<div class="who-box"><h2 id="whoH">Who is the plan for?</h2><div class="who-ch" role="group" aria-labelledby="whoH">'+WHO.map(function(w){ return '<button type="button" class="who-c'+(w[0]==='me'?' me':'')+(cur===w[0]?' on':'')+'" data-stwho="'+w[0]+'" aria-pressed="'+(cur===w[0])+'"><span>'+w[1].split(' ')[0]+'</span> <span>'+w[1].replace(/^\S+\s/,'')+'</span></button>'; }).join('')+'</div>'+
+      (fam?'<p class="who-n"><span>You pay and keep the receipts, so first you need your own account. Next you fill in the details and the questionnaire for your family member.</span></p>':'')+'</div>'; }
+  function famGo(rel){ try{ sessionStorage.setItem('apri-fam-rel',rel); }catch(x){} location.hash='family'; }
   function stRender(){
     var pg=$('#stPage'); if(!pg) return; var h, ac=stAcct();
     if(ac){
-      h='<div class="qp-head"><h1>Start your plan</h1><p class="tiny" style="font-size:14px;margin-top:6px"><span>Signed in as</span> <b style="color:var(--ink)">'+qzEsc(ac.name)+'</b> · <button type="button" class="lnk" id="stOut" style="padding:0">Log out</button></p></div><button type="button" class="btn btn-green" id="stGo" style="width:100%;min-height:54px">Go to questionnaire</button>';
+      h='<div class="qp-head"><h1>Start your plan</h1><p class="tiny" style="font-size:14px;margin-top:6px"><span>Signed in as</span> <b style="color:var(--ink)">'+qzEsc(ac.name)+'</b> · <button type="button" class="lnk" id="stOut" style="padding:0">Log out</button></p></div>'+whoBox(STF.who)+(STF.who?'<button type="button" class="btn btn-green" id="stGo" style="width:100%;min-height:54px">'+(STF.who==='me'?'Go to questionnaire':'Continue')+'</button>':'');
     } else {
       var A=STF.a, fl=function(id,lab,type,ph,ac){ return '<label class="f"><span>'+lab+'</span><input id="'+id+'" type="'+type+'"'+(ph?' placeholder="'+ph+'"':'')+(ac?' autocomplete="'+ac+'"':'')+' value="'+qzEsc(A[id]||'')+'"'+(type==='password'?' style="padding-right:52px"':'')+'>'+(type==='password'?'<button type="button" class="pweye" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eo" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="eo" cx="12" cy="12" r="3"/><path class="ec" d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>':'')+'</label>'; };
-      h='<div class="qp-head"><p class="eyebrow">Step 1 of 3 · Create your account</p><h1>Create your account</h1></div>'+fpCard()+
+      h='<div class="qp-head"><p class="eyebrow">Step 1 of 3 · Create your account</p><h1>Create your account</h1></div>'+whoBox(STF.who)+(STF.who?fpCard()+
         '<form class="qq" id="stForm" novalidate><div class="qf" style="grid-template-columns:1fr">'+
         fl('stName','Full name','text','','name')+fl('stEmail','Email','email','you@email.com','email')+fl('stPhone','Phone','tel','(555) 000-0000','tel')+fl('stPw','Password','password','At least 6 characters','new-password')+fl('stPw2','Confirm password','password','','new-password')+
-        '</div>'+mbConsentBox('stOk')+mbSmsBox('stSms')+'<p class="qerr" id="stErr"'+(STF.err?'':' hidden')+'>'+STF.err+'</p><button class="btn btn-green" style="width:100%;min-height:54px">Create account and continue</button><p class="tiny" style="text-align:center;font-size:14px"><span>Already have an account?</span> <a href="#my-apri" data-mbm="in2" style="font-weight:800">Log in</a></p></form>';
+        '</div>'+mbConsentBox('stOk')+mbSmsBox('stSms')+'<p class="qerr" id="stErr"'+(STF.err?'':' hidden')+'>'+STF.err+'</p><button class="btn btn-green" style="width:100%;min-height:54px">Create account and continue</button><p class="tiny" style="text-align:center;font-size:14px"><span>Already have an account?</span> <a href="#my-apri" data-mbm="in2" style="font-weight:800">Log in</a></p></form>':'');
     }
     pg.innerHTML=h;
   }
   (function(){ var pg=$('#stPage'); if(!pg) return;
+    window.addEventListener('click',function(e){ var qw=e.target.closest&&e.target.closest('#qPage [data-stwho]'); if(qw){ var v=qw.dataset.stwho; if(v==='me'){ QZ.who='me'; qzSave(); qzBuild(); window.scrollTo(0,0); } else famGo(v); return; } },true);
     window.addEventListener('click',function(e){
       if(!e.target.closest||!e.target.closest('#stPage')) return;
       var pmb=e.target.closest('.pm'); if(pmb){ e.stopPropagation(); try{ setPeople(S.people+(+pmb.dataset.p)); }catch(x){ S.people=Math.max(1,Math.min(10,S.people+(+pmb.dataset.p))); } stRender(); return; }
@@ -2851,7 +2868,8 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
       var l=e.target.closest('[data-st-len]'); if(l){ S.len=+l.dataset.stLen; try{ renderOrder(); }catch(x){} stRender(); return; }
       var eye=e.target.closest('.pweye'); if(eye){ var inp=eye.parentNode.querySelector('input'), show=inp.type==='password'; inp.type=show?'text':'password'; eye.classList.toggle('on',show); eye.setAttribute('aria-pressed',show); eye.setAttribute('aria-label',show?'Hide password':'Show password'); inp.focus(); return; }
       if(e.target.closest('#stOut')){ try{ localStorage.removeItem('myapri-acct'); }catch(x){} stRender(); return; }
-      if(e.target.closest('#stGo')){ if(!document.querySelector('#qPage .qq')) qzBuild(); location.hash='quiz'; return; }
+      var wb=e.target.closest('[data-stwho]'); if(wb){ STF.who=wb.dataset.stwho; stRender(); setTimeout(function(){ var f=document.querySelector('#stPage [data-stwho="'+STF.who+'"]'); if(f) f.focus(); },0); return; }
+      if(e.target.closest('#stGo')){ if(STF.who&&STF.who!=='me'){ famGo(STF.who); return; } QZ.who='me'; qzSave(); if(!document.querySelector('#qPage .qq')) qzBuild(); location.hash='quiz'; return; }
       if(e.target.closest('#stNext')&&stAcct()){ if(!QZ.goal){ QZ.goal = S.type===0 ? 'Lose weight' : 'Eat healthier'; qzSave(); } if(document.querySelector('#qPage .qq')) qzApply(); else qzBuild(); location.hash='quiz'; return; }
       if(e.target.closest('#stNext')){ STF.step=2; STF.err=''; stRender(); window.scrollTo(0,0); return; }
       if(e.target.closest('#stBack')){ STF.step=1; stRender(); window.scrollTo(0,0); }
@@ -2870,8 +2888,9 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
       var parts=STF.a.stName.split(/\s+/);
       if(!QZ.first) QZ.first=parts[0]; if(!QZ.last&&parts.length>1) QZ.last=parts.slice(1).join(' ');
       if(!QZ.email) QZ.email=STF.a.stEmail; if(!QZ.phone) QZ.phone=STF.a.stPhone;
+      var fw=STF.who&&STF.who!=='me'; if(!fw) QZ.who='me';
       qzSave(); qzBuild(); STF.err=''; STF.a={}; stRender();
-      location.hash='quiz';
+      if(fw){ famGo(STF.who); return; } location.hash='quiz';
     }
     stRender();
   })();
@@ -4941,7 +4960,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     Object.keys(v).forEach(function(k){ QZ[k]=v[k]; }); if(!QZ.state) QZ.state='CA'; qzSave();
     try{ var a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; a.name=v.first+' '+v.last; a.phone=v.phone; localStorage.setItem('myapri-acct',JSON.stringify(a)); }catch(e){} pfJoin(); return true; }
   function pfJoin(){ var b=document.getElementById('aJoinApp'); if(!b) return; var off=QZ.app==='no'; b.hidden=!off; if(off&&!b.firstChild) b.innerHTML='<div><b>Track your own health too — free</b><span>Weight, water, meals and reminders, with a meal plan made for you.</span></div><button type="button" class="btn btn-green" data-pfapp="1">Start now</button>'; }
-  function pfStartApp(){ QZ.app='yes'; qzSave(); pfJoin(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; }
+  function pfStartApp(){ QZ.app='yes'; QZ.who='me'; qzSave(); pfJoin(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; }
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-pfapp]')){ var hs=document.getElementById('habSheet'); if(hs) hs.hidden=true; pfStartApp(); } });
   function pfShort(){ var g=document.getElementById('pfGate'); if(!g){ g=document.createElement('div'); g.id='pfGate'; g.className='mb-gate'; document.body.appendChild(g); }
     g.innerHTML='<div class="mb-card" role="dialog" aria-modal="true" aria-labelledby="pfH"><h1 id="pfH">Your details</h1><p class="tiny" style="font-size:15px;margin:0">For your orders and delivery.</p><form id="pfShortF" class="qq" novalidate>'+pfFields('pfw')+'<button class="btn btn-green">Save</button></form><p class="tiny mb-sw"><button type="button" class="lnk" data-pfapp="1">I want to use the app instead</button></p></div>';
@@ -4982,7 +5001,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   function mbBusy(f,on){ var b=f.querySelector('.btn'); if(b){ b.disabled=on; } }
   document.addEventListener('click',function(e){ var b;
     /* the eye button on password fields is handled by the site-wide handler (addEyes) */
-    if((b=e.target.closest('[data-mbw]'))){ MB.welcome=null; var gg=document.getElementById('mbGate'); if(gg) gg.remove(); if(b.dataset.mbw==='short'){ pfShort(); return; } if(b.dataset.mbw==='quiz'){ QZ.app='yes'; qzSave(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; } return; }
+    if((b=e.target.closest('[data-mbw]'))){ MB.welcome=null; var gg=document.getElementById('mbGate'); if(gg) gg.remove(); if(b.dataset.mbw==='short'){ pfShort(); return; } if(b.dataset.mbw==='quiz'){ QZ.app='yes'; QZ.who='me'; qzSave(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; } return; }
     if((b=e.target.closest('[data-mblang]'))){ if(window.apSetLang) window.apSetLang(b.dataset.mblang); mbGate(); return; }
     if((b=e.target.closest('[data-mbx]'))){ MB.offer=false; MB.force=false; MB.mode='in'; MB.err=''; MB.msg=''; MB.acts=0; MB.t0=Date.now(); mbGate(); return; }
     if((b=e.target.closest('[data-mbjoin]'))){ if(!MB.user){ MB.force=true; MB.mode='up'; MB.err=''; MB.msg=''; } setTimeout(mbGate,0); return; }
@@ -5178,6 +5197,15 @@ var D={
 "Your answers help us plan your meals.":["Ձեր պատասխանները օգնում են կազմել ձեր սննդակարգը։", "Ваши ответы помогают составить ваше питание.", "Tus respuestas nos ayudan a planear tus comidas."],
 "Edit the questionnaire":["Փոխել հարցաշարը", "Изменить анкету", "Editar el cuestionario"],
 "Saved ✓":["Պահպանված է ✓", "Сохранено ✓", "Guardado ✓"],
+"Who is the plan for?":["Ո՞ւմ համար է ծրագիրը", "Для кого план?", "¿Para quién es el plan?"],
+"Me":["Ինձ համար", "Для меня", "Para mí"],
+"Mother":["Մայր", "Мама", "Madre"],
+"Father":["Հայր", "Папа", "Padre"],
+"Son":["Որդի", "Сын", "Hijo"],
+"Daughter":["Դուստր", "Дочь", "Hija"],
+"Spouse":["Ամուսին / կին", "Супруг(а)", "Pareja"],
+"Continue":["Շարունակել", "Продолжить", "Continuar"],
+"You pay and keep the receipts, so first you need your own account. Next you fill in the details and the questionnaire for your family member.":["Վճարում եք դուք և անդորրագրերը մնում են ձեզ մոտ, դրա համար նախ պետք է ձեր հաշիվը։ Հետո կլրացնեք ընտանիքի անդամի տվյալները և հարցաշարը։", "Платите вы, и чеки остаются у вас, поэтому сначала нужен ваш аккаунт. Затем вы заполните данные и анкету члена семьи.", "Tú pagas y guardas los recibos, así que primero necesitas tu propia cuenta. Luego llenas los datos y el cuestionario de tu familiar."],
 "👨‍👩‍👧 Family":["👨‍👩‍👧 Ընտանիք", "👨‍👩‍👧 Семья", "👨‍👩‍👧 Familia"],
 "Office":["Գրասենյակ", "Офис", "Oficina"],
 "Orders, payments, your plan":["Պատվերներ, վճարումներ, ձեր ծրագիրը", "Заказы, оплата, ваш план", "Pedidos, pagos, tu plan"],
@@ -6983,7 +7011,7 @@ setLang(saved);
     if(!S.list.length&&!S.dberr&&S.loaded&&!S.auto){ S.auto=1; S.form=true; } /* has a page, no family yet → straight to adding (Armen 2026-12-12) */
     if(S.form){ var R=rels();
       h+=steps(0)+'<form class="fam-card fam-f" id="famF" novalidate><h2>'+esc(t('add').replace('+ ',''))+'</h2>'+
-        '<label>'+esc(t('rel'))+'<select id="famRel">'+R.map(function(x,i){ return '<option value="'+i+'">'+esc(x)+'</option>'; }).join('')+'</select></label>'+
+        '<label>'+esc(t('rel'))+'<select id="famRel">'+R.map(function(x,i){ return '<option value="'+i+'"'+(S.rel===i?' selected':'')+'>'+esc(x)+'</option>'; }).join('')+'</select></label>'+
         '<label class="chk"><input type="checkbox" id="famKid"> <span>'+esc(t('child'))+'</span></label><p class="fam-note" id="famKidN" hidden>'+esc(t('childNote'))+'</p>'+
         '<label>'+esc(t('name'))+'<input type="text" id="famName" autocomplete="off"></label>'+
         '<label id="famPhL">'+esc(t('phone'))+'<input type="tel" id="famPh" inputmode="tel" autocomplete="off"></label>'+
@@ -7070,7 +7098,7 @@ setLang(saved);
       if(!me()){ var m=document.createElement('div'); m.className='fam-pg'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','invH');
         m.innerHTML='<div class="fam-w"><div class="fam-card"><h1 id="invH" style="margin:0;font-size:24px">'+esc(t('invT'))+'</h1><p class="fam-note">'+esc(t('invB'))+'</p><button type="button" class="btn btn-green">'+esc(t('invGo'))+'</button></div></div>'; document.body.appendChild(m); var bb=m.querySelector('button'); bb.onclick=function(){ m.remove(); var j=document.querySelector('[data-mbjoin]'); if(j) j.click(); }; bb.focus(); }
       return; }
-    if(h==='#family'){ open(); } else if(!pg.hidden){ pg.hidden=true; document.body.style.overflow=''; }
+    if(h==='#family'){ var fr=null; try{ fr=sessionStorage.getItem('apri-fam-rel'); sessionStorage.removeItem('apri-fam-rel'); }catch(e){} if(fr!=null&&fr!==''){ S.form=true; S.err=''; S.rel=+fr; S.q=null; } open(); } else if(!pg.hidden){ pg.hidden=true; document.body.style.overflow=''; }
   }
   window.addEventListener('hashchange',route); setTimeout(route,400);
   /* a recipient with their own account never sees payments */
