@@ -3832,7 +3832,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     setTimeout(function(){ var b=document.getElementById('rcClose'); if(b) b.focus({preventScroll:true}); },1300);
   }
   function payDone(m){ var zl=m==='zelle'; $('#okH').textContent= zl?'Thank you! Order received.':'Thank you! Payment received.'; $('#okText').innerHTML=(zl?'<span>We will check your Zelle payment, then confirm your start day.</span>':'<span>Paid. Our team will confirm your start day soon.</span>')+(QZ.startd?' <span>Requested:</span> <b class="num">'+fmtD(QZ.startd)+'</b>':'');
-    var p=PLANS[S.len]||PLANS[0], O=admOrders(); var _id=Date.now(); O.push({id:_id,no:'APR-'+String(_id).slice(-6),name:((QZ.first||'')+' '+(QZ.last||'')).trim()||'Customer',prog:TYPES[S.type]+' · '+p.label+(S.people>1?' × '+S.people:''),days:p.days,total:$('#sumTotal').textContent,req:QZ.startd||'',status:'pending',start:'',city:$('#oCity').value.trim()||QZ.city||'',phone:$('#oPhone').value.trim()||QZ.phone||'',street:$('#oAddr').value.trim()||QZ.street||'',zip:$('#oZip').value.trim()||QZ.zip||'',code:$('#oCode').value.trim(),note:$('#oNote').value.trim(),at:axIso(new Date()),pay:zl?'zelle':'card',paid:!zl,from:zl?$('#zFrom').value.trim():'',ref:zl?$('#zRef').value.trim():''}); admSave(O); admPaint(); try{ showReceipt(O[O.length-1]); }catch(x){} $('#okBox').hidden=false; var pb=$('#placeBtn'); pb.innerHTML= zl?'<span>Order sent ✓</span>':'<span>Paid ✓</span>'; pb.disabled=true; $('#payErr').hidden=true; setTimeout(function(){ $('#okBox').scrollIntoView({behavior:'smooth',block:'center'}); },50); }
+    var p=PLANS[S.len]||PLANS[0], O=admOrders(); var _id=Date.now(); O.push({id:_id,for:(window.APRI_FOR||null),no:'APR-'+String(_id).slice(-6),name:((QZ.first||'')+' '+(QZ.last||'')).trim()||'Customer',prog:TYPES[S.type]+' · '+p.label+(S.people>1?' × '+S.people:''),days:p.days,total:$('#sumTotal').textContent,req:QZ.startd||'',status:'pending',start:'',city:$('#oCity').value.trim()||QZ.city||'',phone:$('#oPhone').value.trim()||QZ.phone||'',street:$('#oAddr').value.trim()||QZ.street||'',zip:$('#oZip').value.trim()||QZ.zip||'',code:$('#oCode').value.trim(),note:$('#oNote').value.trim(),at:axIso(new Date()),pay:zl?'zelle':'card',paid:!zl,from:zl?$('#zFrom').value.trim():'',ref:zl?$('#zRef').value.trim():''}); admSave(O); admPaint(); try{ showReceipt(O[O.length-1]); }catch(x){} $('#okBox').hidden=false; var pb=$('#placeBtn'); pb.innerHTML= zl?'<span>Order sent ✓</span>':'<span>Paid ✓</span>'; pb.disabled=true; $('#payErr').hidden=true; setTimeout(function(){ $('#okBox').scrollIntoView({behavior:'smooth',block:'center'}); },50); }
   function payGate(){ if(!QZ.sent&&!A.qOk&&A.qv&&A.qv.length){ var e=document.getElementById('oQErr'); if(e) e.hidden=false; document.getElementById('oQ').scrollIntoView({behavior:'smooth',block:'center'}); return false; } return true; }
   var PM='zelle';
   function payLabel(){ var pb=$('#placeBtn'); if(pb.disabled) return; pb.innerHTML='<span>'+(PM==='zelle'?'I sent the Zelle payment':'Pay')+'</span>&nbsp;·&nbsp;<span class="num" id="payAmt">'+$('#sumTotal').textContent+'</span>'; var z=$('#zAmt'); if(z) z.textContent=$('#sumTotal').textContent; }
@@ -4769,6 +4769,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   /* ===== my Apricota account — real sign-in (email + password) and the customer's page saved in the database
      (table apri_member). The admin and Apricota managers read it to plan the customer's meals. ===== */
   var MB={sb:null,user:null,row:null,ready:false,t:null,last:'',log:{},wlog:[],day:'',hash:location.hash||'',err:'',mode:'in',msg:'',busy:false,need:false};
+  /* small read-only bridge for the Family page (separate script at the end) */ window.APRI_MB={client:function(cb){ mbClient(cb); },user:function(){ return MB.user; },zips:function(){ try{ return apZips(); }catch(e){ return []; } }};
   var MB_URL='https://oddqwjvqqvoeqdrnasqc.supabase.co', MB_KEY='sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0', MB_V='2026-11';
   var MB_LS=['myapri-quiz','myapri-health','myapri-meds','myapri-quest','myapri-rings','myapri-rhide','myapri-units','myapri-body'];
   function MB_CONSENT_T(){ return 'I agree that Apricota may use the information on my page (questionnaire, weight, measurements, meals and daily notes) to consult me and to plan my meals. Only the Apricota team sees it. It is never sold or shared, and I can ask to delete it at any time.'; } var MB_CONSENT=MB_CONSENT_T();
@@ -6691,6 +6692,165 @@ setLang(saved);
     if(io) setTimeout(function(){ RV.forEach(function(el){ var r=el.getBoundingClientRect(); if(r.top<innerHeight&&r.bottom>0) el.classList.add('pz-in'); }); },4000);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<script>
+/* ===== Apricota · Family: order for parents and children (Armen 2026-12-11; spec plan/apricota-family-orders.md in my-apri-work).
+   Payer ≠ recipient. Adult recipients can be invited to their own account (they see menu/reminders, never payments);
+   children have no account, no SMS. Hidden on the live site until Armen approves after the test:
+   turned on only with ?family=1 or localStorage apri-family=1 (the virtual testers), and the database table
+   apri_recipient exists only in the TEST database until then. ===== */
+(function(){
+  var ON=false; try{ ON=/[?&]family=1\b/.test(location.search)||localStorage.getItem('apri-family')==='1'; if(/[?&]family=1\b/.test(location.search)) localStorage.setItem('apri-family','1'); }catch(e){}
+  if(!ON) return;
+  var L=function(){ try{ return localStorage.getItem('myapri-lang')||'en'; }catch(e){ return 'en'; } };
+  var T={
+    fam:{en:'Family',hy:'Ընտանիք',ru:'Семья',es:'Familia'},
+    title:{en:'Family orders',hy:'Պատվեր ընտանիքի համար',ru:'Заказ для семьи',es:'Pedidos para la familia'},
+    lead:{en:'Order and pay for your parents or children. Each person gets their own meals and delivery; payments and receipts stay with you.',hy:'Պատվիրեք և վճարեք ձեր ծնողների կամ երեխաների համար։ Յուրաքանչյուրը ստանում է իր սնունդը և առաքումը, իսկ վճարումներն ու անդորրագրերը մնում են ձեզ մոտ։',ru:'Заказывайте и оплачивайте питание для родителей или детей. Каждый получает своё питание и доставку, а оплаты и квитанции остаются у вас.',es:'Pide y paga para tus padres o hijos. Cada persona recibe sus comidas y su entrega; los pagos y recibos quedan contigo.'},
+    add:{en:'+ Add a person',hy:'+ Ավելացնել մարդ',ru:'+ Добавить человека',es:'+ Añadir persona'},
+    none:{en:'No one added yet.',hy:'Դեռ ոչ ոք ավելացված չէ։',ru:'Пока никого нет.',es:'Aún no has añadido a nadie.'},
+    signin:{en:'Please log in to my Apricota first.',hy:'Նախ մուտք գործեք my Apricota։',ru:'Сначала войдите в my Apricota.',es:'Primero inicia sesión en my Apricota.'},
+    rel:{en:'Who is this?',hy:'Ով է նա ձեզ համար',ru:'Кто это для вас',es:'¿Quién es?'},
+    relO:{en:['Mother','Father','Son','Daughter','Spouse','Other'],hy:['Մայր','Հայր','Որդի','Դուստր','Ամուսին / կին','Այլ'],ru:['Мама','Папа','Сын','Дочь','Супруг(а)','Другое'],es:['Madre','Padre','Hijo','Hija','Pareja','Otro']},
+    child:{en:'Under 18',hy:'18 տարեկանից փոքր է',ru:'Младше 18 лет',es:'Menor de 18'},
+    childNote:{en:'Children get no account and no text messages. Everything goes through you.',hy:'Երեխան սեփական հաշիվ և SMS չի ստանում։ Ամեն ինչ անցնում է ձեր միջոցով։',ru:'У ребёнка нет своего аккаунта и SMS. Всё идёт через вас.',es:'Los niños no tienen cuenta ni mensajes de texto. Todo pasa por ti.'},
+    name:{en:'Full name',hy:'Անուն, ազգանուն',ru:'Имя и фамилия',es:'Nombre completo'},
+    phone:{en:'Phone (for the driver)',hy:'Հեռախոս (վարորդի համար)',ru:'Телефон (для водителя)',es:'Teléfono (para el repartidor)'},
+    addr:{en:'Street address',hy:'Հասցե',ru:'Адрес',es:'Dirección'},
+    city:{en:'City',hy:'Քաղաք',ru:'Город',es:'Ciudad'},
+    zip:{en:'ZIP code',hy:'Փոստային ինդեքս',ru:'Индекс',es:'Código postal'},
+    foods:{en:'Allergies and foods they don’t eat',hy:'Ալերգիաներ և մթերքներ, որոնք չի ուտում',ru:'Аллергии и продукты, которые не ест',es:'Alergias y alimentos que no come'},
+    sms:{en:'Text this person about deliveries',hy:'SMS ուղարկել այս մարդուն առաքումների մասին',ru:'Отправлять этому человеку SMS о доставках',es:'Enviar mensajes a esta persona sobre las entregas'},
+    consent:{en:'I have this person’s permission to share their information with Apricota (for a child: I am the parent or legal guardian).',hy:'Ես ունեմ այս մարդու թույլտվությունը՝ նրա տվյալները Apricota-ին փոխանցելու համար (երեխայի դեպքում՝ ես նրա ծնողն եմ կամ օրինական խնամակալը)։',ru:'У меня есть согласие этого человека на передачу его данных Apricota (для ребёнка: я родитель или законный опекун).',es:'Tengo permiso de esta persona para compartir sus datos con Apricota (si es menor: soy su padre, madre o tutor legal).'},
+    save:{en:'Save',hy:'Պահպանել',ru:'Сохранить',es:'Guardar'},
+    cancel:{en:'Cancel',hy:'Չեղարկել',ru:'Отмена',es:'Cancelar'},
+    close:{en:'Close',hy:'Փակել',ru:'Закрыть',es:'Cerrar'},
+    need:{en:'Please fill in the name, address, ZIP code and tick the permission box.',hy:'Լրացրեք անունը, հասցեն, ինդեքսը և նշեք թույլտվության վանդակը։',ru:'Заполните имя, адрес, индекс и отметьте согласие.',es:'Completa el nombre, la dirección, el código postal y marca el permiso.'},
+    zipNo:{en:'We don’t deliver to this ZIP code yet.',hy:'Այս ինդեքսով դեռ չենք առաքում։',ru:'Мы пока не доставляем по этому индексу.',es:'Aún no entregamos en este código postal.'},
+    invite:{en:'Invite to their own account',hy:'Հրավիրել սեփական հաշիվ',ru:'Пригласить в свой аккаунт',es:'Invitar a su propia cuenta'},
+    invLead:{en:'Send this link. They set their own password and see their menu and reminders — never your payments.',hy:'Ուղարկեք այս հղումը։ Նա կդնի իր գաղտնաբառը և կտեսնի իր մենյուն ու հիշեցումները, բայց ոչ երբեք ձեր վճարումները։',ru:'Отправьте эту ссылку. Человек задаст свой пароль и увидит своё меню и напоминания — но не ваши оплаты.',es:'Envía este enlace. Pondrá su propia contraseña y verá su menú y recordatorios, nunca tus pagos.'},
+    copy:{en:'Copy link',hy:'Պատճենել հղումը',ru:'Скопировать ссылку',es:'Copiar enlace'},
+    sendSms:{en:'Send by text',hy:'Ուղարկել SMS-ով',ru:'Отправить SMS',es:'Enviar por SMS'},
+    copied:{en:'Link copied',hy:'Հղումը պատճենվեց',ru:'Ссылка скопирована',es:'Enlace copiado'},
+    noChild:{en:'Children can’t have their own account.',hy:'Երեխան չի կարող ունենալ սեփական հաշիվ։',ru:'У ребёнка не может быть своего аккаунта.',es:'Los niños no pueden tener cuenta propia.'},
+    st_child:{en:'Child · no own account',hy:'Երեխա · առանց սեփական հաշվի',ru:'Ребёнок · без аккаунта',es:'Menor · sin cuenta propia'},
+    st_inv:{en:'Invitation sent',hy:'Հրավերն ուղարկված է',ru:'Приглашение отправлено',es:'Invitación enviada'},
+    st_acc:{en:'Has own account',hy:'Ունի սեփական հաշիվ',ru:'Есть свой аккаунт',es:'Tiene cuenta propia'},
+    st_you:{en:'Managed by you',hy:'Կառավարում եք դուք',ru:'Управляете вы',es:'Lo gestionas tú'},
+    order:{en:'Order for this person',hy:'Պատվիրել այս մարդու համար',ru:'Заказать для этого человека',es:'Pedir para esta persona'},
+    remove:{en:'Remove',hy:'Հեռացնել',ru:'Удалить',es:'Eliminar'},
+    removeQ:{en:'Remove this person from your family list?',hy:'Հեռացնե՞լ այս մարդուն ձեր ընտանիքի ցուցակից։',ru:'Удалить этого человека из списка семьи?',es:'¿Quitar a esta persona de tu lista familiar?'},
+    invT:{en:'You are invited to Apricota',hy:'Ձեզ հրավիրել են Apricota',ru:'Вас пригласили в Apricota',es:'Te invitaron a Apricota'},
+    invB:{en:'A family member orders healthy meals for you. Create your account (or log in) to see your menu, deliveries and reminders. Payments stay with the person who invited you.',hy:'Ձեր ընտանիքի անդամը ձեզ համար առողջ սնունդ է պատվիրում։ Ստեղծեք հաշիվ կամ մուտք գործեք, որպեսզի տեսնեք ձեր մենյուն, առաքումները և հիշեցումները։ Վճարումները մնում են այն մարդու մոտ, ով ձեզ հրավիրել է։',ru:'Член вашей семьи заказывает для вас здоровое питание. Создайте аккаунт или войдите, чтобы видеть своё меню, доставки и напоминания. Оплаты остаются у того, кто вас пригласил.',es:'Un familiar te pide comidas saludables. Crea tu cuenta (o inicia sesión) para ver tu menú, entregas y recordatorios. Los pagos quedan con quien te invitó.'},
+    invGo:{en:'Continue',hy:'Շարունակել',ru:'Продолжить',es:'Continuar'},
+    invOk:{en:'You are connected. Your menu and reminders are in my Apricota.',hy:'Դուք միացված եք։ Ձեր մենյուն և հիշեցումները my Apricota-ում են։',ru:'Готово! Ваше меню и напоминания — в my Apricota.',es:'¡Listo! Tu menú y recordatorios están en my Apricota.'},
+    invBad:{en:'This invitation link is not valid any more. Ask the person who invited you to send a new one.',hy:'Այս հրավերի հղումն այլևս վավեր չէ։ Խնդրեք ձեզ հրավիրողին ուղարկել նորը։',ru:'Эта ссылка-приглашение больше недействительна. Попросите прислать новую.',es:'Este enlace de invitación ya no es válido. Pide uno nuevo.'},
+    forWho:{en:'Who is this order for?',hy:'Ում համար է պատվերը',ru:'Для кого заказ',es:'¿Para quién es el pedido?'},
+    me:{en:'Me',hy:'Ինձ համար',ru:'Для меня',es:'Para mí'},
+    err:{en:'Something went wrong. Please try again.',hy:'Ինչ-որ բան սխալ գնաց։ Փորձեք կրկին։',ru:'Что-то пошло не так. Попробуйте ещё раз.',es:'Algo salió mal. Inténtalo de nuevo.'}
+  };
+  function t(k){ var v=T[k]; if(!v) return k; return v[L()]||v.en; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var API=function(){ return window.APRI_MB; };
+  var st=document.createElement('style');
+  st.textContent='.fam-pg{position:fixed;inset:0;z-index:60;background:#FFFCF8;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 120px}.fam-pg[hidden]{display:none}.fam-w{max-width:640px;margin:0 auto;display:grid;gap:14px}.fam-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.fam-top h1{margin:0;font-size:26px;line-height:1.2}.fam-x{min-width:44px;min-height:44px;border-radius:12px;border:1px solid #D9CFC6;background:#fff;font-size:22px;cursor:pointer;color:#173B36}.fam-card{background:#fff;border:1px solid #EADFD5;border-radius:18px;padding:16px;display:grid;gap:8px}.fam-card h2{margin:0;font-size:19px}.fam-tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;background:#E3F6F3;color:#155F57}.fam-tag.k{background:#FFF1E6;color:#8A3B1E}.fam-row{display:flex;flex-wrap:wrap;gap:8px}.fam-row .btn{min-height:44px}.fam-f{display:grid;gap:10px}.fam-f label{display:grid;gap:4px;font-weight:700;font-size:14px;color:#173B36}.fam-f input[type=text],.fam-f input[type=tel],.fam-f select,.fam-f textarea{font:inherit;font-size:16px;border:1px solid #8A9B96;border-radius:12px;padding:11px;background:#fff;color:#173B36}.fam-f .chk{display:flex;gap:10px;align-items:flex-start;font-weight:600}.fam-f .chk input{width:24px;height:24px;flex:none;margin-top:2px;accent-color:#1F8075}.fam-err{color:#B42318;font-weight:700;margin:0}.fam-note{color:#4B6460;font-size:14px;margin:0}.fam-link{word-break:break-all;background:#F4EEE8;border-radius:10px;padding:10px;font-size:14px;color:#173B36}.fam-btn{display:inline-flex;align-items:center;gap:6px}.fam-who{display:grid;gap:6px;margin:0 0 10px}.fam-who select{font:inherit;font-size:16px;border:1px solid #8A9B96;border-radius:12px;padding:11px;background:#fff}';
+  document.head.appendChild(st);
+  var pg=document.createElement('div'); pg.className='fam-pg'; pg.id='famPg'; pg.hidden=true; pg.setAttribute('role','dialog'); pg.setAttribute('aria-modal','true'); pg.setAttribute('aria-labelledby','famH'); document.body.appendChild(pg);
+  var S={list:[],form:false,err:'',inv:null,last:null};
+  function sb(cb){ var a=API(); if(!a) return; a.client(cb); }
+  function me(){ var a=API(); return a&&a.user(); }
+  function load(cb){ var u=me(); if(!u){ S.list=[]; return cb&&cb(); } sb(function(c){ c.from('apri_recipient').select('*').eq('payer',u.id).order('created_at').then(function(r){ S.list=r.error?[]:(r.data||[]); S.dberr=r.error?r.error.message:''; cb&&cb(); }); }); }
+  function open(){ S.last=document.activeElement; pg.hidden=false; document.body.style.overflow='hidden'; render(); load(render); }
+  function close(){ pg.hidden=true; document.body.style.overflow=''; if((location.hash||'').indexOf('#family')===0) history.replaceState(null,'','#my-apri'); if(S.last&&S.last.focus) try{ S.last.focus(); }catch(e){} }
+  function rels(){ return T.relO[L()]||T.relO.en; }
+  function render(){
+    var u=me(), h='<div class="fam-w"><div class="fam-top"><h1 id="famH">👨‍👩‍👧 '+esc(t('title'))+'</h1><button type="button" class="fam-x" data-fx="1" aria-label="'+esc(t('close'))+'">×</button></div><p class="fam-note">'+esc(t('lead'))+'</p>';
+    if(!u){ h+='<div class="fam-card"><p>'+esc(t('signin'))+'</p><a class="btn btn-green" href="#my-apri">my Apricota</a></div></div>'; pg.innerHTML=h; bind(); return; }
+    if(S.form){ var R=rels();
+      h+='<form class="fam-card fam-f" id="famF" novalidate><h2>'+esc(t('add').replace('+ ',''))+'</h2>'+
+        '<label>'+esc(t('rel'))+'<select id="famRel">'+R.map(function(x,i){ return '<option value="'+i+'">'+esc(x)+'</option>'; }).join('')+'</select></label>'+
+        '<label class="chk"><input type="checkbox" id="famKid"> <span>'+esc(t('child'))+'</span></label><p class="fam-note" id="famKidN" hidden>'+esc(t('childNote'))+'</p>'+
+        '<label>'+esc(t('name'))+'<input type="text" id="famName" autocomplete="off"></label>'+
+        '<label id="famPhL">'+esc(t('phone'))+'<input type="tel" id="famPh" inputmode="tel" autocomplete="off"></label>'+
+        '<label>'+esc(t('addr'))+'<input type="text" id="famAddr" autocomplete="off"></label>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>'+esc(t('city'))+'<input type="text" id="famCity" autocomplete="off"></label><label>'+esc(t('zip'))+'<input type="text" id="famZip" inputmode="numeric" autocomplete="off"></label></div>'+
+        '<label>'+esc(t('foods'))+'<textarea id="famFoods" rows="2"></textarea></label>'+
+        '<label class="chk" id="famSmsL"><input type="checkbox" id="famSms"> <span>'+esc(t('sms'))+'</span></label>'+
+        '<label class="chk"><input type="checkbox" id="famOk"> <span>'+esc(t('consent'))+'</span></label>'+
+        (S.err?'<p class="fam-err" role="alert">'+esc(S.err)+'</p>':'')+
+        '<div class="fam-row"><button class="btn btn-green" type="submit">'+esc(t('save'))+'</button><button class="btn btn-line" type="button" data-fc="1">'+esc(t('cancel'))+'</button></div></form>';
+    } else {
+      h+='<div class="fam-row"><button type="button" class="btn btn-green" data-fa="1">'+esc(t('add'))+'</button></div>';
+      if(S.dberr) h+='<p class="fam-err" role="alert">'+esc(t('err'))+'</p>';
+      if(!S.list.length) h+='<div class="fam-card"><p class="fam-note">'+esc(t('none'))+'</p></div>';
+      S.list.forEach(function(r){ var kid=r.kind==='child', stt=kid?t('st_child'):r.member?t('st_acc'):r.invite_code?t('st_inv'):t('st_you');
+        h+='<div class="fam-card" data-rid="'+esc(r.id)+'"><h2>'+esc(r.name)+'</h2><div class="fam-row"><span class="fam-tag">'+esc(r.rel||'')+'</span><span class="fam-tag'+(kid?' k':'')+'">'+esc(stt)+'</span></div>'+
+          '<p class="fam-note">'+esc([(r.address||{}).street,(r.address||{}).city,(r.address||{}).zip].filter(Boolean).join(', '))+'</p>'+
+          '<div class="fam-row"><a class="btn btn-green" href="#order" data-ford="'+esc(r.id)+'">'+esc(t('order'))+'</a>'+(kid?'':(!r.member?'<button type="button" class="btn btn-line" data-finv="'+esc(r.id)+'">'+esc(t('invite'))+'</button>':''))+'<button type="button" class="btn btn-line" data-frm="'+esc(r.id)+'">'+esc(t('remove'))+'</button></div>'+
+          (S.inv&&S.inv.id===r.id?'<div class="fam-card" style="background:#F6FBFA"><p class="fam-note">'+esc(t('invLead'))+'</p><div class="fam-link" id="famLink">'+esc(S.inv.url)+'</div><div class="fam-row"><button type="button" class="btn btn-green" data-fcopy="1">'+esc(t('copy'))+'</button>'+(r.phone?'<a class="btn btn-line" href="sms:'+esc(String(r.phone).replace(/[^\d+]/g,''))+'?&body='+encodeURIComponent(S.inv.url)+'">'+esc(t('sendSms'))+'</a>':'')+'</div></div>':'')+
+          '</div>'; });
+    }
+    h+='</div>'; pg.innerHTML=h; bind();
+  }
+  function bind(){
+    var f=pg.querySelector('#famF');
+    if(f){ var kid=f.querySelector('#famKid'), rel=f.querySelector('#famRel');
+      var sync=function(){ var k=kid.checked; f.querySelector('#famKidN').hidden=!k; f.querySelector('#famSmsL').hidden=k; if(k) f.querySelector('#famSms').checked=false; };
+      rel.onchange=function(){ if(rel.value==='2'||rel.value==='3'){} sync(); }; kid.onchange=sync; sync();
+      f.onsubmit=function(e){ e.preventDefault(); var v=function(id){ return String((f.querySelector('#'+id)||{}).value||'').trim(); };
+        var zip=v('famZip').replace(/\D/g,'').slice(0,5), zs=(API()&&API().zips&&API().zips())||[];
+        if(!v('famName')||!v('famAddr')||zip.length!==5||!f.querySelector('#famOk').checked){ S.err=t('need'); keep(f); render(); restore(); return; }
+        if(zs.length&&zs.indexOf(zip)<0){ S.err=t('zipNo'); keep(f); render(); restore(); return; }
+        var k=kid.checked, R=rels(), rl=R[+rel.value]||'', u=me();
+        var row={payer:u.id,kind:k?'child':((rel.value==='0'||rel.value==='1')?'senior':'adult'),rel:rl,name:v('famName'),phone:k?null:(v('famPh')||null),address:{street:v('famAddr'),city:v('famCity'),zip:zip},data:{foods:v('famFoods')},sms_ok:!k&&f.querySelector('#famSms').checked,consent_at:new Date().toISOString()};
+        sb(function(c){ c.from('apri_recipient').insert(row).then(function(r){ if(r.error){ S.err=t('err')+' ('+r.error.message+')'; keep(f); render(); restore(); return; } S.form=false; S.err=''; load(render); }); }); };
+    }
+    var KEEP=null; function keep(fm){ KEEP={}; fm.querySelectorAll('input,select,textarea').forEach(function(i){ KEEP[i.id]=i.type==='checkbox'?i.checked:i.value; }); }
+    function restore(){ if(!KEEP) return; var fm=pg.querySelector('#famF'); if(!fm) return; Object.keys(KEEP).forEach(function(id){ var i=fm.querySelector('#'+id); if(!i) return; if(i.type==='checkbox') i.checked=KEEP[id]; else i.value=KEEP[id]; }); var k=fm.querySelector('#famKid'); if(k) k.dispatchEvent(new Event('change')); }
+    window.__famKeep=keep; window.__famRestore=restore;
+    var fx=pg.querySelector('[data-fx]'); if(fx){ fx.onclick=close; setTimeout(function(){ try{ (pg.querySelector('#famName')||fx).focus(); }catch(e){} },0); }
+  }
+  pg.addEventListener('click',function(e){ var b;
+    if((b=e.target.closest('[data-fa]'))){ S.form=true; S.err=''; render(); return; }
+    if((b=e.target.closest('[data-fc]'))){ S.form=false; S.err=''; render(); return; }
+    if((b=e.target.closest('[data-frm]'))){ if(!confirm(t('removeQ'))) return; var id=b.dataset.frm; sb(function(c){ c.from('apri_recipient').delete().eq('id',id).then(function(){ load(render); }); }); return; }
+    if((b=e.target.closest('[data-finv]'))){ var id2=b.dataset.finv, r=S.list.filter(function(x){ return x.id===id2; })[0]; if(!r) return; if(r.kind==='child'){ alert(t('noChild')); return; }
+      var code=r.invite_code; var done=function(cd){ S.inv={id:id2,url:location.origin+'/#invite='+cd}; render(); };
+      if(code) return done(code); var a='abcdefghjkmnpqrstuvwxyz23456789', cd=''; var rnd=new Uint8Array(12); (window.crypto||{}).getRandomValues(rnd); for(var i=0;i<12;i++) cd+=a[rnd[i]%a.length];
+      sb(function(c){ c.from('apri_recipient').update({invite_code:cd,invite_at:new Date().toISOString()}).eq('id',id2).then(function(x){ if(x.error){ alert(t('err')); return; } r.invite_code=cd; done(cd); }); }); return; }
+    if((b=e.target.closest('[data-fcopy]'))){ var tx=(pg.querySelector('#famLink')||{}).textContent||''; try{ navigator.clipboard.writeText(tx); }catch(x){} b.textContent=t('copied'); return; }
+    if((b=e.target.closest('[data-ford]'))){ try{ sessionStorage.setItem('apri-for',b.dataset.ford); }catch(x){} close(); location.hash='order'; return; }
+  });
+  pg.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  /* entry: a «Family» button in my Apricota, next to Questionnaire / Settings / Contact us */
+  function addBtn(){ var row=document.querySelector('#v-my-apri .a-btns'); if(!row||row.querySelector('#aFamBtn')||!me()) return; var b=document.createElement('button'); b.type='button'; b.className='a-btn'; b.id='aFamBtn'; b.textContent='👨‍👩‍👧 '+t('fam'); b.onclick=function(){ location.hash='family'; }; row.appendChild(b); }
+  setInterval(addBtn,1000);
+  /* invitation: #invite=CODE → sign in / sign up, then link the account */
+  function acceptPending(){ var code=''; try{ code=localStorage.getItem('apri-invite')||''; }catch(e){} if(!code||!me()) return;
+    sb(function(c){ c.rpc('apri_recipient_accept',{p_code:code}).then(function(r){ try{ localStorage.removeItem('apri-invite'); }catch(e){} var m=document.createElement('div'); m.className='fam-pg'; m.setAttribute('role','alertdialog'); m.setAttribute('aria-modal','true');
+      m.innerHTML='<div class="fam-w"><div class="fam-card"><h2>'+esc(r.error?t('invBad'):t('invOk'))+'</h2><button type="button" class="btn btn-green">'+esc(t('close'))+'</button></div></div>'; document.body.appendChild(m); var bb=m.querySelector('button'); bb.onclick=function(){ m.remove(); location.hash='my-apri'; }; bb.focus(); if(!r.error) document.documentElement.classList.add('fam-member'); }); }); }
+  setInterval(acceptPending,1500);
+  function route(){ var h=location.hash||'';
+    if(h.indexOf('#invite=')===0){ var code=h.slice(8).replace(/[^a-z0-9]/gi,''); try{ localStorage.setItem('apri-invite',code); }catch(e){} history.replaceState(null,'','#my-apri');
+      if(!me()){ var m=document.createElement('div'); m.className='fam-pg'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','invH');
+        m.innerHTML='<div class="fam-w"><div class="fam-card"><h1 id="invH" style="margin:0;font-size:24px">'+esc(t('invT'))+'</h1><p class="fam-note">'+esc(t('invB'))+'</p><button type="button" class="btn btn-green">'+esc(t('invGo'))+'</button></div></div>'; document.body.appendChild(m); var bb=m.querySelector('button'); bb.onclick=function(){ m.remove(); var j=document.querySelector('[data-mbjoin]'); if(j) j.click(); }; bb.focus(); }
+      return; }
+    if(h==='#family'){ open(); } else if(!pg.hidden){ pg.hidden=true; document.body.style.overflow=''; }
+  }
+  window.addEventListener('hashchange',route); setTimeout(route,400);
+  /* a recipient with their own account never sees payments */
+  function memberCheck(){ var u=me(); if(!u||memberCheck.done===u.id) return; memberCheck.done=u.id; sb(function(c){ c.from('apri_recipient').select('id').eq('member',u.id).limit(1).then(function(r){ if(r.data&&r.data.length) document.documentElement.classList.add('fam-member'); }); }); }
+  setInterval(memberCheck,2000);
+  var st2=document.createElement('style'); st2.textContent='html.fam-member [data-tab="orders"],html.fam-member #aFamBtn,html.fam-member a[href="#order"],html.fam-member .cta a[href="#order"]{display:none!important}'; document.head.appendChild(st2);
+  /* order page: who is this order for */
+  function orderWho(){ if((location.hash||'')!=='#order'||!me()) return; var box=document.getElementById('oForm'); if(!box||document.getElementById('famWho')) return;
+    load(function(){ if(!S.list.length||document.getElementById('famWho')) return; var pre=''; try{ pre=sessionStorage.getItem('apri-for')||''; }catch(e){}
+      var d=document.createElement('div'); d.className='fam-who'; d.innerHTML='<label for="famWho" style="font-weight:800">'+esc(t('forWho'))+'</label><select id="famWho"><option value="">'+esc(t('me'))+'</option>'+S.list.map(function(r){ return '<option value="'+esc(r.id)+'"'+(r.id===pre?' selected':'')+'>'+esc(r.name)+' · '+esc(r.rel||'')+'</option>'; }).join('')+'</select>';
+      box.insertBefore(d,box.querySelector('.form2')); var sel=d.querySelector('select');
+      var fillA=function(){ var r=S.list.filter(function(x){ return x.id===sel.value; })[0]; window.APRI_FOR=r?{id:r.id,name:r.name,rel:r.rel,kind:r.kind}:null; if(!r) return; var a=r.address||{}, set=function(id,v){ var i=document.getElementById(id); if(i&&v!=null){ i.value=v; i.dispatchEvent(new Event('input',{bubbles:true})); } }; set('oAddr',a.street); set('oCity',a.city); set('oZip',a.zip); if(r.phone) set('oPhone',r.phone); };
+      sel.onchange=fillA; if(pre) fillA(); }); }
+  setInterval(orderWho,1000);
 })();
 </script>
 </body></html>
