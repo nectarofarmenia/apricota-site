@@ -443,7 +443,7 @@ html.pj .pz-r{translate:0 8px;transition:opacity .45s ease,translate .45s ease}
 .pack-list li:first-child{border-top:1px solid var(--line)}
 .pack-list b{color:var(--ink);font-size:18px}.pack-list span{color:var(--muted)}
 footer .base a+a{margin-left:0}
-[data-demo][hidden]{display:none!important} html[lang=hy] [data-vcf=en],html:not([lang=hy]) [data-vcf=hy]{display:none!important} /* WCAG 2.2 AA contrast fixes (axe, 2026-12-09) */
+[data-demo][hidden]{display:none!important} .a-btns{display:flex!important;flex-wrap:wrap}.a-btns .a-btn{flex:1 1 auto;white-space:nowrap;padding:8px 12px!important} .hl .c .in small{font-size:9px!important;max-width:50px;line-height:1.05;letter-spacing:-.03em;text-align:center;overflow-wrap:anywhere} .rt-rate{white-space:normal!important;line-height:1.1;padding:4px 4px!important;font-size:12px!important;overflow-wrap:anywhere} /* text stays inside its box (Armen's screenshot 2026-12-12) */ html[lang=hy] [data-vcf=en],html:not([lang=hy]) [data-vcf=hy]{display:none!important} /* WCAG 2.2 AA contrast fixes (axe, 2026-12-09) */
 html:root .mb-sms a,html:root #oStartReq a,html:root .qchk a{color:#155F57!important}
 #aWeek{color:#155F57!important}
 html:root .tile.on{background:#1B6F66!important}
@@ -4453,6 +4453,14 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       {k:'cycle',n:'Cycle',v:cycDay(),s:'day',p:cycDay()/28,c:'#FF8466'},
       {k:'protein',n:'Protein',v:'—',s:'soon',p:0,c:'#1F8075'}
     ];
+    if(MB.user){ /* signed-in customer: rings show only their own numbers, never the example's (Armen's screenshot 2026-12-12) */ var RR0=myReal(), WL0=(MB.wlog||[]).filter(function(x){ return x&&x.w>0; }), bx0=null; try{ bx0=JSON.parse(localStorage.getItem('myapri-body')||'null'); }catch(x){}
+      H.forEach(function(h){
+        if(h.k==='measure'){ var ws=bx0&&bx0.start&&bx0.start.waist, wc=bx0&&bx0.cur&&bx0.cur.waist; if(ws&&wc){ var dd=Math.round((wc-ws)*10)/10; h.v=(dd>0?'+':dd<0?'−':'')+Math.abs(dd)+'″'; h.p=Math.min(1,Math.abs(dd)/3); } else { h.v='—'; h.s='add'; h.p=0; } }
+        if(h.k==='weight'){ if(WL0.length){ var lw=WL0[WL0.length-1].w, fw=WL0[0].w; h.v=wtNum(lw); h.p=(RR0&&RR0.tgt&&fw!==RR0.tgt)?Math.max(0,Math.min(1,(fw-lw)/(fw-RR0.tgt))):0; } else { h.v='—'; h.s='add'; h.p=0; } }
+        if(h.k==='workout'){ var nd=(A.hl&&A.hl.wdays)?A.hl.wdays.length:0; h.v=nd?String(nd):'—'; h.s=nd?'days a week':'add'; h.p=nd/7; }
+      });
+      if(!(A.hl&&A.hl.women)) H=H.filter(function(h){ return h.k!=='cycle'; });
+    }
     var HM={}; H.forEach(function(h){ HM[h.k]=h; });
     if(A.rord){ var ri=A.rord.indexOf('recipe'); if(ri>=0) A.rord[ri]='mind'; } var hi=A.rhide.indexOf('recipe'); if(hi>=0) A.rhide[hi]='mind';
     var all=(A.rord||[]).filter(function(k){ return HM[k]; }); H.forEach(function(h){ if(all.indexOf(h.k)<0) all.push(h.k); }); A.rord=all; A.ringAll=H;
@@ -6728,6 +6736,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Oct|Nov) (\d+)$/,function(m){return WK
 var ML={"Breakfast":["Նախաճաշ","Завтрак","Desayuno"],"Fruit snack":["Մրգային նախուտեստ","Фруктовый перекус","Snack de fruta"],"Lunch":["Ճաշ","Обед","Almuerzo"],"Snack":["Նախուտեստ","Перекус","Snack"],"Dinner":["Ընթրիք","Ужин","Cena"]}, IC={"Breakfast":"🥣","Fruit snack":"🍎","Lunch":"🥗","Snack":"🍓","Dinner":"🍲"};
 for(var n in ML){ var a=ML[n]; X[n+' in 15 minutes '+IC[n]]=[a[0]+'՝ 15 րոպեից '+IC[n],a[1]+' через 15 минут '+IC[n],a[2]+' en 15 minutos '+IC[n]]; X['Time for '+n+' '+IC[n]]=['Ժամանակն է՝ '+a[0]+' '+IC[n],'Пора: '+a[1].toLowerCase()+' '+IC[n],'Hora de: '+a[2].toLowerCase()+' '+IC[n]]; }
 for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
+;(function(){var X={"add":["ավելացնել","добавить","añadir"],"days a week":["օր շաբաթում","дн. в неделю","días/sem"]};for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={"My weight":["Իմ քաշը","Мой вес","Mi peso"],"entries":["գրառում","записей","registros"],"Starting weight":["Սկզբնական քաշ","Начальный вес","Peso inicial"],"log again in a few days to see your line":["մի քանի օրից կրկին գրանցեք, որ տեսնեք գրաֆիկը","запишите снова через несколько дней, чтобы увидеть график","regístralo de nuevo en unos días para ver tu gráfica"],"Last 7 days":["Վերջին 7 օրը","Последние 7 дней","Últimos 7 días"],"Meals eaten and glasses of water each day.":["Ամեն օր կերած ուտեստները և խմած ջրի բաժակները։","Съеденные блюда и стаканы воды по дням.","Comidas y vasos de agua de cada día."],"Your healthy targets":["Ձեր առողջ նպատակները","Ваши здоровые цели","Tus metas saludables"],"Based on your height":["Ըստ ձեր հասակի","По вашему росту","Según tu estatura"],"and health guidelines":["և առողջապահական ուղեցույցների","и рекомендациям здоровья","y las guías de salud"],"Healthy weight":["Առողջ քաշ","Здоровый вес","Peso saludable"],"Waist":["Գոտկատեղ","Талия","Cintura"],"less than half your height":["հասակի կեսից պակաս","меньше половины роста","menos de la mitad de tu estatura"]};for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={"No deliveries yet":["Առաքումներ դեռ չկան","Доставок пока нет","Aún no hay entregas"],"Your delivery tracker appears here after your first order.":["Առաքման հետևումը կերևա այստեղ ձեր առաջին պատվերից հետո։","Отслеживание доставки появится здесь после первого заказа.","El seguimiento de tu entrega aparecerá aquí después de tu primer pedido."],"Choose a program":["Ընտրել ծրագիր","Выбрать программу","Elegir un programa"]};for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={"Your progress will appear here":["Ձեր առաջընթացը կերևա այստեղ","Здесь появится ваш прогресс","Aquí aparecerá tu progreso"],"Log your weight and this week’s measurements — we’ll draw your charts from your own numbers.":["Գրանցեք ձեր քաշը և այս շաբաթվա չափումները, և մենք գրաֆիկները կկառուցենք ձեր թվերով։","Запишите вес и замеры этой недели — графики построим по вашим цифрам.","Registra tu peso y las medidas de esta semana: haremos tus gráficas con tus propios datos."],"Add this week’s measurements":["Ավելացնել այս շաբաթվա չափումները","Добавить замеры этой недели","Añadir las medidas de esta semana"]};for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
