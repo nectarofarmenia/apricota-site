@@ -4743,7 +4743,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   var MF=[['all','All'],['b','Breakfast'],['soup','Soups'],['salad','Salads'],['meat','Meat dishes'],['grain','Plov, grains & noodles'],['fish','Fish & seafood'],['veg','Vegetable dishes'],['hy','Armenian classics'],['s','Snacks']], mSel='all', mAll=false;
   /* real photos taken in Chef Apri (📷 next to each dish) replace the drawn placeholder; matched by the dish name */
   /* menu photos made for the site (numbered as in the dish list: dish/NN.webp); DVER bumps a photo that was replaced so phones load the new one */
-  var DVER={"02":2,"10":2};
+  var DVER={"02":2,"08":2,"09":2,"10":2};
   ["01","02","03","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","29","31","32","33","34","35","38","48","49","50","51","52","54","55","60","65","67"].forEach(function(n){ DIMG["d"+n]="/dish/"+n+".webp"+(DVER[n]?"?v="+DVER[n]:""); });
   var DPL=[], DPH={}, dishK=function(s){ return String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,''); };
   var phOf=function(x){ var tr=window.APRI_TRD&&window.APRI_TRD(x[0]), ks=[dishK(x[0])].concat(tr?tr.map(dishK):[]); for(var i=0;i<ks.length;i++) if(DPH[ks[i]]) return DPH[ks[i]]; return x[6]&&DIMG[x[6]]||''; };
