@@ -82,9 +82,9 @@ html.a11y-nomotion .trk-s li.now i{animation:none}
 .rt-favs{background:linear-gradient(135deg,#FFF5EE,#FDEBEF)}
 .rt-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.rt-chips::-webkit-scrollbar{display:none}
 .rt-chip{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DDD3;background:#fff;color:var(--ink);font:700 13px var(--body,inherit);cursor:pointer;white-space:nowrap}.rt-chip.on{background:#1F8075;border-color:#1F8075;color:#fff}
-.rt-mrow{background:#F7F2EB;flex-wrap:nowrap}.rt-mrow:nth-child(even){background:#EEF7F4}.rt-th{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:0 0 48px}.rt-th0{display:flex;align-items:center;justify-content:center;background:#fff;font-size:22px}
+.rt-mrow{background:#F7F2EB;flex-wrap:nowrap}.rt-mrow:nth-child(even){background:#EEF7F4}.rt-th{width:48px;height:48px;border-radius:12px;object-fit:cover;flex:0 0 48px}.rt-zb{position:relative;flex:0 0 auto;border:0;padding:0;margin:0;background:none;border-radius:12px;cursor:zoom-in;line-height:0}.rt-zb .rt-th{width:64px;height:64px;flex-basis:64px;display:block}.rt-zb:focus-visible{outline:3px solid #1F8075;outline-offset:2px}.rt-zi{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#fff;color:#17675E;font:700 13px/22px var(--body);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}.rt-th0{display:flex;align-items:center;justify-content:center;background:#fff;font-size:22px}
 .rt-mrow .rt-n b{font-size:14px;line-height:1.25}
-@media (max-width:420px){.rt-mrow{flex-wrap:wrap}.rt-mrow .rt-n{flex:1 1 calc(100% - 60px)}.rt-mrow .rt-st{margin-left:56px}}
+@media (max-width:420px){.rt-mrow{flex-wrap:wrap}.rt-mrow .rt-n{flex:1 1 calc(100% - 84px)}.rt-mrow .rt-st{margin-left:72px}}
 .rt-more{min-height:40px;border-radius:12px;border:1.5px dashed #C9BFB2;background:#fff;color:var(--ink);font-weight:800;cursor:pointer}
 .rt-fl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .rt-fl li{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 6px 6px 12px}.rt-fl li b{flex:1;font-size:14px;color:var(--ink)}.rt-fl li span{color:#B86E00;font-size:13px}
@@ -4248,7 +4248,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(AM){ L=AM.DISHES.filter(function(x){ return sel==='all'||AM.catOf(x)===sel||(sel==='hy'&&x[4])||(AM.CATX[x[0]]||[]).indexOf(sel)>=0; }); L=L.filter(AM.phOf).concat(L.filter(function(x){ return !AM.phOf(x); })); }
     var more=L.length>8&&!RTall, show=more?L.slice(0,8):L;
     var chips=AM?'<div class="rt-chips" role="group" aria-label="Dish groups">'+AM.MF.map(function(f){ return '<button type="button" class="rt-chip'+(f[0]===sel?' on':'')+'" data-rc="'+f[0]+'" aria-pressed="'+(f[0]===sel)+'"><span>'+f[1]+'</span></button>'; }).join('')+'</div>':'';
-    var rows=show.map(function(x){ var d=x[0], r=RT[d]||{}, ph=AM.phOf(x); return '<div class="rt-row rt-mrow">'+(ph?'<img class="rt-th" src="'+ph+'" alt="" loading="lazy">':'<span class="rt-th rt-th0" aria-hidden="true">🍽</span>')+'<div class="rt-n"><b>'+qzEsc(d)+'</b></div>'+rtStars(d,r.s||0)+'<button type="button" class="rt-fav'+(r.f?' on':'')+'" data-rf="'+qzEsc(d)+'" aria-pressed="'+!!r.f+'" aria-label="Favorite: '+qzEsc(d)+'">'+(r.f?'♥':'♡')+'</button></div>'; }).join('');
+    var rows=show.map(function(x){ var d=x[0], r=RT[d]||{}, ph=AM.phOf(x); return '<div class="rt-row rt-mrow">'+(ph?'<button type="button" class="rt-zb" aria-label="Photo: '+qzEsc(d)+'"><img class="rt-th" src="'+ph+'" alt="'+qzEsc(d)+'" loading="lazy"><span class="rt-zi" aria-hidden="true">⤢</span></button>':'<span class="rt-th rt-th0" aria-hidden="true">🍽</span>')+'<div class="rt-n"><b>'+qzEsc(d)+'</b></div>'+rtStars(d,r.s||0)+'<button type="button" class="rt-fav'+(r.f?' on':'')+'" data-rf="'+qzEsc(d)+'" aria-pressed="'+!!r.f+'" aria-label="Favorite: '+qzEsc(d)+'">'+(r.f?'♥':'♡')+'</button></div>'; }).join('');
     var tail=L.length>8?'<button type="button" class="rt-more" data-rmore="1" aria-expanded="'+RTall+'"><span>'+(RTall?'Show fewer':'Show all dishes')+'</span> <span class="num">('+L.length+')</span></button>':'';
 var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     return '<section class="rt-card" aria-labelledby="rtH"><h3 id="rtH">⭐ <span>Our menu · rate the dishes</span></h3><p class="rt-sub"><span>Your stars help us keep the best dishes and replace the ones you don’t like.</span></p>'+chips+(rows||'<p class="rt-sub"><span>No dishes in this group yet.</span></p>')+tail+'</section>'+
@@ -4759,9 +4759,9 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   (function(){ var dl;
     function open(img){ if(!dl){ dl=document.createElement('dialog'); dl.className='dz'; dl.innerHTML='<figure><img id="dzImg" alt=""><figcaption id="dzCap"></figcaption></figure><button type="button" class="dz-x" aria-label="Close">×</button>'; document.body.appendChild(dl);
         dl.addEventListener('click',function(e){ if(e.target===dl||e.target.closest('.dz-x')) dl.close(); }); }
-      var n=img.getAttribute('alt')||''; document.getElementById('dzImg').src=img.currentSrc||img.src; document.getElementById('dzImg').alt=n; document.getElementById('dzCap').textContent=n; dl.setAttribute('aria-label',n);
+      var rw=img.closest&&img.closest('.rt-mrow'), rb=rw&&rw.querySelector('.rt-n b'), n=(rb&&rb.textContent)||img.getAttribute('alt')||''; document.getElementById('dzImg').src=img.currentSrc||img.src; document.getElementById('dzImg').alt=n; document.getElementById('dzCap').textContent=n; dl.setAttribute('aria-label',n);
       if(dl.showModal) dl.showModal(); else dl.setAttribute('open',''); }
-    document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.dzoom,.dz-k'); if(!b) return; var img=b.tagName==='IMG'?b:b.querySelector('img'); if(img){ e.preventDefault(); open(img); } });
+    document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.dzoom,.dz-k,.rt-zb'); if(!b) return; var img=b.tagName==='IMG'?b:b.querySelector('img'); if(img){ e.preventDefault(); open(img); } });
     document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('dz-k')){ e.preventDefault(); open(e.target); } });
   })();
   /* the same dish groups for my Apricota (rate our menu) */
