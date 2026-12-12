@@ -880,7 +880,14 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-top{display:flex;justify-content:space-between;align-items:center;padding-block:12px 6px}
 .a-icon{position:relative;width:44px;height:44px;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}
 .a-icon .dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--apricot)}
-.a-head{display:flex;gap:16px;align-items:center;padding-block:10px 8px}
+.a-head{display:flex;gap:16px;align-items:center;padding-block:10px 8px;position:relative}
+.av-cam{position:absolute;left:0;top:calc(50% + 22px);width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:#1F8075;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:2;padding:0}
+.av-cam:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
+.av-img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.a-avatar .face:has(.av-img),.a-nav .me span:has(.av-img),.island .av:has(.av-img),.fam-av i:has(.av-img){padding:0;overflow:hidden;background:none}
+.pf-ph{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #EDE6DC}
+.pf-ph .pf-pv{width:72px;height:72px;border-radius:50%;background:var(--peach);display:flex;align-items:center;justify-content:center;font:900 28px var(--display);color:var(--ink);overflow:hidden;flex:0 0 72px}
+.pf-ph div.pf-pb{display:flex;flex-direction:column;gap:6px;flex:1}.pf-ph .btn{min-height:44px}
 .a-avatar{position:relative;flex:0 0 104px;height:104px;border:0;background:none;padding:0;cursor:pointer}
 .a-avatar .ring{position:absolute;inset:0;width:100%;height:100%}
 .a-avatar .face{position:absolute;inset:11px;border-radius:50%;background:var(--peach);color:var(--ink);display:flex;align-items:center;justify-content:center;font:900 38px var(--display)}
@@ -2290,6 +2297,8 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
         <span class="face">A</span>
         <span class="pct" id="aPct">47%</span>
       </button>
+      <button type="button" class="av-cam" id="aAvCam" aria-label="Add or change profile photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
+      <input type="file" id="aAvFile" accept="image/*" hidden>
       <button class="a-chart" id="aChartBtn" aria-label="Open progress">
         <div class="sumrow" style="align-items:baseline"><span><b class="num" id="aNow" style="font:900 26px var(--display);color:var(--ink)">170.6</b> <span id="aUnit" style="font-size:13px;color:var(--muted)">lbs</span></span><span class="num" style="font-size:12px;font-weight:800;color:var(--green-btn)" id="aDelta">−9.4</span></div>
         <svg viewBox="0 0 200 60" id="aSpark" style="width:100%;height:56px" role="img" aria-label="Weight trend"></svg>
@@ -2579,7 +2588,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     var ho=document.querySelector('.hdr-order'); if(ho) ho.classList.toggle('cur', r==='order');
     $$('#island [data-i]').forEach(function(a){ a.classList.toggle('cur', a.dataset.i===(r==='home'?'home':r)); });
     var li=$('#island .login'); li.classList.toggle('loggedin', r==='my-apri');
-    $('#isAv').innerHTML = r==='my-apri' ? 'A' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+    $('#isAv').__av=null; $('#isAv').innerHTML = r==='my-apri' ? 'A' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
     $('#island .lt').textContent = r==='my-apri' ? 'my Apricota' : 'Log in';
     if(!pendingScroll) window.scrollTo(0,0);
     if(!navJump){ if(HS[HI]) HS[HI].y=lastY; HS=HS.slice(0,HI+1); if(!HS[HI]||HS[HI].r!==r){ HS.push({r:r,tab:(typeof A!=='undefined'&&A)?A.tab:'today',y:0}); HI++; } }
@@ -4111,8 +4120,10 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   }
   function meSheet(){
     $('#habT').textContent='My details'; var em=''; try{ em=(typeof MB!=='undefined'&&MB.user&&MB.user.email)||(JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}).email||''; }catch(e){}
-    $('#habBody').innerHTML='<form id="meF" class="qq" novalidate>'+'<p class="pf-who"><span>These are your own details. To add or change a family member, use Family at the top of the page.</span></p>'+(em?'<p class="tiny" style="margin:0"><span>Email (for logging in)</span>: <b>'+qzEsc(em)+'</b></p>':'')+pfFields('pfm')+'<button class="btn btn-green" style="width:100%">Save</button></form>'+
+    var ph0=avGet();
+    $('#habBody').innerHTML='<div class="pf-ph"><span class="pf-pv" aria-hidden="true">'+(ph0?'<img class="av-img" src="'+ph0+'" alt="">':avLetter())+'</span><div class="pf-pb"><b>Profile photo</b><button type="button" class="btn btn-green" id="meAv">'+(ph0?'Change photo':'Add photo')+'</button>'+(ph0?'<button type="button" class="lnk" id="meAvX">Remove photo</button>':'')+'</div></div>'+'<form id="meF" class="qq" novalidate>'+'<p class="pf-who"><span>These are your own details. To add or change a family member, use Family at the top of the page.</span></p>'+(em?'<p class="tiny" style="margin:0"><span>Email (for logging in)</span>: <b>'+qzEsc(em)+'</b></p>':'')+pfFields('pfm')+'<button class="btn btn-green" style="width:100%">Save</button></form>'+
       '<div class="pf-app"><div class="uplbl">The app</div>'+(QZ.app==='no'?'<p class="tiny" style="margin:0">You use Apricota only for orders and delivery.</p><button type="button" class="btn btn-green" data-pfapp="1" style="width:100%">📱 Start using the app</button>':'<p class="tiny" style="margin:0">Your answers help us plan your meals.</p><button type="button" class="btn btn-line" id="meQuiz" style="width:100%">Edit the questionnaire</button>')+'</div>';
+    $('#meAv').onclick=function(){ A.meReopen=1; avPick(); }; if($('#meAvX')) $('#meAvX').onclick=function(){ avRemove(); meSheet(); };
     $('#meF').onsubmit=function(e){ e.preventDefault(); if(!pfSave('pfm')) return; toast('Saved ✓'); closeHab(); if(typeof renderApp==='function') renderApp(); };
     if($('#meQuiz')) $('#meQuiz').onclick=function(){ closeHab(); var lb=document.getElementById('aLogBtn'); if(lb) lb.click(); };
   }
@@ -4849,6 +4860,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   $('#aShareBtn').onclick=function(){ openHab('settings'); };
   $('#aMeBtn').onclick=function(){ openHab('me'); }; pfJoin();
   $('#aFamBtn').onclick=function(){ location.hash='family'; };
+  $('#aAvCam').onclick=function(){ A.meReopen=0; avPick(); };
+  $('#aAvFile').onchange=function(){ var f=this.files&&this.files[0]; avLoad(f,function(){ if(A.meReopen&&!$('#habSheet').hidden&&habK==='me') meSheet(); }); };
   /* contact: phone icon next to the name → call or text the office or the driver line (Armen 2026-12-12) */
   $('#aContactBtn').onclick=function(){ var d=document.getElementById('callDlg'); if(!d){ d=document.createElement('dialog'); d.id='callDlg'; d.className='call-dlg'; d.setAttribute('aria-labelledby','callH');
       var row=function(ic,t1,t2,num,lbl){ return '<div class="call-g"><div class="call-h"><span class="call-ic" aria-hidden="true">'+ic+'</span><span><b>'+t1+'</b><small>'+t2+'</small></span></div><div class="call-b"><a class="btn btn-green" href="tel:'+num+'"><span>📞</span> <span>Call</span></a><a class="btn btn-line" href="sms:'+num+'"><span>💬</span> <span>Text</span></a></div></div>'; };
@@ -4954,7 +4967,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   var MB={sb:null,user:null,row:null,ready:false,t:null,last:'',log:{},wlog:[],day:'',hash:location.hash||'',err:'',mode:'in',msg:'',busy:false,need:false};
   /* small read-only bridge for the Family page (separate script at the end) */ window.APRI_MB={client:function(cb){ mbClient(cb); },user:function(){ return MB.user; },zips:function(){ try{ return apZips(); }catch(e){ return []; } }};
   var MB_URL='https://oddqwjvqqvoeqdrnasqc.supabase.co', MB_KEY='sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0', MB_V='2026-11';
-  var MB_LS=['myapri-quiz','myapri-health','myapri-meds','myapri-quest','myapri-rings','myapri-rhide','myapri-units','myapri-body'];
+  var MB_LS=['myapri-photo','myapri-quiz','myapri-health','myapri-meds','myapri-quest','myapri-rings','myapri-rhide','myapri-units','myapri-body'];
   function MB_CONSENT_T(){ return 'I agree that Apricota may use the information on my page (questionnaire, weight, measurements, meals and daily notes) to consult me and to plan my meals. Only the Apricota team sees it. It is never sold or shared, and I can ask to delete it at any time.'; } var MB_CONSENT=MB_CONSENT_T();
   function mbToday(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
   function mbHasSession(){ try{ return !!localStorage.getItem('apri-member-auth'); }catch(x){ return false; } }
@@ -5014,6 +5027,18 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   try{ if(/[?&]join=1/.test(location.search)){ MB.mode='up'; history.replaceState(null,'',location.pathname+(location.hash||'#my-apri')); } }catch(x){}
   var MB_EYE='<button type="button" class="pweye" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eo" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="eo" cx="12" cy="12" r="3"/><path class="ec" d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>';
   function mbF(id,lab,type,ac,val){ return '<label class="f"><span>'+lab+'</span><input id="'+id+'" type="'+type+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+qzEsc(val)+'"':'')+(type==='password'?' style="padding-right:52px"':'')+' required>'+(type==='password'?MB_EYE:'')+'</label>'; }
+  /* profile photo (Armen 2026-12-12): add / change / remove; shown on every avatar of the customer */
+  function avGet(){ try{ return JSON.parse(localStorage.getItem('myapri-photo')||'null'); }catch(e){ return null; } }
+  function avLetter(){ var n=(typeof QZ!=='undefined'&&QZ.first)||''; if(!n){ try{ n=((JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}).name||''); }catch(e){} } if(!n){ var an=document.getElementById('aName'); n=an?an.textContent:''; } return (String(n).trim().charAt(0)||'A').toUpperCase(); }
+  function avPaint(){ var ph=avGet(), L=avLetter(), html=ph?'<img class="av-img" src="'+ph+'" alt="">':L, onMy=(location.hash||'')==='#my-apri';
+    var T=[].slice.call(document.querySelectorAll('#v-my-apri .a-avatar .face, .a-nav .me span, .fam-sw-i[data-fme] .fam-av i')); var isA=document.getElementById('isAv'); if(isA&&onMy) T.push(isA);
+    T.forEach(function(el){ if(el.__av!==html){ el.__av=html; el.innerHTML=html; } });
+    var cam=document.getElementById('aAvCam'); if(cam) cam.setAttribute('aria-label',ph?'Change profile photo':'Add profile photo'); }
+  function avPick(){ var f=document.getElementById('aAvFile'); if(f){ f.value=''; f.click(); } }
+  function avLoad(file,cb){ if(!file||!/^image\//.test(file.type)){ toast('Please choose a photo'); return; } var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var S=320, c=document.createElement('canvas'); c.width=c.height=S; var x=c.getContext('2d'), m=Math.min(im.width,im.height); x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S); var u=c.toDataURL('image/jpeg',0.82);
+      try{ localStorage.setItem('myapri-photo',JSON.stringify(u)); }catch(e){ toast('Photo is too large'); return; } avPaint(); try{ if(typeof MB!=='undefined'&&MB.user) mbSave(true); }catch(e){} toast('Photo saved ✓'); cb&&cb(); }; im.onerror=function(){ toast('This photo can’t be opened'); }; im.src=rd.result; }; rd.readAsDataURL(file); }
+  function avRemove(){ try{ localStorage.removeItem('myapri-photo'); }catch(e){} avPaint(); try{ if(typeof MB!=='undefined'&&MB.user) mbSave(true); }catch(e){} toast('Photo removed'); }
+  setInterval(avPaint,1200); window.avPaint=avPaint;
   /* personal details: short form used after sign-up («Only orders») and in «My details» (Armen 2026-12-12) */
   function pfFields(pre){ var a={}; try{ a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; }catch(e){} var nm=(a.name||'').trim().split(/\s+/);
     return '<div class="qf pf-g">'+mbF(pre+'F','First name','text','given-name',QZ.first||nm[0]||'')+mbF(pre+'L','Last name','text','family-name',QZ.last||nm.slice(1).join(' ')||'')+mbF(pre+'P','Phone','tel','tel',QZ.phone||a.phone||'')+
@@ -5261,6 +5286,14 @@ var D={
 "Your answers help us plan your meals.":["Ձեր պատասխանները օգնում են կազմել ձեր սննդակարգը։", "Ваши ответы помогают составить ваше питание.", "Tus respuestas nos ayudan a planear tus comidas."],
 "Edit the questionnaire":["Փոխել հարցաշարը", "Изменить анкету", "Editar el cuestionario"],
 "Saved ✓":["Պահպանված է ✓", "Сохранено ✓", "Guardado ✓"],
+"Profile photo":["Պրոֆիլի նկար", "Фото профиля", "Foto de perfil"],
+"Change photo":["Փոխել նկարը", "Сменить фото", "Cambiar foto"],
+"Remove photo":["Հեռացնել նկարը", "Удалить фото", "Quitar foto"],
+"Photo saved ✓":["Նկարը պահպանվեց ✓", "Фото сохранено ✓", "Foto guardada ✓"],
+"Photo removed":["Նկարը հեռացվեց", "Фото удалено", "Foto quitada"],
+"Please choose a photo":["Ընտրեք նկար", "Выберите фото", "Elige una foto"],
+"Photo is too large":["Նկարը չափազանց մեծ է", "Фото слишком большое", "La foto es demasiado grande"],
+"This photo can’t be opened":["Այս նկարը չի բացվում", "Это фото не открывается", "No se puede abrir esta foto"],
 "Weight history":["Քաշի պատմություն", "История веса", "Historial de peso"],
 "Add weight":["Ավելացնել քաշ", "Добавить вес", "Añadir peso"],
 "Edit weight":["Փոխել քաշը", "Изменить вес", "Editar peso"],
@@ -7165,7 +7198,7 @@ setLang(saved);
       '<button type="button" class="fam-sw-i on" data-fme="1" aria-current="true"><span class="fam-av"><i>'+esc(ini(nm||'A'))+'</i></span><span class="fam-sw-t"><b>'+esc(nm)+'</b><small>'+esc(t('meS'))+'</small></span><span class="fam-ck" aria-hidden="true">✓</span></button>'+
       (u?S.list:[]).map(function(r){ return '<button type="button" class="fam-sw-i'+(r.kind==='child'?' k':'')+'" data-fpe="'+esc(r.id)+'"><span class="fam-av"><i>'+esc(ini(r.name))+'</i></span><span class="fam-sw-t"><b>'+esc(r.name)+'</b><small>'+esc(r.rel||'')+'</small></span></button>'; }).join('')+
       '<button type="button" class="fam-sw-i add" data-fadd="1"><span class="fam-av"><i aria-hidden="true">+</i></span><span class="fam-sw-t"><b>'+esc(t('addF'))+'</b><small>'+esc(t('addSub'))+'</small></span></button></div>';
-    if(sw.showModal) sw.showModal(); else sw.setAttribute('open',''); var f=sw.querySelector('.fam-sw-i'); if(f) f.focus(); }
+    if(sw.showModal) sw.showModal(); else sw.setAttribute('open',''); try{ window.avPaint&&window.avPaint(); }catch(x){} var f=sw.querySelector('.fam-sw-i'); if(f) f.focus(); }
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#aWho')){ e.preventDefault(); var u=me(); if(u) load(function(){ if(sw.open) openSw(); }); openSw(); } });
   sw.addEventListener('click',function(e){ if(e.target===sw||e.target.closest('[data-swx]')){ sw.close(); return; } var b=e.target.closest('[data-fme],[data-fpe],[data-fadd]'); if(!b) return; sw.close();
     if(b.dataset.fme){ var mb=document.getElementById('aMeBtn'); if(mb) mb.click(); return; }
