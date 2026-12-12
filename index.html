@@ -2585,7 +2585,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   var GOALS=['Lose weight · 4 weeks','Eat healthy · 2 weeks','Eat healthy · 4 weeks'];
   /* questionnaire v2: one scrolling page, answer in any order, order kept */
   var QZ={}; try{ QZ=JSON.parse(localStorage.getItem('myapri-quiz')||'{}')||{}; }catch(e){ QZ={}; }
-  function qzSave(){ try{ localStorage.setItem('myapri-quiz',JSON.stringify(QZ)); }catch(e){} }
+  function qzSave(){ try{ localStorage.setItem('myapri-quiz',JSON.stringify(QZ)); }catch(e){} /* signed-in customer: answers go to the server too, not only this phone (virtual testers 2026-12-11) */ try{ if(typeof MB!=='undefined'&&MB.user&&typeof mbSave==='function') mbSave(); }catch(e){} }
   function qzHas(v){ return Array.isArray(v)? v.length>0 : (v!==undefined&&v!==null&&v!==''&&v!==false); }
   function qzEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function qzAge(){ if(!QZ.dob) return null; var b=new Date(QZ.dob+'T12:00:00'), n=new Date(); if(isNaN(b)) return null; var a=n.getFullYear()-b.getFullYear(); if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate())) a--; return a; }
