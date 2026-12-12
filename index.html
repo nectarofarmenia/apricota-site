@@ -890,6 +890,11 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .tile.on .lbl,.tile.on .ov{color:#fff}
 .tile.on .ck{background:var(--peach);color:var(--ink)}
 .tile.alt{background:var(--mint)}
+.tile .tph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile.hasph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 38%,rgba(0,0,0,0) 45%,rgba(0,0,0,.72))}
+.tile.hasph>span{z-index:1}
+.tile.hasph .lbl,.tile.hasph .ov,.tile.hasph .dn{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tile.hasph.on::after{background:linear-gradient(180deg,rgba(23,103,94,.75),rgba(23,103,94,.35) 50%,rgba(23,103,94,.85))}
 .plist{display:flex;flex-direction:column;gap:12px;padding-top:14px}
 .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--cream);border-radius:16px;padding:14px 16px}
 @media (min-width:700px){.prow{background:#FFF9F5}}
@@ -4232,9 +4237,9 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   /* dish ratings: 1–5 stars and ♥ favorites. Saved on this device and, when signed in, in the database (apri_dish_rate);
      the admin sees every dish's average in Menu ratings. Today's dish names are a sample rotation until the Chef Apri menu is linked. */
   var RT={}; try{ RT=JSON.parse(localStorage.getItem('myapri-rates')||'{}')||{}; }catch(x){}
-  var RTsynced=false, RTsel='all', RTall=false;
+  var RTsynced=false, RTsel='all', RTall=true; /* all dishes shown at once (Armen 2026-12-12) */
   function rtSave(){ try{ localStorage.setItem('myapri-rates',JSON.stringify(RT)); }catch(x){} }
-  function rtToday(){ var d=new Date(), n=Math.floor((d-new Date(d.getFullYear(),0,1))/864e5), by=function(t,sk){ var L=DISHES.filter(function(x){ return x[1]===t; }); return L.length?L[(n*3+sk)%L.length][0]:''; };
+  function rtToday(){ var d=new Date(), n=Math.floor((d-new Date(d.getFullYear(),0,1))/864e5), by=function(t,sk){ var L=DISHES.filter(function(x){ return x[1]===t; }), LP=L.filter(phOf); if(LP.length) L=LP; return L.length?L[(n*3+sk)%L.length][0]:''; };
     return [by('b',0),'Fresh fruit',by('l',0),by('s',1+(n%3)),by('d',0)]; }
   function rtStars(name,v){ var h='<div class="rt-st" role="group" aria-label="Rate '+qzEsc(name)+'">'; for(var i=1;i<=5;i++) h+='<button type="button" data-rs="'+i+'" data-rd="'+qzEsc(name)+'" aria-pressed="'+(v>=i)+'" aria-label="'+i+' stars"'+(v>=i?' class="on"':'')+'>★</button>'; return h+'</div>'; }
   function rtCards(TD){
@@ -4328,7 +4333,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       } else { habTarget=RB; habK=A.focus; habBody(); habTarget=null; }
     } else if(A.tab==='today'){
       var TD=rtToday();
-      P.innerHTML='<div class="tiles">'+MEALS.map(function(m,i){var on=A.eaten[i];return '<button class="tile'+(on?' on':'')+(i===5&&!on?' alt':'')+'" data-m="'+i+'" aria-pressed="'+on+'"><span class="lbl">'+m[0]+'</span><span class="dn">'+qzEsc(TD[i])+'</span><span class="ov num">'+m[1]+' · '+m[2]+' kcal</span><span class="ck">'+(on?'✓':'')+'</span></button>';}).join('')+'</div><p style="color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0">Tap a meal when you eat it · photos will go here</p>';
+      P.innerHTML='<div class="tiles">'+MEALS.map(function(m,i){var on=A.eaten[i];var dx=DISHES.filter(function(x){ return x[0]===TD[i]; })[0], ph=dx&&phOf(dx);return '<button class="tile'+(on?' on':'')+(i===5&&!on?' alt':'')+(ph?' hasph':'')+'" data-m="'+i+'" aria-pressed="'+on+'">'+(ph?'<img class="tph" src="'+ph+'" alt="" loading="lazy">':'')+'<span class="lbl">'+m[0]+'</span><span class="dn">'+qzEsc(TD[i])+'</span><span class="ov num">'+m[1]+' · '+m[2]+' kcal</span><span class="ck">'+(on?'✓':'')+'</span></button>';}).join('')+'</div><p style="color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0">Tap a meal when you eat it ✓</p>';
       $$('.tile',P).forEach(function(t){ t.onclick=function(){ var i=+t.dataset.m; A.eaten[i]=!A.eaten[i]; renderApp(); if(A.eaten[i]) toast(MEALS[i][0]+' eaten ✓'); }; });
       P.insertAdjacentHTML('beforeend',rtCards(TD)); rtBind(P); rtSync();
     } else if(A.tab==='progress'){
@@ -5499,6 +5504,7 @@ Object.assign(D,{
 "Eggs":["Ձու", "Яйца", "Huevos"],
 "Armenian classic":["Հայկական դասական", "Армянская классика", "Clásico armenio"],
 "Show all meals":["Տեսնել բոլոր ուտեստները", "Показать все блюда", "Ver todos los platos"],
+"Tap a meal when you eat it ✓":["Սեղմիր ուտեստի վրա, երբ այն ուտես ✓", "Нажмите на блюдо, когда съедите его ✓", "Toca una comida al comerla ✓"],
 "Spinach with eggs and grilled mushrooms":["Սպանախ ձվով, գրիլ սունկ", "Шпинат с яйцом и грибы гриль", "Espinacas con huevo y champiñones a la parrilla"],
 "Roasted cauliflower, mushrooms and broccoli":["Տապակած ծաղկակաղամբ, սունկ, բրոկոլի", "Жареная цветная капуста, грибы и брокколи", "Coliflor, champiñones y brócoli asados"],
 "Lentils with carrots":["Ոսպով, գազարով գառնիր", "Чечевица с морковью", "Lentejas con zanahoria"],
