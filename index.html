@@ -4477,7 +4477,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         $('#sStopSel').innerHTML=opts; A.pdays=3; $('#pDays').textContent=3; $('#sStopWhy').value=''; $('#stopSheet').hidden=false; };
       if($('#aStopCancel')) $('#aStopCancel').onclick=function(){ A.pause=null; renderApp(); toast('Pause request cancelled'); };
     } else if(A.tab==='health'){
-      var HL=A.hl, TOD=new Date(2026,9,29);
+      var HL=A.hl, TOD=(typeof MB!=='undefined'&&MB.user)?new Date(new Date().toDateString()):new Date(2026,9,29);
       function tm(m){ m=((m%1440)+1440)%1440; return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2); }
       function mn(s){ var p=(s||'0:0').split(':'); return (+p[0])*60+(+p[1]); }
       var wk=mn(HL.wake), sl=mn(HL.sleep); if(sl<=wk) sl+=1440;
@@ -4517,7 +4517,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       var wdays=DW.map(function(d,i){ return '<button class="chip mini-chip'+(HL.wdays.indexOf(i)>=0?' on':'')+'" data-wd="'+i+'">'+d+'</button>'; }).join('');
       var cy=HL.cyc||(HL.cyc={len:28,per:5,hist:[]}); if((!cy.hist||!cy.hist.length)&&!(typeof MB!=='undefined'&&MB.user)) cy.hist=[{s:'2026-07-19',d:5},{s:'2026-08-17',d:5},{s:'2026-09-15',d:6},{s:'2026-10-14',d:5}]; if(!cy.hist) cy.hist=[];
       cy.hist.sort(function(a,b){ return a.s<b.s?-1:1; });
-      (function(){ var H=cy.hist, n=H.length, gaps=[]; for(var i=1;i<n;i++) gaps.push(Math.round((new Date(H[i].s+'T00:00:00')-new Date(H[i-1].s+'T00:00:00'))/864e5));
+      (function(){ var H=cy.hist, n=H.length, gaps=[]; if(!n){ if(!cy.last) cy.last=new Date().toISOString().slice(0,10); return; } for(var i=1;i<n;i++) gaps.push(Math.round((new Date(H[i].s+'T00:00:00')-new Date(H[i-1].s+'T00:00:00'))/864e5));
         gaps=gaps.filter(function(g){ return g>=18&&g<=45; }); if(gaps.length) cy.len=Math.round(gaps.reduce(function(a,b){return a+b;},0)/gaps.length);
         cy.per=Math.round(H.reduce(function(a,h){return a+h.d;},0)/n); cy.last=H[n-1].s; })();
       var last=new Date(cy.last+'T00:00:00'), dsl=Math.floor((TOD-last)/864e5), cday=((dsl%cy.len)+cy.len)%cy.len+1;
@@ -4527,7 +4527,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       var WKS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MSS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
       function fdx(d){ return WKS[d.getDay()]+', '+MSS[d.getMonth()]+' '+d.getDate(); }
       var strip=''; for(var ci=1;ci<=cy.len;ci++){ var k= ci<=cy.per?'p':ci<ovu-1?'f':ci<=ovu+1?'o':'l'; strip+='<i class="cyc '+k+(ci===cday?' now':'')+'"></i>'; }
-      var cM=HL.cycM||0, cY=2026, cMo=9+cM; var cFirst=new Date(cY,cMo,1), cDays=new Date(cY,cMo+1,0).getDate();
+      var cM=HL.cycM||0, cRealU=(typeof MB!=='undefined'&&MB.user), cY=cRealU?TOD.getFullYear():2026, cMo=(cRealU?TOD.getMonth():9)+cM; var cFirst=new Date(cY,cMo,1), cDays=new Date(cY,cMo+1,0).getDate();
       var MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
       function dkey(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
       function addD(d,n){ return new Date(d.getTime()+n*864e5); }
