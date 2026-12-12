@@ -307,6 +307,7 @@ var newestPhMemo=null;function newestPh(){if(newestPhMemo)return newestPhMemo;va
 function cuOf(c){if(!c)return null;var hf=c.hf||c;if(!hf.hist)return cuFind(hf.name);var e=cuByPh(hf.phone);if(e){var h=hf.hist||[],l=h.length?h[h.length-1][0]*100+h[h.length-1][1]:0,N=newestPh(),n=Math.max(N[dig(e.ph)]||0,e.ph2?N[dig(e.ph2)]||0:0);return (!n||l>=n)?e:null;}
   var f=cuFind(hf.name);if(!f)return null;if(f.ph||f.ph2)return null;var n2=newest()[hf.name];return (!n2||n2.p===hf.phone)?f:null;}
 function isNewest(c){if(!c)return false;var hf=c.hf||c;if(!hf.hist)return true;if(cuOf(hf))return true;if(cuByPh(hf.phone))return false;var f=cuFind(hf.name);if(f&&(f.ph||f.ph2))return false;var n=newest()[hf.name];return !n||n.p===hf.phone;}
+window.apriCuList=function(){if(!CU)return null;return (CU.list||[]).map(function(e){return {n:e.n,ph:e.ph||'',ph2:e.ph2||'',arch:!!cuArchd(e.n),city:e.city||''};});};
 window.apriCuApply=function(L){var CH=[];
   /* Armen 2026-12-09: customers in the shared Customers list (Chef Apri) that have no record in the old payment book
      (a new customer, or a known name with a new phone number) still show here, with their days from Chef Apri */
@@ -913,6 +914,12 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .who-n{margin:0;padding:10px 12px;border-radius:14px;background:#FFF1E8;color:#7A3B1D;font-size:14px;font-weight:700}
 .wcard{flex-direction:column;align-items:stretch;gap:12px}
 .qboth{display:grid;grid-template-columns:1fr 1fr;gap:8px}.qu{position:relative;display:block}.qu input{width:100%;box-sizing:border-box;padding-right:44px!important}.qu em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:800;font-size:13px;color:#4F5D59;pointer-events:none}.qboth-f{grid-column:1/-1}
+.au-ck{background:#FFF8E6;border-radius:16px;padding:12px;margin:12px 0;box-shadow:inset 0 0 0 1.5px #F2D58A;display:flex;flex-direction:column;gap:8px}.au-ck h4{margin:0}
+.au-pair{display:grid;grid-template-columns:1fr auto 1fr auto;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px}
+.au-pair>div{display:flex;flex-direction:column;gap:2px;min-width:0}.au-pair small{font-size:11.5px;font-weight:800;color:#4F5D59;text-transform:uppercase;letter-spacing:.03em}.au-pair>div>span{font-size:13px;color:#4F5D59;overflow-wrap:anywhere}
+.au-eq{font-size:20px;color:#1F8075}.au-act{display:flex;gap:6px;flex-wrap:wrap}.au-act .ax-btn{min-height:44px}
+.au-yes{margin-top:12px}.au-yes summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:6px}
+@media (max-width:760px){.au-pair{grid-template-columns:1fr}.au-eq{display:none}}
 .au-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
 .au-c{background:#fff;border-radius:16px;padding:12px;box-shadow:inset 0 0 0 1px #EDE6DC;display:flex;flex-direction:column;gap:2px}.au-c b{font-size:26px;color:var(--ink)}.au-c span{font-weight:700;color:#4F5D59;font-size:13px}.au-c small{font-weight:800;color:#17675E}
 .au-c.ok{background:#EEF7F4}.au-c.mk{background:#FFF1E8}.au-c.mk small{color:#7A3B1D}
@@ -3045,27 +3052,35 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   /* ===== 📱 App users (Armen 2026-12-12): people who use the free my Apricota but don't order yet, kept apart from real customers,
      + conversion meter (how many app users became customers) + list for messages (only those who agreed to news) ===== */
   var AU={f:'all'};
-  function auData(L){ var M=window.APRI_MEMBERS; if(!M) return null; var cust=(L||[]).filter(function(c){ return !c.demo; }), hit={};
-    cust.forEach(function(c){ var m=mbOf(c); if(m) hit[m.uid]=c; });
-    return M.map(function(m){ var ls=(m.data&&m.data.ls)||{}, q=ls['myapri-quiz']||{}, mk=ls['myapri-mkt']||{}, up=new Date(m.updated_at||m.created_at||0);
-      return {m:m,c:hit[m.uid]||null,name:m.name||((q.first||'')+' '+(q.last||'')).trim()||m.email,phone:m.phone||q.phone||'',email:m.email||'',joined:String(m.created_at||'').slice(0,10),last:String(m.updated_at||'').slice(0,10),
+  function auData(L){ var M=window.APRI_MEMBERS; if(!M) return null; var cust=(L||[]).filter(function(c){ return !c.demo; }), LK=mbLinks(), CL=(window.apriCuList&&apriCuList())||[];
+    var d10=function(v){ return String(v||'').replace(/\D/g,'').slice(-10); };
+    return M.map(function(m){ var ls=(m.data&&m.data.ls)||{}, q=ls['myapri-quiz']||{}, mk=ls['myapri-mkt']||{}, up=new Date(m.updated_at||m.created_at||0), P=[d10(m.phone),d10(q.phone)].filter(function(x){ return x.length===10; }), em=String(m.email||'').toLowerCase(), cand=null;
+      cust.forEach(function(c){ if(cand) return; var cp=d10(c.phone), ce=String((c.order&&c.order.email)||'').toLowerCase(); if((cp&&P.indexOf(cp)>=0)||(ce&&ce===em)) cand={key:cp||ce,name:c.name,phone:c.phone||'',src:c.hf?'Customer history':'Order on the site'}; });
+      CL.forEach(function(e){ if(cand) return; var a1=d10(e.ph), a2=d10(e.ph2); if((a1&&P.indexOf(a1)>=0)||(a2&&P.indexOf(a2)>=0)) cand={key:P.indexOf(a1)>=0?a1:a2,name:e.n,phone:e.ph+(e.ph2?' · '+e.ph2:''),src:e.arch?'Chef Apri Customers (archived)':'Chef Apri Customers'}; });
+      var lk=LK[m.uid]; if(lk&&lk.st==='no'&&cand&&(!lk.ph||lk.ph===cand.key)) cand=null;
+      var st=!cand?'app':(lk&&lk.st==='yes')?'yes':'check';
+      return {m:m,c:st==='yes'?cand:null,cand:cand,st:st,name:m.name||((q.first||'')+' '+(q.last||'')).trim()||m.email,phone:m.phone||q.phone||'',email:m.email||'',joined:String(m.created_at||'').slice(0,10),last:String(m.updated_at||'').slice(0,10),
         act7:(Date.now()-up.getTime())<7*864e5,app:q.app!=='no',mkt:!!mk.on,mkAt:String(mk.at||'').slice(0,10)}; }); }
   function axAppU(L){ var D=auData(L); if(!D) return '<div class="aq"><h3>📱 App users</h3><p>Accounts are not loaded (sign in as admin).</p></div>';
-    var tot=D.length, cu=D.filter(function(x){ return x.c; }), ap=D.filter(function(x){ return !x.c; }), mk=ap.filter(function(x){ return x.mkt; }), pc=function(a,b){ return b?Math.round(a/b*100):0; };
+    var CK=D.filter(function(x){ return x.st==='check'; });
+    var tot=D.length, cu=D.filter(function(x){ return x.st==='yes'; }), ap=D.filter(function(x){ return x.st==='app'; }), mk=ap.filter(function(x){ return x.mkt; }), pc=function(a,b){ return b?Math.round(a/b*100):0; };
     var card=function(n,l,sub,cls){ return '<div class="au-c'+(cls?' '+cls:'')+'"><b class="num">'+n+'</b><span>'+l+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>'; };
-    var mo={}; D.forEach(function(x){ var k=x.joined.slice(0,7)||'—'; mo[k]=mo[k]||[0,0]; mo[k][0]++; if(x.c) mo[k][1]++; });
+    var mo={}; D.forEach(function(x){ var k=x.joined.slice(0,7)||'—'; mo[k]=mo[k]||[0,0]; mo[k][0]++; if(x.st==='yes') mo[k][1]++; });
     var months=Object.keys(mo).sort().reverse().slice(0,12);
     var F=ap.filter(function(x){ return AU.f==='mkt'?x.mkt:AU.f==='act'?x.act7:AU.f==='ordonly'?!x.app:true; });
     return '<div class="aq au"><h3>📱 App users and conversion</h3><p class="tiny" style="margin:0">App users use the free my Apricota but have no order yet. Customers are accounts that match our customer book or an order (by phone or email).</p>'+
-      '<div class="au-grid">'+card(tot,'Accounts on apricota.am')+card(cu.length,'Became customers',pc(cu.length,tot)+'% conversion','ok')+card(ap.length,'App users (no order yet)','')+card(mk.length,'Agreed to news',pc(mk.length,ap.length)+'% of app users','mk')+'</div>'+
+      (CK.length?'<div class="au-ck"><h4>🔎 <span>Same person? Please check</span> <span class="num">('+CK.length+')</span></h4><p class="tiny" style="margin:0">The phone or email of these accounts matches a customer. Nothing is linked until you confirm.</p>'+CK.map(function(x){ return '<div class="au-pair"><div><small>apricota.am account</small><b>'+qzEsc(x.name)+'</b><span>'+qzEsc(x.phone)+' · '+qzEsc(x.email)+'</span><span><span>Joined</span> <span class="num">'+x.joined+'</span></span></div><div class="au-eq" aria-hidden="true">⟷</div><div><small>'+qzEsc(x.cand.src)+'</small><b>'+qzEsc(x.cand.name)+'</b><span>'+qzEsc(x.cand.phone)+'</span></div><div class="au-act"><button type="button" class="ax-btn" data-mbl="yes" data-uid="'+qzEsc(x.m.uid)+'" data-ph="'+qzEsc(x.cand.key)+'" data-who="'+qzEsc(x.cand.name)+'">✓ <span>Same person</span></button><button type="button" class="ax-btn line" data-mbl="no" data-uid="'+qzEsc(x.m.uid)+'" data-ph="'+qzEsc(x.cand.key)+'" data-who="'+qzEsc(x.cand.name)+'">✗ <span>Different people</span></button></div></div>'; }).join('')+'</div>':'')+
+      '<div class="au-grid">'+card(tot,'Accounts on apricota.am')+card(cu.length,'Became customers',pc(cu.length,tot)+'% <span>conversion · confirmed by you</span>','ok')+card(ap.length,'App users (no order yet)',CK.length?CK.length+' <span>waiting for your check</span>':'')+card(mk.length,'Agreed to news',pc(mk.length,ap.length)+'% of app users','mk')+'</div>'+
       '<div class="au-bar" role="img" aria-label="'+pc(cu.length,tot)+'% of accounts became customers"><i style="width:'+pc(cu.length,tot)+'%"></i></div>'+
       '<h4>By month of sign-up</h4><table class="au-t"><thead><tr><th>Month</th><th>Signed up</th><th>Became customers</th><th>%</th></tr></thead><tbody>'+months.map(function(k){ return '<tr><td>'+k+'</td><td class="num">'+mo[k][0]+'</td><td class="num">'+mo[k][1]+'</td><td class="num">'+pc(mo[k][1],mo[k][0])+'%</td></tr>'; }).join('')+'</tbody></table>'+
       '<h4>App users</h4><div class="au-f" role="group" aria-label="Filter">'+[['all','All'],['mkt','Agreed to news'],['act','Active in the last 7 days'],['ordonly','Chose «only orders»']].map(function(f){ return '<button type="button" class="'+(AU.f===f[0]?'on':'')+'" data-auf="'+f[0]+'" aria-pressed="'+(AU.f===f[0])+'">'+f[1]+'</button>'; }).join('')+'</div>'+
       '<p class="tiny" style="margin:0"><b class="num">'+F.length+'</b> <span>shown</span> · <button type="button" class="lnk" data-aucsv="1">⬇ <span>Download the news list (CSV, only those who agreed)</span></button></p>'+
-      '<div class="au-list">'+(F.length?F.map(function(x){ return '<div class="au-r"><div><b>'+qzEsc(x.name)+'</b><small>'+qzEsc(x.phone||'')+' · '+qzEsc(x.email)+'</small></div><div class="au-m"><span>Joined</span> <span class="num">'+x.joined+'</span><br><span>Last active</span> <span class="num">'+(x.last||'—')+'</span></div><div class="au-tags">'+(x.mkt?'<span class="tg ok">📣 <span>news ✓</span></span>':'<span class="tg">📣 <span>no news</span></span>')+(x.app?'':'<span class="tg">🛍️ <span>orders only</span></span>')+(x.act7?'<span class="tg ok">● <span>active</span></span>':'')+'</div></div>'; }).join(''):'<p class="tiny">Nobody here yet.</p>')+'</div></div>'; }
+      '<div class="au-list">'+(F.length?F.map(function(x){ return '<div class="au-r"><div><b>'+qzEsc(x.name)+'</b><small>'+qzEsc(x.phone||'')+' · '+qzEsc(x.email)+'</small></div><div class="au-m"><span>Joined</span> <span class="num">'+x.joined+'</span><br><span>Last active</span> <span class="num">'+(x.last||'—')+'</span></div><div class="au-tags">'+(x.mkt?'<span class="tg ok">📣 <span>news ✓</span></span>':'<span class="tg">📣 <span>no news</span></span>')+(x.app?'':'<span class="tg">🛍️ <span>orders only</span></span>')+(x.act7?'<span class="tg ok">● <span>active</span></span>':'')+'</div></div>'; }).join(''):'<p class="tiny">Nobody here yet.</p>')+'</div>'+
+      (cu.length?'<details class="au-yes"><summary><span>Confirmed: account = customer</span> <span class="num">('+cu.length+')</span></summary>'+cu.map(function(x){ return '<div class="au-r"><div><b>'+qzEsc(x.name)+'</b><small>'+qzEsc(x.phone)+'</small></div><div class="au-m">⟷ '+qzEsc(x.c.name)+' · '+qzEsc(x.c.src)+'</div><div><button type="button" class="lnk" data-mbl="" data-uid="'+qzEsc(x.m.uid)+'">Undo</button></div></div>'; }).join('')+'</details>':'')+'</div>'; }
+  document.addEventListener('click',function(e){ var l=e.target.closest&&e.target.closest('[data-mbl]'); if(l){ mbLinkSet(l.dataset.uid,l.dataset.mbl,l.dataset.ph,l.dataset.who); try{ toast(l.dataset.mbl==='yes'?'Linked ✓':l.dataset.mbl==='no'?'Marked as different people':'Undone'); }catch(x){} axRender(); return; } },true);
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-auf],[data-aucsv]'); if(!b) return;
     if(b.dataset.auf){ AU.f=b.dataset.auf; axRender(); return; }
-    var D=auData(axCust())||[], R=D.filter(function(x){ return !x.c&&x.mkt; }), q=function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; };
+    var D=auData(axCust())||[], R=D.filter(function(x){ return x.st==='app'&&x.mkt; }), q=function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; };
     var csv='name,phone,email,joined,last_active,agreed_on\n'+R.map(function(x){ return [x.name,x.phone,x.email,x.joined,x.last,x.mkAt].map(q).join(','); }).join('\n');
     var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'})); a.download='apricota-app-users-news-'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); a.remove(); });
   function axRates(){ var R=window.APRI_RATES, by={}; (R||[]).forEach(function(r){ by[r.dish]=r; });
@@ -3330,11 +3345,16 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     rec.id=id; rec.cust=(q&&q.cust)||c.name; rec.src=(q&&q.src)||'manual'; rec.at=(q&&q.at)||now; rec.editedAt=now; rec.by='admin'; if(i>=0) L[i]=rec; else L.push(rec);
     try{ localStorage.setItem('myapri-quests',JSON.stringify(L)); }catch(x){} }
   /* the customer's own page on apricota.am (my Apricota), when they have an account — everything they entered there */
-  function mbOf(c){ var M=window.APRI_MEMBERS||[], d=String(c.phone||'').replace(/\D/g,'').slice(-10), q=aqOf(c), em=String((q&&q.email)||c.email||'').toLowerCase(), hit=null;
+  /* the admin's final word on «same person?» (Armen 2026-12-12): myapri-mblink[uid] = {st:'yes'|'no', ph:'last 10 digits', who, at} — saved to apri_kv like every myapri-* key */
+  function mbLinks(){ return axLS('myapri-mblink',{}); }
+  function mbLinkSet(uid,st,ph,who){ var L=mbLinks(); if(st) L[uid]={st:st,ph:ph||'',who:who||'',at:new Date().toISOString()}; else delete L[uid]; try{ localStorage.setItem('myapri-mblink',JSON.stringify(L)); }catch(x){} }
+  function mbOf(c){ var M=(window.APRI_MEMBERS||[]).filter(function(m){ var k=mbLinks()[m.uid], d=String(c.phone||'').replace(/\D/g,'').slice(-10); return !(k&&k.st==='no'&&(!k.ph||k.ph===d)); }), d=String(c.phone||'').replace(/\D/g,'').slice(-10), q=aqOf(c), em=String((q&&q.email)||c.email||'').toLowerCase(), hit=null;
     M.forEach(function(m){ var md=String(m.phone||'').replace(/\D/g,'').slice(-10), qz=(m.data&&m.data.ls&&m.data.ls['myapri-quiz'])||{}, qd=String(qz.phone||'').replace(/\D/g,'').slice(-10);
       if((d&&(md===d||qd===d))||(em&&String(m.email||'').toLowerCase()===em)) hit=m; }); return hit; }
   function axMember(c){ var m=mbOf(c); if(!m) return '<div class="aq mbx"><h3>📱 Անձնական էջ (my Apricota)</h3><p class="tiny" style="margin:0;font-size:14px">Այս հաճախորդը դեռ հաշիվ չունի apricota.am-ում'+(window.APRI_MEMBERS?'':' (կամ աղյուսակը դեռ ստեղծված չէ Supabase-ում)')+'։</p><button type="button" class="ax-btn" data-inv-open="1" style="align-self:flex-start">✉️ Հրավիրել գրանցվելու</button></div>';
     var d=m.data||{}, a=d.app||{}, qz=(d.ls&&d.ls['myapri-quiz'])||{}, W=d.wlog||[], L=d.log||{}, days=Object.keys(L).sort().reverse().slice(0,14), h='';
+    var lk=mbLinks()[m.uid], cph=String(c.phone||'').replace(/\D/g,'').slice(-10);
+    if(!(lk&&lk.st==='yes')) h+='<div class="au-ck" style="margin-bottom:10px"><b>🔎 Նույն մարդն է՞</b><p class="tiny" style="margin:0">Հաշիվը ('+qzEsc(m.name||m.email||'')+(m.phone?' · '+qzEsc(m.phone):'')+') համընկնում է այս հաճախորդի հեռախոսի կամ email-ի հետ։ Հաստատեք, որ նույն մարդն է։</p><div class="au-act"><button type="button" class="ax-btn" data-mbl="yes" data-uid="'+qzEsc(m.uid)+'" data-ph="'+cph+'" data-who="'+qzEsc(c.name||'')+'">✓ Նույն մարդն է</button><button type="button" class="ax-btn line" data-mbl="no" data-uid="'+qzEsc(m.uid)+'" data-ph="'+cph+'" data-who="'+qzEsc(c.name||'')+'">✗ Տարբեր մարդիկ են</button></div></div>';
     var row=function(k,v){ return v==null||v===''?'':'<dt>'+k+'</dt><dd>'+v+'</dd>'; };
     h+='<dl class="ax-dl">'+row('Հաշիվ',qzEsc(m.email||'')+(m.phone?' · '+qzEsc(m.phone):''))+row('Գրանցվել է','<span class="num">'+fmtD(String(m.created_at||'').slice(0,10))+'</span>')+row('Համաձայնություն','✓ <span class="num">'+fmtD(String(m.consent_at||'').slice(0,10))+'</span>')+row('SMS',(m.data&&m.data.sms&&m.data.sms.on)?'✓ համաձայն է <span class="num">'+fmtD(String(m.data.sms.at||'').slice(0,10))+'</span>':(qz.smsok?'✓ համաձայն է (հարցաթերթ) <span class="num">'+fmtD(String(qz.sms_at||'').slice(0,10))+'</span>':'—'))+row('Վերջին թարմացում','<span class="num">'+fmtD(String(m.updated_at||'').slice(0,10))+'</span>')+
       row('Նպատակ',qzEsc(qz.goal||''))+row('Քաշ (հարցաշար)',qz.weight?'<span class="num">'+qzEsc(qz.weight)+'</span> lbs'+(qz.target?' → <span class="num">'+qzEsc(qz.target)+'</span>':''):'')+'</dl>';
@@ -5361,6 +5381,21 @@ var D={
 "Your answers help us plan your meals.":["Ձեր պատասխանները օգնում են կազմել ձեր սննդակարգը։", "Ваши ответы помогают составить ваше питание.", "Tus respuestas nos ayudan a planear tus comidas."],
 "Edit the questionnaire":["Փոխել հարցաշարը", "Изменить анкету", "Editar el cuestionario"],
 "Saved ✓":["Պահպանված է ✓", "Сохранено ✓", "Guardado ✓"],
+"Same person? Please check":["Նույն մարդն է՞ Խնդրում ենք ստուգել", "Тот же человек? Проверьте", "¿Es la misma persona? Revisa"],
+"The phone or email of these accounts matches a customer. Nothing is linked until you confirm.":["Այս հաշիվների հեռախոսը կամ email-ը համընկնում է հաճախորդի հետ։ Ոչինչ չի կապվում, մինչև դուք չհաստատեք։", "Телефон или email этих аккаунтов совпадает с клиентом. Ничего не связывается, пока вы не подтвердите.", "El teléfono o email de estas cuentas coincide con un cliente. Nada se vincula hasta que confirmes."],
+"apricota.am account":["apricota.am-ի հաշիվ", "Аккаунт apricota.am", "Cuenta de apricota.am"],
+"Customer history":["Հաճախորդների պատմություն", "История клиентов", "Historial de clientes"],
+"Order on the site":["Պատվեր կայքում", "Заказ на сайте", "Pedido en el sitio"],
+"Chef Apri Customers":["Chef Apri · Հաճախորդներ", "Chef Apri · Клиенты", "Chef Apri · Clientes"],
+"Chef Apri Customers (archived)":["Chef Apri · Հաճախորդներ (արխիվ)", "Chef Apri · Клиенты (архив)", "Chef Apri · Clientes (archivo)"],
+"Same person":["Նույն մարդն է", "Тот же человек", "Misma persona"],
+"Different people":["Տարբեր մարդիկ են", "Разные люди", "Personas distintas"],
+"conversion · confirmed by you":["փոխարկում · ձեր հաստատմամբ", "конверсия · подтверждено вами", "conversión · confirmado por ti"],
+"waiting for your check":["սպասում են ձեր ստուգմանը", "ждут вашей проверки", "esperan tu revisión"],
+"Confirmed: account = customer":["Հաստատված. հաշիվ = հաճախորդ", "Подтверждено: аккаунт = клиент", "Confirmado: cuenta = cliente"],
+"Linked ✓":["Կապվեց ✓", "Связано ✓", "Vinculado ✓"],
+"Marked as different people":["Նշվեց՝ տարբեր մարդիկ", "Отмечено: разные люди", "Marcado: personas distintas"],
+"Undone":["Չեղարկվեց", "Отменено", "Deshecho"],
 "Send me news from Apricota by email and text: requests to rate dishes, offers and reminders about Apricota. Optional — not needed to use the app or to order. You can turn it off any time in Settings or reply STOP.":["Ուղարկեք ինձ Apricota-ի նորություններ email-ով և SMS-ով՝ ուտեստները գնահատելու խնդրանքներ, ակցիաներ և հիշեցումներ Apricota-ի մասին։ Ոչ պարտադիր է, պետք չէ հավելվածից օգտվելու կամ պատվիրելու համար։ Կարող եք ցանկացած պահի անջատել Կարգավորումներում կամ պատասխանել STOP։", "Присылайте мне новости Apricota по email и SMS: просьбы оценить блюда, акции и напоминания об Apricota. Необязательно — не нужно для приложения или заказа. Можно отключить в Настройках или ответить STOP.", "Envíenme novedades de Apricota por email y SMS: pedidos para calificar platos, ofertas y recordatorios de Apricota. Opcional: no se necesita para usar la app ni para pedir. Puedes desactivarlo en Ajustes o responder STOP."],
 "News terms":["Նորությունների պայմաններ", "Условия рассылки", "Términos de novedades"],
 "Apricota news":["Apricota-ի նորություններ", "Новости Apricota", "Novedades de Apricota"],
