@@ -4558,6 +4558,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       var LV=[['Beginner','30-minute walk + 10 minutes of stretching'],['Intermediate','20 minutes of strength + 20 minutes of brisk walking'],['Athlete','Training days: more carbs. Rest days: fewer carbs, more vegetables.']];
       var DW=['Mo','Tu','We','Th','Fr','Sa','Su'];
       var wdays=DW.map(function(d,i){ return '<button class="chip mini-chip'+(HL.wdays.indexOf(i)>=0?' on':'')+'" data-wd="'+i+'">'+d+'</button>'; }).join('');
+      if(!HL.sexPicked&&typeof QZ!=='undefined'&&QZ.gender) HL.sex=QZ.gender==='Male'?'m':'f'; /* follow the questionnaire until the customer picks here */
+      var male=HL.sex==='m', cycOn=male?!!HL.partner:HL.women;
       var cy=HL.cyc||(HL.cyc={len:28,per:5,hist:[]}); if((!cy.hist||!cy.hist.length)&&!(typeof MB!=='undefined'&&MB.user)) cy.hist=[{s:'2026-07-19',d:5},{s:'2026-08-17',d:5},{s:'2026-09-15',d:6},{s:'2026-10-14',d:5}]; if(!cy.hist) cy.hist=[];
       cy.hist.sort(function(a,b){ return a.s<b.s?-1:1; });
       (function(){ var H=cy.hist, n=H.length, gaps=[]; if(!n){ if(!cy.last) cy.last=new Date().toISOString().slice(0,10); return; } for(var i=1;i<n;i++) gaps.push(Math.round((new Date(H[i].s+'T00:00:00')-new Date(H[i-1].s+'T00:00:00'))/864e5));
@@ -4635,33 +4637,34 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
           '<label class="f">Reminder time<input type="time" id="hWTime" value="'+HL.wtime+'"></label>'+
           '<div class="trow" style="background:#fff"><span><b>Steps goal</b><br><span class="tsub">+500 every week</span></span><span class="num tv">8,000 → 8,500</span><span></span></div></div>'+
         /* women */
-        '<div class="prow hcard" id="cycCard"><div class="swrow"><b class="hh">Cycle tracker</b>'+sw('women',HL.women)+'</div>'+
-          (HL.women?
+        /* men: ask first whether to follow the partner's cycle (Armen 2026-12-12) */
+        '<div class="prow hcard" id="cycCard">'+(male?'<div class="swrow"><b class="hh">Partner’s cycle</b>'+sw('partner',!!HL.partner)+'</div>'+(HL.partner?'':'<p class="tiny">Do you want to follow your partner’s cycle?</p>'):'<div class="swrow"><b class="hh">Cycle tracker</b>'+sw('women',HL.women)+'</div>')+
+          (cycOn?
             '<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div class="mini2"><span>Cycle day</span><b class="num">'+cday+'</b><em>'+ph+'</em></div><div class="mini2"><span>Next period</span><b class="num">'+dLeft+'</b><em><span>days</span> · <span>'+fdx(nxt)+'</span></em></div><div class="mini2"><span>Average cycle</span><b class="num">'+cy.len+'</b><em><span>days</span> · <span>period</span> '+cy.per+'</em></div></div>'+
             '<div class="cycstrip">'+strip+'</div>'+
             '<div class="sumrow" style="align-items:center"><button class="calnav" id="cPrev" aria-label="Previous month"'+(cM>-3?'':' disabled')+'>‹</button><b style="color:var(--ink)"><span>'+MON[((cMo%12)+12)%12]+'</span> '+(cY+Math.floor(cMo/12))+'</b><button class="calnav" id="cNext" aria-label="Next month"'+(cM<3?'':' disabled')+'>›</button></div>'+
             '<div class="cal cal3">'+ccells+'</div>'+
             '<div class="legend2"><span><i class="lg" style="background:#FF8466"></i>Period</span><span><i class="lg" style="background:#fff;box-shadow:inset 0 0 0 2px #FF8466"></i>Expected period</span><span><i class="lg" style="background:#CFEFEA"></i>Fertile days</span><span><i class="lg" style="background:#3FB6A8"></i>Ovulation</span></div>'+
-            (water?'<div class="alert"><span>Weight may go up this week because your body holds water. That’s normal, not fat.</span></div>':'')+
+            (water&&!male?'<div class="alert"><span>Weight may go up this week because your body holds water. That’s normal, not fat.</span></div>':'')+
             '<b class="hh" style="font-size:16px">Period log</b>'+
             '<div class="ctbl"><table><thead><tr><th>Start</th><th>Days</th><th>Cycle</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
             '<div class="form2" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><label class="f">Period started<input type="date" id="cAddD" value="2026-10-29" max="2026-10-29"></label><label class="f">Days<input type="number" id="cAddN" min="1" max="10" value="'+cy.per+'"></label></div>'+
             '<p id="cErr" class="tiny" style="color:#C2410C;font-weight:800" hidden>Choose a date and 1–10 days.</p>'+
             '<button class="btn btn-green" id="cAdd" style="width:100%">+ Log period</button>'
-          :'<p class="tiny">Optional. Helps explain weight changes during your cycle.</p>')+
-          '<div class="swrow"><b class="hh">I’m pregnant</b>'+sw('preg',HL.preg)+'</div>'+
-          (HL.preg?'<label class="f">First day of last period<input type="date" id="hLmp" value="'+HL.lmp+'"></label><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><div class="mini2"><span>Week</span><b class="num">'+pw+'</b></div><div class="mini2"><span>Due date</span><b class="num">'+dueS+'</b></div></div><div class="alert"><span>Weight-loss plans are turned off during pregnancy. Our dietitian will build a pregnancy plan with you.</span></div>':'')+
-          '<p class="tiny">Your cycle and pregnancy data stays private. You can delete it any time.</p>'+
-          ((HL.women||HL.preg)?'<button class="lnk" id="hWipe">Delete my cycle data</button>':'')+'</div>'+
+          :(male?'':'<p class="tiny">Optional. Helps explain weight changes during your cycle.</p>'))+
+          ((male&&!HL.partner)?'':'<div class="swrow"><b class="hh">'+(male?'My partner is pregnant':'I’m pregnant')+'</b>'+sw('preg',!!HL.preg)+'</div>')+
+          (HL.preg&&!(male&&!HL.partner)?'<label class="f">'+(male?'First day of her last period':'First day of last period')+'<input type="date" id="hLmp" value="'+HL.lmp+'"></label><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><div class="mini2"><span>Week</span><b class="num">'+pw+'</b></div><div class="mini2"><span>Due date</span><b class="num">'+dueS+'</b></div></div>'+(male?'<div class="alert"><span>Congratulations! Our dietitian can build a pregnancy meal plan for your partner.</span></div>':'<div class="alert"><span>Weight-loss plans are turned off during pregnancy. Our dietitian will build a pregnancy plan with you.</span></div>'):'')+
+          ((male&&!HL.partner)?'':'<p class="tiny">Your cycle and pregnancy data stays private. You can delete it any time.</p>')+
+          ((cycOn||(HL.preg&&!(male&&!HL.partner)))?'<button class="lnk" id="hWipe">Delete my cycle data</button>':'')+'</div>'+
         '</div>';
       function upd(){ saveHL(); renderApp(); }
-      $$('[data-sw]',P).forEach(function(b){ b.onclick=function(){ var k=b.dataset.sw; if(k==='women'||k==='preg') HL[k]=!HL[k]; else HL.rem[k]=!HL.rem[k]; upd(); }; });
+      $$('[data-sw]',P).forEach(function(b){ b.onclick=function(){ var k=b.dataset.sw; if(k==='women'||k==='preg'||k==='partner') HL[k]=!HL[k]; else HL.rem[k]=!HL.rem[k]; upd(); }; });
       setTimeout(function(){ $$('.swrow',P).forEach(function(r){ var b=r.querySelector('.sw'), l=r.firstElementChild; if(b&&l&&l!==b) b.setAttribute('aria-label',l.textContent.trim()); }); },0);
       $('#hWake').onchange=function(){ HL.wake=this.value||'07:00'; upd(); }; $('#hSleep').onchange=function(){ HL.sleep=this.value||'23:00'; upd(); };
       $$('[data-dose]',P).forEach(function(b){ b.onclick=function(){ var key=b.dataset.dose, i=+key.split('-')[0], m=A.meds[i]; if(A.taken[key]){ delete A.taken[key]; m.stock+=m.q; } else { A.taken[key]=1; m.stock=Math.max(0,m.stock-m.q); toast(m.name+' ✓'); } saveMeds(); renderApp(); }; });
       $$('[data-delmed]',P).forEach(function(b){ b.onclick=function(){ A.meds.splice(+b.dataset.delmed,1); A.taken={}; saveMeds(); renderApp(); toast('Medicine removed'); }; });
       $('#hAddMed').onclick=openMed;
-      $$('[data-hsex]',P).forEach(function(b){ b.onclick=function(){ HL.sex=b.dataset.hsex; upd(); }; });
+      $$('[data-hsex]',P).forEach(function(b){ b.onclick=function(){ HL.sex=b.dataset.hsex; HL.sexPicked=1; upd(); }; });
       $$('[data-bf]',P).forEach(function(inp){ inp.onchange=function(){ var v=parseFloat(inp.value); if(v>0){ HL[inp.dataset.bf]=cmU? v/2.54 : v; upd(); } }; });
       $('#hTipPrev').onclick=function(){ if(HL.tip>0){ HL.tip--; upd(); } }; $('#hTipNext').onclick=function(){ if(HL.tip<29){ HL.tip++; upd(); } };
       $('#hSos').onclick=function(){ HL.sos=!HL.sos; upd(); };
@@ -4674,7 +4677,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
           cy.hist=cy.hist.filter(function(h){ return h.s!==dv; }); cy.hist.push({s:dv,d:nv}); upd(); toast('Period logged'); };
         $$('[data-cdel]',P).forEach(function(b){ b.onclick=function(){ var k=b.dataset.cdel; cy.hist=cy.hist.filter(function(h){ return h.s!==k; }); upd(); toast('Entry deleted'); }; }); }
       if($('#hLmp')) $('#hLmp').onchange=function(){ if(this.value){ HL.lmp=this.value; upd(); } };
-      if($('#hWipe')) $('#hWipe').onclick=function(){ HL.women=false; HL.preg=false; HL.cyc={last:'2026-10-14',len:28,per:5,hist:[{s:'2026-10-14',d:5}]}; HL.lmp='2026-09-01'; upd(); toast('Cycle data deleted'); };
+      if($('#hWipe')) $('#hWipe').onclick=function(){ HL.women=false; HL.preg=false; HL.partner=false; HL.cyc={last:'2026-10-14',len:28,per:5,hist:[{s:'2026-10-14',d:5}]}; HL.lmp='2026-09-01'; upd(); toast('Cycle data deleted'); };
     } else {
       P.innerHTML='<div class="tiles"><div class="tile" style="cursor:default"><span class="lbl">Day 1</span><span class="ov">[photo]</span></div><div class="tile" style="cursor:default"><span class="lbl">Day 8</span><span class="ov">[photo]</span></div><div class="tile" style="cursor:default"><span class="lbl">Day 16</span><span class="ov">[photo]</span></div><button class="tile alt" id="aAddPhoto" style="display:flex;align-items:center;justify-content:center"><span style="font:900 34px var(--display);color:var(--green)">+</span></button></div><p style="color:var(--muted);font-size:13px;text-align:center;margin:12px 0 0">Private before/after photos · only you can see them</p>';
       $('#aAddPhoto').onclick=function(){ toast('Photo upload works in the real app'); };
@@ -5458,6 +5461,11 @@ Object.assign(D,{
 "Weight may go up this week because your body holds water. That’s normal, not fat.":["Այս շաբաթ քաշը կարող է բարձրանալ, որովհետև օրգանիզմը ջուր է պահում։ Սա նորմալ է, ճարպ չէ։", "На этой неделе вес может вырасти, потому что организм задерживает воду. Это нормально, это не жир.", "Tu peso puede subir esta semana porque el cuerpo retiene agua. Es normal, no es grasa."],
 "Optional. Helps explain weight changes during your cycle.":["Կամընտիր։ Օգնում է հասկանալ քաշի փոփոխությունները ցիկլի ընթացքում։", "Необязательно. Помогает понять изменения веса во время цикла.", "Opcional. Ayuda a entender los cambios de peso durante tu ciclo."],
 "I’m pregnant":["Հղի եմ", "Я беременна", "Estoy embarazada"],
+"Partner’s cycle":["Զուգընկերոջ ցիկլը", "Цикл партнёрши", "Ciclo de tu pareja"],
+"Do you want to follow your partner’s cycle?":["Ցանկանո՞ւմ եք հետևել ձեր զուգընկերոջ ցիկլին", "Хотите следить за циклом партнёрши?", "¿Quieres seguir el ciclo de tu pareja?"],
+"My partner is pregnant":["Զուգընկերս հղի է", "Моя партнёрша беременна", "Mi pareja está embarazada"],
+"First day of her last period":["Նրա վերջին դաշտանի առաջին օրը", "Первый день её последних месячных", "Primer día de su último periodo"],
+"Congratulations! Our dietitian can build a pregnancy meal plan for your partner.":["Շնորհավորում ենք։ Մեր դիետոլոգը կարող է ձեր զուգընկերոջ համար կազմել հղիության սննդակարգ։", "Поздравляем! Наш диетолог может составить план питания для вашей беременной партнёрши.", "¡Felicidades! Nuestra dietista puede preparar un plan de comidas de embarazo para tu pareja."],
 "First day of last period":["Վերջին դաշտանի առաջին օրը", "Первый день последних месячных", "Primer día del último periodo"],
 "Week":["Շաբաթ", "Неделя", "Semana"],
 "Due date":["Ծննդաբերության ենթադրյալ օր", "Предполагаемая дата родов", "Fecha probable de parto"],
