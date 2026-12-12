@@ -4771,7 +4771,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     var list=DISHES.filter(function(x){ return mSel==='all'||catOf(x)===mSel||(mSel==='hy'&&x[4])||(CATX[x[0]]||[]).indexOf(mSel)>=0; });
     list=list.filter(phOf).concat(list.filter(function(x){ return !phOf(x); })); /* dishes with a photo first */
     /* look-alike dishes are not shown side by side (e.g. two asparagus plates) */
-    (function(){ var KW=/asparagus|dolma|plov|cutlet|omelet|crepe|stuffed|shrimp|salmon|yogurt|soup|waffle|pancake/gi, kw=function(x){ return (x[0].match(KW)||[]).map(function(w){ return w.toLowerCase(); }); },
+    (function(){ var KW=/asparagus|funchoza|dolma|plov|cutlet|omelet|crepe|stuffed|shrimp|salmon|yogurt|soup|waffle|pancake/gi, kw=function(x){ return (x[0].match(KW)||[]).map(function(w){ return w.toLowerCase(); }); },
       clash=function(a,b){ var A=kw(a), B=kw(b); return A.some(function(w){ return B.indexOf(w)>=0; }); };
       /* compare with the 4 cards before, so they are not neighbours in 2, 3 or 4 columns either */
       var near=function(i,x){ for(var k=Math.max(0,i-4);k<i;k++) if(clash(list[k],x)) return true; return false; };
