@@ -6697,12 +6697,9 @@ setLang(saved);
 <script>
 /* ===== Apricota · Family: order for parents and children (Armen 2026-12-11; spec plan/apricota-family-orders.md in my-apri-work).
    Payer ≠ recipient. Adult recipients can be invited to their own account (they see menu/reminders, never payments);
-   children have no account, no SMS. Hidden on the live site until Armen approves after the test:
-   turned on only with ?family=1 or localStorage apri-family=1 (the virtual testers), and the database table
-   apri_recipient exists only in the TEST database until then. ===== */
+   children have no account, no SMS. Released on the live site 2026-12-12 after the test (Armen). ===== */
 (function(){
-  var ON=false; try{ ON=/[?&]family=1\b/.test(location.search)||localStorage.getItem('apri-family')==='1'; if(/[?&]family=1\b/.test(location.search)) localStorage.setItem('apri-family','1'); }catch(e){}
-  if(!ON) return;
+  /* released 2026-12-12 (Armen): table apri_recipient applied to the live database */
   var L=function(){ try{ return localStorage.getItem('myapri-lang')||'en'; }catch(e){ return 'en'; } };
   var T={
     fam:{en:'Family',hy:'Ընտանիք',ru:'Семья',es:'Familia'},
