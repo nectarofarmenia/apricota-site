@@ -452,7 +452,7 @@ html:root .tile.on{background:#1B6F66!important}
 .zl{display:grid;gap:10px}.zl-c b{display:block;font-size:14px;margin-bottom:4px}.zl-z{display:flex;flex-wrap:wrap;gap:6px}
 .zl-b{min-height:40px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font:600 14px var(--body);color:var(--ink)}
 .zl-b small{font-size:12px;color:var(--muted)}.zl-b.on{background:#1B6F66;border-color:#1B6F66;color:#fff}.zl-b.on small{color:#D9F1EC}
-html:root .a-avatar .pct{background:#1B6F66}
+html:root .a-avatar .pct,html:root #aChartBtn .a-pct{background:#1B6F66}
 .pw .pweye{z-index:2}
 .pl-deco{display:none!important}
 html:root .view .card.plan,html:root .view .card.plan.pl1,html:root .view .card.plan.pl2{background:#fff!important;border:1px solid var(--line)}
@@ -881,6 +881,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-icon{position:relative;width:44px;height:44px;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer}
 .a-icon .dot{position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--apricot)}
 .a-head{display:flex;gap:16px;align-items:center;padding-block:10px 8px;position:relative}
+#aChartBtn{position:relative;overflow:visible;padding-top:24px!important}#aChartBtn .a-pct{position:absolute;left:-10px;top:-12px;right:auto;bottom:auto;z-index:2}
 .av-cam{position:absolute;left:0;top:calc(50% + 22px);width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:#1F8075;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:2;padding:0}
 .av-cam:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
 .av-img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
@@ -891,7 +892,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-avatar{position:relative;flex:0 0 104px;height:104px;border:0;background:none;padding:0;cursor:pointer}
 .a-avatar .ring{position:absolute;inset:0;width:100%;height:100%}
 .a-avatar .face{position:absolute;inset:11px;border-radius:50%;background:var(--peach);color:var(--ink);display:flex;align-items:center;justify-content:center;font:900 38px var(--display)}
-.a-avatar .pct{position:absolute;right:-2px;bottom:2px;background:var(--green);color:#fff;font:800 12px var(--body);padding:4px 8px;border-radius:99px;border:3px solid #fff}
+.a-avatar .pct,#aChartBtn .a-pct{position:absolute;background:var(--green);color:#fff;font:800 12px var(--body);padding:4px 8px;border-radius:99px;border:3px solid #fff}.a-avatar .pct{position:absolute;right:-2px;bottom:2px;background:var(--green);color:#fff;font:800 12px var(--body);padding:4px 8px;border-radius:99px;border:3px solid #fff}
 .a-chart{flex:1;min-width:0;text-align:left;border:0;cursor:pointer;background:var(--cream);border-radius:20px;padding:10px 12px;font-family:var(--body);color:var(--text);display:flex;flex-direction:column;gap:2px}
 @media (min-width:700px){.a-chart{background:#FFF9F5}}
 .a-bio{padding-block:4px 10px;display:flex;flex-direction:column;gap:2px}
@@ -2295,11 +2296,11 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
       <button class="a-avatar" id="aAvatarBtn" aria-label="Goal progress">
         <svg viewBox="0 0 100 100" class="ring" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="#FFEDE3" stroke-width="7"/><circle id="aRing" cx="50" cy="50" r="45" fill="none" stroke="#2E9E91" stroke-width="7" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="150" transform="rotate(-90 50 50)"/></svg>
         <span class="face">A</span>
-        <span class="pct" id="aPct">47%</span>
       </button>
       <button type="button" class="av-cam" id="aAvCam" aria-label="Add or change profile photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
       <input type="file" id="aAvFile" accept="image/*" hidden>
       <button class="a-chart" id="aChartBtn" aria-label="Open progress">
+        <span class="pct a-pct" id="aPct">47%</span>
         <div class="sumrow" style="align-items:baseline"><span><b class="num" id="aNow" style="font:900 26px var(--display);color:var(--ink)">170.6</b> <span id="aUnit" style="font-size:13px;color:var(--muted)">lbs</span></span><span class="num" style="font-size:12px;font-weight:800;color:var(--green-btn)" id="aDelta">−9.4</span></div>
         <svg viewBox="0 0 200 60" id="aSpark" style="width:100%;height:56px" role="img" aria-label="Weight trend"></svg>
         <div class="sumrow" style="font-size:11px;color:var(--muted);font-weight:700"><span id="aSince">16 days ago</span><span style="color:#C2410C" id="aGoal">goal 160</span></div>
@@ -4092,7 +4093,10 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       '<button type="button" class="btn btn-green" id="rDone" style="width:100%">Done</button>';
     $$('[data-rk]',b).forEach(function(t){ t.onclick=function(){ var k=t.dataset.rk, i=A.rhide.indexOf(k);
       if(i>=0) A.rhide.splice(i,1); else { if(A.rord.length-A.rhide.length<=1){ $('#rErr').hidden=false; return; } A.rhide.push(k); }
-      try{ localStorage.setItem('myapri-rhide',JSON.stringify(A.rhide)); }catch(e){} renderApp(); ringEditor(); }; });
+      try{ localStorage.setItem('myapri-rhide',JSON.stringify(A.rhide)); }catch(e){}
+      /* switch in place: the window stays where it is (Armen 2026-12-12: it jumped up on every tap) */
+      var on=A.rhide.indexOf(k)<0; t.classList.toggle('on',on); t.setAttribute('aria-pressed',on); $('#rErr').hidden=true;
+      var sh=document.querySelector('#habSheet>.sheet'), st=sh?sh.scrollTop:0, wy=window.scrollY; renderApp(); if(sh) sh.scrollTop=st; window.scrollTo(0,wy); }; });
     $('#rDone').onclick=closeHab;
   }
   function notifSet(){
@@ -4113,7 +4117,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       notifSet()+
       '<button type="button" class="btn btn-green" id="setDone" style="width:100%">Done</button>';
     $$('[data-su]').forEach(function(b){ b.onclick=function(){ setUnits('all',b.dataset.su); settingsSheet(); toast('Units saved'); }; });
-    $$('[data-ns]').forEach(function(b){ b.onclick=function(){ var H=A.hl, k=b.dataset.ns, on=!(H.rem[k]!==false&&(H.rem[k]||k==='renew'||k==='weekly')); H.rem[k]=on; saveHL(); settingsSheet(); if(A.tab==='health') renderApp(); var n=document.getElementById('setNotif'), sh=document.querySelector('#habSheet>.sheet'); if(n&&sh) sh.scrollTop=Math.max(0,n.offsetTop-40); }; });
+    $$('[data-ns]').forEach(function(b){ b.onclick=function(){ var H=A.hl, k=b.dataset.ns, on=!(H.rem[k]!==false&&(H.rem[k]||k==='renew'||k==='weekly')); H.rem[k]=on; saveHL(); var sh=document.querySelector('#habSheet>.sheet'), st=sh?sh.scrollTop:0, wy=window.scrollY; settingsSheet(); if(A.tab==='health') renderApp(); if(sh) sh.scrollTop=st; window.scrollTo(0,wy); var nb=document.querySelector('#habBody [data-ns="'+k+'"]'); if(nb) try{ nb.focus({preventScroll:true}); }catch(x){} }; });
     if($('#nsWake')) $('#nsWake').onchange=function(){ A.hl.wake=this.value||'07:00'; saveHL(); if(A.tab==='health') renderApp(); };
     if($('#nsSleep')) $('#nsSleep').onchange=function(){ A.hl.sleep=this.value||'23:00'; saveHL(); if(A.tab==='health') renderApp(); };
     $('#setDone').onclick=closeHab;
