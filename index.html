@@ -895,6 +895,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:10px}
 .a-btn{min-height:44px;border-radius:12px;border:0;background:var(--sand);color:var(--ink);font:800 14px var(--body);cursor:pointer;padding:0 6px}
 .a-btn.primary{background:var(--green-btn);color:#fff}
+.med-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.med-times:empty{display:none}.med-times .f:only-child{grid-column:1/-1}
 .pf-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pf-full{grid-column:1/-1;display:grid}
 @media (max-width:420px){.pf-g{grid-template-columns:1fr!important}}
 .pf-who{margin:0;padding:10px 12px;border-radius:14px;background:#EEF7F4;color:#17675E;font-size:13px;font-weight:700}
@@ -2357,6 +2358,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
           <label class="f">Form<select id="medForm2"><option value="tab">Tablet</option><option value="cap">Capsule</option><option value="drop">Drops</option><option value="liq">Liquid</option></select></label>
           <label class="f">Per dose<input id="medQ" type="number" min="1" max="10" value="1"></label>
           <label class="f">Times a day<select id="medN"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+          <div class="full med-times" id="medTimes" role="group" aria-label="Dose times"></div>
           <label class="f full">With food<select id="medFood"><option value="any">Any time</option><option value="before">Before meal</option><option value="with">With meal</option><option value="after">After meal</option></select></label>
           <label class="f">Pills in the pack<input id="medStock" type="number" min="0" value="30"></label>
           <label class="f">Course (days)<input id="medDays" type="number" min="0" placeholder="Optional"></label>
@@ -3962,7 +3964,12 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function saveHL(){ try{ localStorage.setItem('myapri-health',JSON.stringify(A.hl)); }catch(e){} }
   function saveMeds(){ try{ localStorage.setItem('myapri-meds',JSON.stringify(A.meds)); }catch(e){} }
   var medPhoto=null;
-  function openMed(){ medPhoto=null; $('#medPrev').hidden=true; $('#medForm').reset(); $('#medErr').hidden=true; $('#medSheet').hidden=false; }
+  /* a time field for every dose (Armen 2026-12-12) */
+  var MED_DEF={1:['09:00'],2:['09:00','21:00'],3:['09:00','14:00','20:00'],4:['08:00','12:00','16:00','20:00']};
+  function medTimeFields(){ var n=+$('#medN').value||1, box=$('#medTimes'), old=$$('#medTimes input').map(function(i){ return i.value; });
+    box.innerHTML=MED_DEF[n].map(function(d,j){ return '<label class="f"><span>'+(n>1?'<span>Dose</span> '+(j+1)+' · ':'')+'<span>Time</span></span><input type="time" id="medAt'+j+'" value="'+(old[j]||d)+'" required></label>'; }).join(''); }
+  function openMed(){ medPhoto=null; $('#medPrev').hidden=true; $('#medForm').reset(); $('#medErr').hidden=true; $('#medTimes').innerHTML=''; medTimeFields(); $('#medSheet').hidden=false; }
+  document.addEventListener('change',function(e){ if(e.target&&e.target.id==='medN') medTimeFields(); });
   var MEALS=[['Breakfast','9:00',420],['Fruit snack','12:00',150],['Lunch','1:30',520],['Snack','3:00',180],['Dinner','6:00',430]];
   var U={len:'in',wt:'lb'}; try{ var su=JSON.parse(localStorage.getItem('myapri-units')||'null'); if(su&&su.len&&su.wt) U=su; }catch(e){}
   BODY.forEach(function(m){ m.s=Math.round((m.v-m.d)*10)/10; });
@@ -4004,7 +4011,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       b.innerHTML='<div class="habbig"><b class="num">'+A.steps.toLocaleString('en-US')+'</b> <span>of 8,000</span></div>'+
         '<label class="f">Steps today<input id="habSteps" type="number" min="0" max="100000" inputmode="numeric" value="'+A.steps+'"></label>'+
         '<p id="habErr" class="tiny" style="color:#C2410C;font-weight:800" hidden>Enter a number from 0 to 100,000.</p>'+
-        '<p class="tiny">In the app, steps come in automatically from Apple Health or Google Fit.</p>'+
+        '<p class="tiny">In the app, steps come in automatically from Apple Health (iPhone, Apple Watch) or Health Connect (Android, Samsung, Fitbit, Garmin).</p>'+
         '<button type="button" class="btn btn-green" id="habSave" style="width:100%">Save</button>';
       $('#habSteps').oninput=function(){ $('#habErr').hidden=true; };
       $('#habSave').onclick=function(){ var v=parseInt($('#habSteps').value,10); if(!(v>=0&&v<=100000)){ $('#habErr').hidden=false; return; } A.steps=v; closeHab(); renderApp(); toast('Steps saved'); };
@@ -4548,7 +4555,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       var mealT=OFF.map(function(o){ return Math.min(wk+o, sl-180); });
       var kg=A.w[A.w.length-1]*0.4536, ml=Math.round(kg*33/50)*50, gl=Math.max(6,Math.ceil(ml/250));
       var wf=wk+30, wl=sl-90, wT=[]; for(var gi=0;gi<gl;gi++) wT.push(Math.round(wf+(wl-wf)*gi/(gl-1)));
-      function medTimes(m){ var pick={1:[0],2:[0,4],3:[0,2,4],4:[0,2,3,4]}[m.n]||[0], sh={before:-30,with:0,after:30,any:0}[m.food]||0; return pick.map(function(i){ return mealT[i]+sh; }); }
+      function medTimes(m){ if(m.at&&m.at.length) return m.at.map(function(x){ var p=x.split(':'); return (+p[0])*60+(+p[1]||0); }).sort(function(a,b){ return a-b; }); var pick={1:[0],2:[0,4],3:[0,2,4],4:[0,2,3,4]}[m.n]||[0], sh={before:-30,with:0,after:30,any:0}[m.food]||0; return pick.map(function(i){ return mealT[i]+sh; }); }
       function sw(id,on){ return '<button class="sw'+(on?' on':'')+'" data-sw="'+id+'" aria-pressed="'+on+'"><i></i></button>'; }
       var FORM={tab:'Tablet',cap:'Capsule',drop:'Drops',liq:'Liquid'}, FOOD={before:'Before meal',with:'With meal',after:'After meal',any:'Any time'};
       var tk=0, tt=0;
@@ -4734,7 +4741,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   ['medName','medMg'].forEach(function(id){ $('#'+id).addEventListener('input',function(){ $('#medErr').hidden=true; }); });
   $('#medForm').addEventListener('submit',function(e){ e.preventDefault(); var nm=$('#medName').value.trim(), mg=parseFloat($('#medMg').value);
     if(!nm||!(mg>0)){ $('#medErr').hidden=false; return; }
-    A.meds.push({name:nm,mg:mg,form:$('#medForm2').value,q:Math.max(1,+$('#medQ').value||1),n:+$('#medN').value,food:$('#medFood').value,stock:Math.max(0,+$('#medStock').value||0),days:+$('#medDays').value||0,photo:medPhoto});
+    A.meds.push({name:nm,mg:mg,form:$('#medForm2').value,q:Math.max(1,+$('#medQ').value||1),n:+$('#medN').value,food:$('#medFood').value,stock:Math.max(0,+$('#medStock').value||0),days:+$('#medDays').value||0,photo:medPhoto,at:$$('#medTimes input').map(function(i){ return i.value; }).filter(Boolean)});
     saveMeds(); $('#medSheet').hidden=true; A.tab='health'; renderApp(); toast('Medicine added'); });
   $('#sSave').onclick=function(){ A.w.push(A.draft); if(A.w.length>16) A.w.shift(); closeSheet(); renderApp(); toast('Saved: '+fWt(A.draft)); };
   function openMeas(){ var cm=U.len==='cm', EMPTYM=false; try{ var bx=JSON.parse(localStorage.getItem('myapri-body')||'null'); EMPTYM=(typeof MB!=='undefined'&&MB.user)&&!(bx&&bx.hist&&bx.hist.length); }catch(x){} $('#mFields').innerHTML=BODY.map(function(m,i){ return '<label>'+m.k+' ('+(cm?'cm':'in')+')<input type="number" step="0.1" inputmode="decimal" data-mi="'+i+'" value="'+(EMPTYM?'':(cm?f1(m.v*2.54):f1(m.v)))+'"></label>'; }).join(''); $('#mSheet').hidden=false; }
@@ -5466,6 +5473,9 @@ Object.assign(D,{
 "With meal":["Ուտելու ժամանակ", "Во время еды", "Con la comida"],
 "After meal":["Ուտելուց հետո", "После еды", "Después de comer"],
 "Any time":["Ցանկացած ժամի", "В любое время", "Cualquier hora"],
+"Dose":["Ընդունում", "Приём", "Toma"],
+"Time":["Ժամը", "Время", "Hora"],
+"Dose times":["Ընդունման ժամերը", "Время приёма", "Horas de las tomas"],
 "Running low:":["Քիչ է մնացել՝", "Заканчивается:", "Quedan pocas:"],
 "left. Time to buy a new pack.":["հատ։ Ժամանակն է նոր տուփ գնել։", "шт. Пора купить новую упаковку.", ". Es hora de comprar otra caja."],
 "left":["մնաց", "осталось", "quedan"],
@@ -5682,7 +5692,7 @@ Object.assign(D,{
 "of 8,000":["8,000-ից", "из 8 000", "de 8.000"],
 "Steps today":["Այսօրվա քայլերը", "Шаги сегодня", "Pasos de hoy"],
 "Enter a number from 0 to 100,000.":["Գրեք թիվ 0-ից 100,000։", "Введите число от 0 до 100 000.", "Escribe un número de 0 a 100.000."],
-"In the app, steps come in automatically from Apple Health or Google Fit.":["Հավելվածում քայլերը ինքնաշխատ գալիս են Apple Health-ից կամ Google Fit-ից։", "В приложении шаги подтягиваются автоматически из Apple Health или Google Fit.", "En la app, los pasos llegan solos desde Apple Health o Google Fit."],
+"In the app, steps come in automatically from Apple Health (iPhone, Apple Watch) or Health Connect (Android, Samsung, Fitbit, Garmin).":["Հավելվածում քայլերը ինքնաշխատ կգան Apple Health-ից (iPhone, Apple Watch) կամ Health Connect-ից (Android, Samsung, Fitbit, Garmin)։", "В приложении шаги будут приходить автоматически из Apple Health (iPhone, Apple Watch) или Health Connect (Android, Samsung, Fitbit, Garmin).", "En la app, los pasos llegarán solos desde Apple Health (iPhone, Apple Watch) o Health Connect (Android, Samsung, Fitbit, Garmin)."],
 "Steps saved":["Քայլերը պահպանվեցին", "Шаги сохранены", "Pasos guardados"],
 "Went to sleep":["Քնեցի", "Лёг спать", "Me dormí"],
 "Woke up":["Արթնացա", "Проснулся", "Me desperté"],
