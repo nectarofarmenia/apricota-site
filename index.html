@@ -2821,9 +2821,9 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     stRender();
   })();
   document.addEventListener('click',function(e){
-    if(e.target.closest&&e.target.closest('#isPlus')){ e.preventDefault(); e.stopImmediatePropagation(); STF.step=2; STF.err=''; if(stAcct()){ if(!document.querySelector('#qPage .qq')) qzBuild(); location.hash='quiz'; return; } stRender(); if(location.hash==='#start') window.scrollTo(0,0); else location.hash='start'; }
+    if(e.target.closest&&e.target.closest('#isPlus')){ if((location.hash||'')==='#my-apri') return; /* on my Apricota the + logs today's weight (virtual testers 2026-12-11: it always went to the questionnaire) */ e.preventDefault(); e.stopImmediatePropagation(); STF.step=2; STF.err=''; if(stAcct()){ if(!document.querySelector('#qPage .qq')) qzBuild(); location.hash='quiz'; return; } stRender(); if(location.hash==='#start') window.scrollTo(0,0); else location.hash='start'; }
   },true);
-  (function(){ var il=document.querySelector('#island .login'); if(il) il.setAttribute('aria-label','My profile'); var ip=$('#isPlus'); if(ip) ip.setAttribute('aria-label','Start your plan'); })();
+  (function(){ var il=document.querySelector('#island .login'); if(il) il.setAttribute('aria-label','My profile'); var ip=$('#isPlus'); if(ip) ip.setAttribute('aria-label','Start your plan'); function ipLbl(){ var b=$('#isPlus'); if(b) b.setAttribute('aria-label',(location.hash||'')==='#my-apri'?"Log today's weight":'Start your plan'); if(typeof walk==='function'){} } window.addEventListener('hashchange',ipLbl); ipLbl(); })();
   /* ===== my Apricota admin — modelled on the Nectar of Armenia admin ===== */
   var ADX={tab:'dash',per:7,sel:null,q:'',of:'all',prop:null};
   function axLS(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(x){ return d; } }
