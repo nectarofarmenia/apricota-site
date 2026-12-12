@@ -4739,7 +4739,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   var CATN={b:'Breakfast',soup:'Soups',salad:'Salads',meat:'Meat dishes',grain:'Plov, grains & noodles',fish:'Fish & seafood',veg:'Vegetable dishes',s:'Snacks'};
   function catOf(x){ if(x[1]==='b') return 'b'; if(x[1]==='s') return 's'; if(x[2]==='soup') return 'soup'; if(x[2]==='salad') return 'salad'; if(x[3]==='fi') return 'fish'; if(/plov|pilaf|noodle|buckwheat|pasta/i.test(x[0])) return 'grain'; if(x[3]==='ve') return 'veg'; return 'meat'; }
   /* dishes that also belong to another group */
-  var CATX={'Khashlama':['soup'],'Grilled eggplant with green orzo':['grain'],'Shrimp with red orzo':['grain'],'Shrimp with sweet peppers and rice':['grain'],'Buckwheat with labneh salad':['grain'],'Baby potatoes with Korean carrot salad':['grain']};
+  var CATX={'Khashlama':['soup'],'Bread with smoked salmon':['fish'],'Spinach lavash with salmon':['fish'],'Grilled eggplant with green orzo':['grain'],'Shrimp with red orzo':['grain'],'Shrimp with sweet peppers and rice':['grain'],'Buckwheat with labneh salad':['grain'],'Baby potatoes with Korean carrot salad':['grain']};
   var MF=[['all','All'],['b','Breakfast'],['soup','Soups'],['salad','Salads'],['meat','Meat dishes'],['grain','Plov, grains & noodles'],['fish','Fish & seafood'],['veg','Vegetable dishes'],['hy','Armenian classics'],['s','Snacks']], mSel='all', mAll=false;
   /* real photos taken in Chef Apri (📷 next to each dish) replace the drawn placeholder; matched by the dish name */
   /* menu photos made for the site (numbered as in the dish list: dish/NN.webp); DVER bumps a photo that was replaced so phones load the new one */
