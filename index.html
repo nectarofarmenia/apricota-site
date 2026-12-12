@@ -897,6 +897,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-btn.primary{background:var(--green-btn);color:#fff}
 .pf-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pf-full{grid-column:1/-1;display:grid}
 @media (max-width:420px){.pf-g{grid-template-columns:1fr!important}}
+.pf-who{margin:0;padding:10px 12px;border-radius:14px;background:#EEF7F4;color:#17675E;font-size:13px;font-weight:700}
 .pf-q{font-size:18px;margin:6px 0 0;color:var(--ink)}
 .pf-opt{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;border:2px solid #D7E7E2;background:#fff;border-radius:18px;padding:14px 16px;cursor:pointer;font:inherit;color:var(--ink)}
 .pf-opt b{font-size:16px}.pf-opt span{font-size:14px;color:#4F5D59;line-height:1.35}
@@ -4055,7 +4056,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   }
   function meSheet(){
     $('#habT').textContent='My details'; var em=''; try{ em=(typeof MB!=='undefined'&&MB.user&&MB.user.email)||(JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}).email||''; }catch(e){}
-    $('#habBody').innerHTML='<form id="meF" class="qq" novalidate>'+(em?'<p class="tiny" style="margin:0"><span>Email (for logging in)</span>: <b>'+qzEsc(em)+'</b></p>':'')+pfFields('pfm')+'<button class="btn btn-green" style="width:100%">Save</button></form>'+
+    $('#habBody').innerHTML='<form id="meF" class="qq" novalidate>'+'<p class="pf-who"><span>These are your own details. To add or change a family member, use Family at the top of the page.</span></p>'+(em?'<p class="tiny" style="margin:0"><span>Email (for logging in)</span>: <b>'+qzEsc(em)+'</b></p>':'')+pfFields('pfm')+'<button class="btn btn-green" style="width:100%">Save</button></form>'+
       '<div class="pf-app"><div class="uplbl">The app</div>'+(QZ.app==='no'?'<p class="tiny" style="margin:0">You use Apricota only for orders and delivery.</p><button type="button" class="btn btn-green" data-pfapp="1" style="width:100%">📱 Start using the app</button>':'<p class="tiny" style="margin:0">Your answers help us plan your meals.</p><button type="button" class="btn btn-line" id="meQuiz" style="width:100%">Edit the questionnaire</button>')+'</div>';
     $('#meF').onsubmit=function(e){ e.preventDefault(); if(!pfSave('pfm')) return; toast('Saved ✓'); closeHab(); if(typeof renderApp==='function') renderApp(); };
     if($('#meQuiz')) $('#meQuiz').onclick=function(){ closeHab(); var lb=document.getElementById('aLogBtn'); if(lb) lb.click(); };
@@ -5151,6 +5152,7 @@ var D={
 "Your answers help us plan your meals.":["Ձեր պատասխանները օգնում են կազմել ձեր սննդակարգը։", "Ваши ответы помогают составить ваше питание.", "Tus respuestas nos ayudan a planear tus comidas."],
 "Edit the questionnaire":["Փոխել հարցաշարը", "Изменить анкету", "Editar el cuestionario"],
 "Saved ✓":["Պահպանված է ✓", "Сохранено ✓", "Guardado ✓"],
+"These are your own details. To add or change a family member, use Family at the top of the page.":["Սրանք ձեր սեփական տվյալներն են։ Ընտանիքի անդամ ավելացնելու կամ փոխելու համար օգտվեք էջի վերևի «Ընտանիք» հատվածից։", "Это ваши собственные данные. Чтобы добавить или изменить члена семьи, используйте «Семья» вверху страницы.", "Estos son tus propios datos. Para añadir o cambiar a un familiar, usa Familia arriba de la página."],
 "Forgot your password?":["Մոռացե՞լ եք գաղտնաբառը", "Забыли пароль?", "¿Olvidaste tu contraseña?"],
 "We will email you a link to set a new password.":["Մենք ձեզ նամակով կուղարկենք հղում՝ նոր գաղտնաբառ դնելու համար։", "Мы отправим вам ссылку для нового пароля.", "Te enviaremos un enlace para crear una nueva contraseña."],
 "Send the link":["Ուղարկել հղումը", "Отправить ссылку", "Enviar el enlace"],
@@ -6831,6 +6833,9 @@ setLang(saved);
   var L=function(){ try{ return localStorage.getItem('myapri-lang')||'en'; }catch(e){ return 'en'; } };
   var T={
     fam:{en:'Family',hy:'Ընտանիք',ru:'Семья',es:'Familia'},
+    meS:{en:'Me',hy:'Ես',ru:'Я',es:'Yo'},
+    addS:{en:'Add',hy:'Ավելացնել',ru:'Добавить',es:'Añadir'},
+    rowL:{en:'My family: tap a person to see or change their details',hy:'Իմ ընտանիքը․ սեղմեք մարդու վրա՝ նրա տվյալները տեսնելու կամ փոխելու համար',ru:'Моя семья: нажмите на человека, чтобы увидеть или изменить его данные',es:'Mi familia: toca a una persona para ver o cambiar sus datos'},
     title:{en:'Family orders',hy:'Պատվեր ընտանիքի համար',ru:'Заказ для семьи',es:'Pedidos para la familia'},
     lead:{en:'Order and pay for your parents or children. Each person gets their own meals and delivery; payments and receipts stay with you.',hy:'Պատվիրեք և վճարեք ձեր ծնողների կամ երեխաների համար։ Յուրաքանչյուրը ստանում է իր սնունդը և առաքումը, իսկ վճարումներն ու անդորրագրերը մնում են ձեզ մոտ։',ru:'Заказывайте и оплачивайте питание для родителей или детей. Каждый получает своё питание и доставку, а оплаты и квитанции остаются у вас.',es:'Pide y paga para tus padres o hijos. Cada persona recibe sus comidas y su entrega; los pagos y recibos quedan contigo.'},
     add:{en:'+ Add a person',hy:'+ Ավելացնել մարդ',ru:'+ Добавить человека',es:'+ Añadir persona'},
@@ -6885,7 +6890,7 @@ setLang(saved);
   var S={list:[],form:false,err:'',inv:null,last:null};
   function sb(cb){ var a=API(); if(!a) return; a.client(cb); }
   function me(){ var a=API(); return a&&a.user(); }
-  function load(cb){ var u=me(); if(!u){ S.list=[]; return cb&&cb(); } sb(function(c){ c.from('apri_recipient').select('*').eq('payer',u.id).order('created_at').then(function(r){ S.list=r.error?[]:(r.data||[]); S.dberr=r.error?r.error.message:''; cb&&cb(); }); }); }
+  function load(cb){ var u=me(); if(!u){ S.list=[]; return cb&&cb(); } sb(function(c){ c.from('apri_recipient').select('*').eq('payer',u.id).order('created_at').then(function(r){ S.list=r.error?[]:(r.data||[]); S.dberr=r.error?r.error.message:''; cb&&cb(); try{ drawRow(); }catch(x){} }); }); }
   function open(){ S.last=document.activeElement; pg.hidden=false; document.body.style.overflow='hidden'; render(); load(render); }
   function close(){ pg.hidden=true; document.body.style.overflow=''; if((location.hash||'').indexOf('#family')===0) history.replaceState(null,'','#my-apri'); if(S.last&&S.last.focus) try{ S.last.focus(); }catch(e){} }
   function rels(){ return T.relO[L()]||T.relO.en; }
@@ -6948,9 +6953,29 @@ setLang(saved);
     if((b=e.target.closest('[data-ford]'))){ try{ sessionStorage.setItem('apri-for',b.dataset.ford); }catch(x){} close(); location.hash='order'; return; }
   });
   pg.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
-  /* entry: a «Family» button in my Apricota, next to Questionnaire / Settings / Contact us */
-  function addBtn(){ var row=document.querySelector('#v-my-apri .a-btns'); if(!row||row.querySelector('#aFamBtn')||!me()) return; var b=document.createElement('button'); b.type='button'; b.className='a-btn'; b.id='aFamBtn'; b.textContent='👨‍👩‍👧 '+t('fam'); b.onclick=function(){ location.hash='family'; }; row.appendChild(b); }
-  setInterval(addBtn,1000);
+  /* entry: a story-style «Family» row at the top of my Apricota, like Instagram (Armen 2026-12-12): «Me» + each person + «Add».
+     Makes clear whose details are being filled in. Replaces the old «Family» button. */
+  var rowSt=document.createElement('style'); rowSt.textContent='.fam-strip{display:flex;flex-direction:column;gap:6px;margin:2px 0 12px}.fam-strip h2{margin:0;font:800 13px var(--body,inherit);color:#4F5D59;text-transform:uppercase;letter-spacing:.06em}.fam-rs{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:none}.fam-rs::-webkit-scrollbar{display:none}.fam-st{flex:0 0 auto;width:72px;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--ink)}.fam-av{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(from 200deg,#FF8466,#F6B34A,#1F8075,#FF8466)}.fam-av i{display:flex;width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:#FFE9DD;align-items:center;justify-content:center;font:900 22px var(--display,inherit);font-style:normal;color:#17675E}.fam-st.k .fam-av i{background:#E6F4F1}.fam-st.add .fam-av{background:none;border:2px dashed #1F8075;padding:0}.fam-st.add .fam-av i{border:0;background:#fff;font-size:28px;color:#1F8075}.fam-n{font-size:12px;font-weight:800;line-height:1.15;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fam-r{font-size:11px;color:#4F5D59;margin-top:-3px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fam-st:focus-visible{outline:3px solid #1F8075;outline-offset:3px;border-radius:14px}html.fam-member .fam-strip{display:none!important}.fam-hl{box-shadow:0 0 0 3px #1F8075!important}';
+  document.head.appendChild(rowSt);
+  var rowSig='', rowFor='';
+  function ini(n){ n=String(n||'').trim(); return n?n.charAt(0).toUpperCase():'?'; }
+  function myName(){ var q={}; try{ q=JSON.parse(localStorage.getItem('myapri-quiz')||'{}')||{}; }catch(e){} if(q.first) return q.first; var a={}; try{ a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; }catch(e){} return (a.name||'').split(/\s+/)[0]||''; }
+  function drawRow(){ var app=document.querySelector('#v-my-apri .app'), top=app&&app.querySelector('.a-head'), u=me(); var box=document.getElementById('famRow');
+    if(!u||!app||!top){ if(box) box.remove(); rowSig=''; return; }
+    if(rowFor!==u.id){ rowFor=u.id; load(drawRow); }
+    var nm=myName(), sig=L()+'|'+nm+'|'+S.list.map(function(r){ return r.id+r.name+r.rel+r.kind; }).join(',');
+    if(box&&sig===rowSig) return; rowSig=sig;
+    if(!box){ box=document.createElement('section'); box.id='famRow'; box.className='fam-strip'; top.parentNode.insertBefore(box,top); }
+    box.setAttribute('aria-label',t('rowL'));
+    box.innerHTML='<h2>👨‍👩‍👧 '+esc(t('fam'))+'</h2><div class="fam-rs">'+
+      '<button type="button" class="fam-st" data-fme="1"><span class="fam-av"><i>'+esc(ini(nm||'A'))+'</i></span><span class="fam-n">'+esc(t('meS'))+'</span><span class="fam-r">'+esc(nm)+'</span></button>'+
+      S.list.map(function(r){ return '<button type="button" class="fam-st'+(r.kind==='child'?' k':'')+'" data-fpe="'+esc(r.id)+'"><span class="fam-av"><i>'+esc(ini(r.name))+'</i></span><span class="fam-n">'+esc(String(r.name||'').split(/\s+/)[0])+'</span><span class="fam-r">'+esc(r.rel||'')+'</span></button>'; }).join('')+
+      '<button type="button" class="fam-st add" data-fadd="1"><span class="fam-av"><i aria-hidden="true">+</i></span><span class="fam-n">'+esc(t('addS'))+'</span><span class="fam-r">&nbsp;</span></button></div>'; }
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('#famRow [data-fme],#famRow [data-fpe],#famRow [data-fadd]'); if(!b) return;
+    if(b.dataset.fme){ var mb=document.getElementById('aMeBtn'); if(mb) mb.click(); return; }
+    if(b.dataset.fadd){ S.form=true; S.err=''; location.hash='family'; return; }
+    S.focusId=b.dataset.fpe; location.hash='family'; setTimeout(function(){ var c=pg.querySelector('[data-fid="'+S.focusId+'"]')||pg.querySelector('[data-frm="'+S.focusId+'"]'); var card=c&&(c.closest('.fam-card')||c); if(card){ card.scrollIntoView({block:'center'}); card.setAttribute('tabindex','-1'); card.focus(); card.classList.add('fam-hl'); } },700); });
+  setInterval(drawRow,1000);
   /* invitation: #invite=CODE → sign in / sign up, then link the account */
   function acceptPending(){ var code=''; try{ code=localStorage.getItem('apri-invite')||''; }catch(e){} if(!code||!me()) return;
     sb(function(c){ c.rpc('apri_recipient_accept',{p_code:code}).then(function(r){ try{ localStorage.removeItem('apri-invite'); }catch(e){} var m=document.createElement('div'); m.className='fam-pg'; m.setAttribute('role','alertdialog'); m.setAttribute('aria-modal','true');
