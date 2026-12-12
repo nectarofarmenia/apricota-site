@@ -895,6 +895,16 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .a-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:10px}
 .a-btn{min-height:44px;border-radius:12px;border:0;background:var(--sand);color:var(--ink);font:800 14px var(--body);cursor:pointer;padding:0 6px}
 .a-btn.primary{background:var(--green-btn);color:#fff}
+.pf-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pf-full{grid-column:1/-1;display:grid}
+@media (max-width:420px){.pf-g{grid-template-columns:1fr!important}}
+.pf-q{font-size:18px;margin:6px 0 0;color:var(--ink)}
+.pf-opt{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;border:2px solid #D7E7E2;background:#fff;border-radius:18px;padding:14px 16px;cursor:pointer;font:inherit;color:var(--ink)}
+.pf-opt b{font-size:16px}.pf-opt span{font-size:14px;color:#4F5D59;line-height:1.35}
+.pf-opt.pf-yes{border-color:#1F8075;background:#EEF7F4}
+.pf-opt:hover{border-color:#1F8075}.pf-opt:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
+.pf-join{display:flex;gap:12px;align-items:center;margin:2px 0 10px;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#EEF7F4,#FFF1E8);box-shadow:inset 0 0 0 1px #D6ECE5}
+.pf-join[hidden]{display:none}.pf-join>div{flex:1;display:flex;flex-direction:column;gap:2px}.pf-join b{color:var(--ink);font-size:15px}.pf-join span{font-size:13px;color:#4F5D59}.pf-join .btn{min-height:44px;padding:0 18px;flex:0 0 auto}
+.pf-app{margin-top:14px;padding-top:14px;border-top:1px solid #E7E0D6;display:flex;flex-direction:column;gap:8px}
 .a-high{display:flex;gap:16px;overflow-x:auto;padding-block:10px 14px;scrollbar-width:none}
 .hl{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;font:700 13px var(--body);color:var(--ink);width:72px}
 .hl .c{position:relative;width:70px;height:70px}
@@ -2270,10 +2280,12 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
 
     <div class="a-btns">
       <button class="a-btn primary" id="aLogBtn">Questionnaire</button>
+      <button class="a-btn" id="aMeBtn">👤 My details</button>
       <button class="a-btn" id="aShareBtn">Settings</button>
       <button class="a-btn" id="aContactBtn">Contact us</button>
     </div>
 
+    <div class="pf-join" id="aJoinApp" hidden></div>
     <div class="a-high" role="group" aria-label="Daily habits" id="aHigh"></div>
     <button class="ringmore" id="aRingMore" aria-expanded="false" aria-label="Show more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div class="ringhint" id="aRingHint" hidden><p class="tiny" style="margin:0">Drag a circle to a new place. On a phone, touch and hold it first.</p><button class="ringedit" id="aRingEdit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add or remove</span></button></div>
@@ -4041,7 +4053,14 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if($('#nsSleep')) $('#nsSleep').onchange=function(){ A.hl.sleep=this.value||'23:00'; saveHL(); if(A.tab==='health') renderApp(); };
     $('#setDone').onclick=closeHab;
   }
-  function openHab(k){ habTarget=null; habK=k; if(k==='rings') ringEditor(); else if(k==='settings') settingsSheet(); else habBody(); $('#habSheet').hidden=false; }
+  function meSheet(){
+    $('#habT').textContent='My details'; var em=''; try{ em=(typeof MB!=='undefined'&&MB.user&&MB.user.email)||(JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}).email||''; }catch(e){}
+    $('#habBody').innerHTML='<form id="meF" class="qq" novalidate>'+(em?'<p class="tiny" style="margin:0"><span>Email (for logging in)</span>: <b>'+qzEsc(em)+'</b></p>':'')+pfFields('pfm')+'<button class="btn btn-green" style="width:100%">Save</button></form>'+
+      '<div class="pf-app"><div class="uplbl">The app</div>'+(QZ.app==='no'?'<p class="tiny" style="margin:0">You use Apricota only for orders and delivery.</p><button type="button" class="btn btn-green" data-pfapp="1" style="width:100%">📱 Start using the app</button>':'<p class="tiny" style="margin:0">Your answers help us plan your meals.</p><button type="button" class="btn btn-line" id="meQuiz" style="width:100%">Edit the questionnaire</button>')+'</div>';
+    $('#meF').onsubmit=function(e){ e.preventDefault(); if(!pfSave('pfm')) return; toast('Saved ✓'); closeHab(); if(typeof renderApp==='function') renderApp(); };
+    if($('#meQuiz')) $('#meQuiz').onclick=function(){ closeHab(); var lb=document.getElementById('aLogBtn'); if(lb) lb.click(); };
+  }
+  function openHab(k){ habTarget=null; habK=k; if(k==='rings') ringEditor(); else if(k==='settings') settingsSheet(); else if(k==='me') meSheet(); else habBody(); $('#habSheet').hidden=false; }
   function closeHab(){ $('#habSheet').hidden=true; habK=null; }
 
   var FIGP={m:'M100 78 C88 78 80 80 74 84 C64 86 60 94 59 106 C49 140 47 170 45 200 C43 222 42 236 43 248 C45 258 53 258 54 248 C55 228 57 205 59 180 C61 150 68 128 72 118 C74 150 71 165 73 182 C71 200 69 215 69 240 C68 285 73 325 78 365 C81 385 84 405 84 420 C82 430 94 431 94 423 C93 400 95 365 96 330 C97 295 98 272 100 266 C102 272 103 295 104 330 C105 365 107 400 106 423 C106 431 118 430 116 420 C116 405 119 385 122 365 C127 325 132 285 131 240 C131 215 129 200 127 182 C129 165 126 150 128 118 C132 128 139 150 141 180 C143 205 145 228 146 248 C147 258 155 258 157 248 C158 236 157 222 155 200 C153 170 151 140 141 106 C140 94 136 86 126 84 C120 80 112 78 100 78 Z',f:'M100 78 C88 78 80 80 81 84 C71 86 67 94 66 106 C58 140 56 170 54 200 C52 222 51 236 52 248 C54 258 62 258 63 248 C64 228 66 205 68 180 C70 150 75 128 79 118 C81 150 77 165 79 182 C77 200 66 215 66 240 C65 285 70 325 75 365 C78 385 81 405 81 420 C79 430 94 431 94 423 C93 400 95 365 96 330 C97 295 98 272 100 266 C102 272 103 295 104 330 C105 365 107 400 106 423 C106 431 121 430 119 420 C119 405 122 385 125 365 C130 325 135 285 134 240 C134 215 123 200 121 182 C123 165 119 150 121 118 C125 128 130 150 132 180 C134 205 136 228 137 248 C138 258 146 258 148 248 C149 236 148 222 146 200 C144 170 142 140 134 106 C133 94 129 86 119 84 C120 80 112 78 100 78 Z'};
@@ -4727,6 +4746,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   $('#mSheet').onclick=function(e){ if(e.target===this) this.hidden=true; };
   $('#mForm').addEventListener('submit',function(e){ e.preventDefault(); var cm=U.len==='cm'; var ent={}; $$('#mFields input').forEach(function(inp){ var v=parseFloat(inp.value); if(v>0){ var m=BODY[+inp.dataset.mi]; m.v=Math.round((cm?v/2.54:v)*10)/10; m.d=Math.round((m.v-m.s)*10)/10; ent[m.k]=m.v; } }); if(typeof MB!=='undefined'&&MB.user&&Object.keys(ent).length){ /* real customer: keep the history in myapri-body (synced) so the card shows their own numbers */ var bx=null; try{ bx=JSON.parse(localStorage.getItem('myapri-body')||'null'); }catch(x){} if(!bx||!bx.hist) bx={start:{},cur:{},hist:[]}; Object.keys(ent).forEach(function(k){ if(bx.start[k]==null) bx.start[k]=ent[k]; bx.cur[k]=ent[k]; }); bx.hist.push({d:new Date().toISOString().slice(0,10),v:Object.assign({},ent)}); A.bm=bx; bmSave(); if(typeof mbSave==='function') mbSave(); } $('#mSheet').hidden=true; A.tab='progress'; renderApp(); toast('Measurements saved'); });
   $('#aShareBtn').onclick=function(){ openHab('settings'); };
+  $('#aMeBtn').onclick=function(){ openHab('me'); }; pfJoin();
   $('#aContactBtn').onclick=function(){ toast('Call us: (515) 522-5555'); };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#aSheet').hidden) closeSheet(); });
 
@@ -4885,6 +4905,22 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   try{ if(/[?&]join=1/.test(location.search)){ MB.mode='up'; history.replaceState(null,'',location.pathname+(location.hash||'#my-apri')); } }catch(x){}
   var MB_EYE='<button type="button" class="pweye" aria-label="Show password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="eo" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="eo" cx="12" cy="12" r="3"/><path class="ec" d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>';
   function mbF(id,lab,type,ac,val){ return '<label class="f"><span>'+lab+'</span><input id="'+id+'" type="'+type+'"'+(ac?' autocomplete="'+ac+'"':'')+(val?' value="'+qzEsc(val)+'"':'')+(type==='password'?' style="padding-right:52px"':'')+' required>'+(type==='password'?MB_EYE:'')+'</label>'; }
+  /* personal details: short form used after sign-up («Only orders») and in «My details» (Armen 2026-12-12) */
+  function pfFields(pre){ var a={}; try{ a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; }catch(e){} var nm=(a.name||'').trim().split(/\s+/);
+    return '<div class="qf pf-g">'+mbF(pre+'F','First name','text','given-name',QZ.first||nm[0]||'')+mbF(pre+'L','Last name','text','family-name',QZ.last||nm.slice(1).join(' ')||'')+mbF(pre+'P','Phone','tel','tel',QZ.phone||a.phone||'')+
+      '<div class="pf-full">'+mbF(pre+'S','Street address','text','street-address',QZ.street||'')+'</div>'+mbF(pre+'C','City','text','address-level2',QZ.city||'')+mbF(pre+'Z','ZIP code','text','postal-code',QZ.zip||'')+'</div><p class="qerr" id="'+pre+'Err" role="alert" hidden></p>'; }
+  function pfSave(pre){ var g=function(k){ var e=document.getElementById(pre+k); return e?e.value.trim():''; }, v={first:g('F'),last:g('L'),phone:g('P'),street:g('S'),city:g('C'),zip:g('Z')}, er=document.getElementById(pre+'Err');
+    if(!v.first||!v.last||v.phone.replace(/\D/g,'').length<10||!v.street||!v.city||!/^\d{5}$/.test(v.zip)){ if(er){ er.innerHTML='<span>Please fill in every field (phone: 10 digits, ZIP code: 5 digits).</span>'; er.hidden=false; } var bad=[['F',!v.first],['L',!v.last],['P',v.phone.replace(/\D/g,'').length<10],['S',!v.street],['C',!v.city],['Z',!/^\d{5}$/.test(v.zip)]].filter(function(x){ return x[1]; })[0]; if(bad){ var be=document.getElementById(pre+bad[0]); if(be) be.focus(); } return false; }
+    Object.keys(v).forEach(function(k){ QZ[k]=v[k]; }); if(!QZ.state) QZ.state='CA'; qzSave();
+    try{ var a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; a.name=v.first+' '+v.last; a.phone=v.phone; localStorage.setItem('myapri-acct',JSON.stringify(a)); }catch(e){} pfJoin(); return true; }
+  function pfJoin(){ var b=document.getElementById('aJoinApp'); if(!b) return; var off=QZ.app==='no'; b.hidden=!off; if(off&&!b.firstChild) b.innerHTML='<div><b>Track your own health too — free</b><span>Weight, water, meals and reminders, with a meal plan made for you.</span></div><button type="button" class="btn btn-green" data-pfapp="1">Start now</button>'; }
+  function pfStartApp(){ QZ.app='yes'; qzSave(); pfJoin(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; }
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-pfapp]')){ var hs=document.getElementById('habSheet'); if(hs) hs.hidden=true; pfStartApp(); } });
+  function pfShort(){ var g=document.getElementById('pfGate'); if(!g){ g=document.createElement('div'); g.id='pfGate'; g.className='mb-gate'; document.body.appendChild(g); }
+    g.innerHTML='<div class="mb-card" role="dialog" aria-modal="true" aria-labelledby="pfH"><h1 id="pfH">Your details</h1><p class="tiny" style="font-size:15px;margin:0">For your orders and delivery.</p><form id="pfShortF" class="qq" novalidate>'+pfFields('pfw')+'<button class="btn btn-green">Save</button></form><p class="tiny mb-sw"><button type="button" class="lnk" data-pfapp="1">I want to use the app instead</button></p></div>';
+    var f=document.getElementById('pfShortF'); f.onsubmit=function(e){ e.preventDefault(); if(!pfSave('pfw')) return; QZ.app='no'; qzSave(); pfJoin(); g.remove(); toast('Saved ✓'); };
+    g.addEventListener('click',function(e){ if(e.target.closest('[data-pfapp]')) g.remove(); });
+    setTimeout(function(){ var x=document.getElementById('pfwF'); if(x) x.focus(); },50); }
   function MB_SMS_T(){ return 'Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, renewal reminders and pauses. Up to 35 messages a month. Message and data rates may apply. Reply STOP to opt out, HELP for help. Not required to order.'; } var MB_SMS=MB_SMS_T();
   function mbSmsBox(id){ return '<label class="mb-ok mb-sms"><input type="checkbox" id="'+id+'"><span><span>'+MB_SMS_T()+'</span> <a href="/terms.html#sms" target="_blank" rel="noopener">SMS terms</a> · <a href="/terms.html#privacy" target="_blank" rel="noopener">Privacy</a></span></label>'; }
   function mbConsentBox(id){ return '<label class="mb-ok"><input type="checkbox" id="'+id+'"><span>'+MB_CONSENT_T()+'</span></label>'; }
@@ -4893,8 +4929,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     var guest=!MB.user&&!(mbHasSession()&&!MB.chk); MB.guest=guest; mbDemoBar(r==='my-apri'&&guest);
     var need=r==='my-apri'&&((!MB.user&&(!guest||MB.offer||MB.force))||MB.need||MB.mode==='newpw');
     if(!need&&MB.welcome&&r==='my-apri'){ if(!g){ g=document.createElement('div'); g.id='mbGate'; g.className='mb-gate'; document.body.appendChild(g); }
-      g.innerHTML='<div class="mb-card mb-wel"><div class="mb-confetti" aria-hidden="true">🎉</div><h1><span>Welcome to Apricota</span>'+(MB.welcome.trim()?', '+qzEsc(MB.welcome):'')+'!</h1><p class="tiny" style="font-size:16px;margin:0">Your personal page is ready. Fill in the questionnaire so we can plan your meals, then track your weight, water and meals here every day.</p>'+igInvite()+
-        '<button type="button" class="btn btn-green" data-mbw="quiz">Fill in the questionnaire</button><button type="button" class="btn btn-line" data-mbw="page">Go to my page</button></div>'; mbTop(); return; }
+      g.innerHTML='<div class="mb-card mb-wel"><div class="mb-confetti" aria-hidden="true">🎉</div><h1><span>Welcome to Apricota</span>'+(MB.welcome.trim()?', '+qzEsc(MB.welcome):'')+'!</h1><p class="tiny" style="font-size:16px;margin:0">Your personal page is ready.</p>'+igInvite()+
+        '<h2 class="pf-q">How do you want to use Apricota?</h2><button type="button" class="pf-opt pf-yes" data-mbw="quiz"><b>📱 I want to use the app</b><span>Weight, water, meals, reminders and a meal plan made for you. We will ask a few more questions.</span></button><button type="button" class="pf-opt" data-mbw="short"><b>🛍️ Only orders and delivery</b><span>Just your name, phone and address.</span></button></div>'; mbTop(); return; }
     if(!need){ if(g) g.remove(); if(r==='my-apri'&&MB.user) mbTop(); return; }
     if(!MB.sb&&mbHasSession()&&!MB.user){ mbClient(function(){}); }
     if(!g){ g=document.createElement('div'); g.id='mbGate'; g.className='mb-gate'; document.body.appendChild(g); }
@@ -4919,7 +4955,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   function mbBusy(f,on){ var b=f.querySelector('.btn'); if(b){ b.disabled=on; } }
   document.addEventListener('click',function(e){ var b;
     /* the eye button on password fields is handled by the site-wide handler (addEyes) */
-    if((b=e.target.closest('[data-mbw]'))){ MB.welcome=null; var gg=document.getElementById('mbGate'); if(gg) gg.remove(); if(b.dataset.mbw==='quiz'){ try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; } return; }
+    if((b=e.target.closest('[data-mbw]'))){ MB.welcome=null; var gg=document.getElementById('mbGate'); if(gg) gg.remove(); if(b.dataset.mbw==='short'){ pfShort(); return; } if(b.dataset.mbw==='quiz'){ QZ.app='yes'; qzSave(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; } return; }
     if((b=e.target.closest('[data-mblang]'))){ if(window.apSetLang) window.apSetLang(b.dataset.mblang); mbGate(); return; }
     if((b=e.target.closest('[data-mbx]'))){ MB.offer=false; MB.force=false; MB.mode='in'; MB.err=''; MB.msg=''; MB.acts=0; MB.t0=Date.now(); mbGate(); return; }
     if((b=e.target.closest('[data-mbjoin]'))){ if(!MB.user){ MB.force=true; MB.mode='up'; MB.err=''; MB.msg=''; } setTimeout(mbGate,0); return; }
@@ -5093,6 +5129,28 @@ var D={
 "One more step":["Եվս մեկ քայլ", "Ещё один шаг", "Un paso más"],
 "Please confirm so we can use your page to plan your meals.":["Խնդրում ենք հաստատել, որ կարողանանք ձեր էջով կազմել ձեր սննդակարգը։", "Подтвердите, чтобы мы могли использовать вашу страницу для составления питания.", "Confirma para que podamos usar tu página para planificar tus comidas."],
 "Create account":["Ստեղծել հաշիվ", "Создать аккаунт", "Crear cuenta"],
+"👤 My details":["👤 Իմ տվյալները", "👤 Мои данные", "👤 Mis datos"],
+"My details":["Իմ տվյալները", "Мои данные", "Mis datos"],
+"Your details":["Ձեր տվյալները", "Ваши данные", "Tus datos"],
+"For your orders and delivery.":["Պատվերների և առաքման համար։", "Для заказов и доставки.", "Para tus pedidos y entregas."],
+"Your personal page is ready.":["Ձեր անձնական էջը պատրաստ է։", "Ваша личная страница готова.", "Tu página personal está lista."],
+"How do you want to use Apricota?":["Ինչպե՞ս եք ուզում օգտվել Apricota-ից", "Как вы хотите пользоваться Apricota?", "¿Cómo quieres usar Apricota?"],
+"📱 I want to use the app":["📱 Ուզում եմ օգտվել հավելվածից", "📱 Хочу пользоваться приложением", "📱 Quiero usar la app"],
+"Weight, water, meals, reminders and a meal plan made for you. We will ask a few more questions.":["Քաշ, ջուր, ուտեստներ, հիշեցումներ և ձեզ համար կազմված սննդակարգ։ Կտանք մի քանի հարց ևս։", "Вес, вода, еда, напоминания и план питания для вас. Зададим ещё несколько вопросов.", "Peso, agua, comidas, recordatorios y un plan hecho para ti. Te haremos unas preguntas más."],
+"🛍️ Only orders and delivery":["🛍️ Միայն պատվեր և առաքում", "🛍️ Только заказы и доставка", "🛍️ Solo pedidos y entregas"],
+"Just your name, phone and address.":["Միայն անուն, հեռախոս և հասցե։", "Только имя, телефон и адрес.", "Solo tu nombre, teléfono y dirección."],
+"I want to use the app instead":["Ավելի լավ է օգտվեմ հավելվածից", "Лучше буду пользоваться приложением", "Prefiero usar la app"],
+"Please fill in every field (phone: 10 digits, ZIP code: 5 digits).":["Լրացրեք բոլոր դաշտերը (հեռախոս՝ 10 թիվ, ինդեքս՝ 5 թիվ)։", "Заполните все поля (телефон: 10 цифр, индекс: 5 цифр).", "Completa todos los campos (teléfono: 10 dígitos, código postal: 5)."],
+"Track your own health too — free":["Հետևեք նաև ձեր առողջությանը՝ անվճար", "Следите и за своим здоровьем — бесплатно", "Cuida también tu salud — gratis"],
+"Weight, water, meals and reminders, with a meal plan made for you.":["Քաշ, ջուր, ուտեստներ և հիշեցումներ՝ ձեզ համար կազմված սննդակարգով։", "Вес, вода, еда и напоминания с планом питания для вас.", "Peso, agua, comidas y recordatorios, con un plan hecho para ti."],
+"Start now":["Սկսել հիմա", "Начать", "Empezar"],
+"Email (for logging in)":["Email (մուտքի համար)", "Email (для входа)", "Email (para iniciar sesión)"],
+"The app":["Հավելվածը", "Приложение", "La app"],
+"You use Apricota only for orders and delivery.":["Դուք Apricota-ից օգտվում եք միայն պատվերի և առաքման համար։", "Вы пользуетесь Apricota только для заказов и доставки.", "Usas Apricota solo para pedidos y entregas."],
+"📱 Start using the app":["📱 Սկսել օգտվել հավելվածից", "📱 Начать пользоваться приложением", "📱 Empezar a usar la app"],
+"Your answers help us plan your meals.":["Ձեր պատասխանները օգնում են կազմել ձեր սննդակարգը։", "Ваши ответы помогают составить ваше питание.", "Tus respuestas nos ayudan a planear tus comidas."],
+"Edit the questionnaire":["Փոխել հարցաշարը", "Изменить анкету", "Editar el cuestionario"],
+"Saved ✓":["Պահպանված է ✓", "Сохранено ✓", "Guardado ✓"],
 "Forgot your password?":["Մոռացե՞լ եք գաղտնաբառը", "Забыли пароль?", "¿Olvidaste tu contraseña?"],
 "We will email you a link to set a new password.":["Մենք ձեզ նամակով կուղարկենք հղում՝ նոր գաղտնաբառ դնելու համար։", "Мы отправим вам ссылку для нового пароля.", "Te enviaremos un enlace para crear una nueva contraseña."],
 "Send the link":["Ուղարկել հղումը", "Отправить ссылку", "Enviar el enlace"],
