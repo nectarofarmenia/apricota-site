@@ -1614,6 +1614,8 @@ body:has(#v-quiz:not([hidden])) .totop{bottom:calc(152px + env(safe-area-inset-b
 .qchips{display:flex;flex-wrap:wrap;gap:8px}
 .qchips .chip{background:var(--cream);box-shadow:inset 0 0 0 1.5px var(--line);text-align:left;line-height:1.25;padding:8px 16px}
 .qchips .chip.on{background:var(--green-btn);color:#fff;box-shadow:none}
+.qf input,.qq input,.f input{max-width:100%;min-width:0;box-sizing:border-box}input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0}
+.q-stn{margin:4px 0 0;padding:12px 14px;border-radius:14px;background:#E6F4F1;color:#1F4E46;font-size:15px;font-weight:600}
 .qf{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .qsub{display:flex;flex-direction:column;gap:10px}
 .qq.miss{box-shadow:0 0 0 2px var(--apricot)}
@@ -2316,7 +2318,8 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
       <form class="card box" id="oForm">
         <h2>2 · Delivery</h2>
         <div class="form2">
-          <label class="f full">Street address<input id="oAddr" placeholder="747 E Green St, Apt 400" autocomplete="street-address"></label>
+          <label class="f">Street address<input id="oAddr" placeholder="747 E Green St" autocomplete="address-line1"></label>
+          <label class="f">Apt / unit<input id="oApt" placeholder="Apt 400" autocomplete="address-line2"></label>
           <label class="f">City<input id="oCity" placeholder="Your city"></label>
           <label class="f">ZIP code<input id="oZip" placeholder="91101" inputmode="numeric"></label>
           <label class="f">Building entry code<input id="oCode" placeholder="Optional"></label>
@@ -2821,7 +2824,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     {id:'diet',q:'Have you tried a diet before?',k:'diet',ch:YN,sub:{v:'Yes',f:[Fd('dietwhat','Which one, and what was the result?','area')]}},
     {sec:'Final questions'},
     {id:'startd',q:'When would you like to start?',req:['startd'],note:'Our team will confirm the start day.',f:[Fd('startd','','date')]},
-    {id:'addr',q:'Delivery address',req:['street','city','zip'],f:[Fd('street','Street address','text','747 E Green St, Apt 400'),Fd('city','City'),Fd('state','State','text','CA'),Fd('zip','ZIP code','text','91101'),Fd('code','Building entry code','text','Optional')]},
+    {id:'addr',q:'Delivery address',req:['street','city','zip'],f:[Fd('street','Street address','text','747 E Green St'),Fd('apt','Apt / unit','text','Apt 400'),Fd('city','City'),Fd('state','State','text','CA'),Fd('zip','ZIP code','text','91101'),Fd('code','Building entry code','text','Optional')]},
     {id:'hear',q:'How did you hear about us?',k:'hear',ch:['Instagram','From the web','A friend recommended','Advertising','I’m already a customer','Other']},
     {id:'sign',q:'Confirm and sign',req:['cert','sign'],sign:1}
   ];
@@ -2853,7 +2856,14 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   window.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var sh=document.getElementById('fdSheet'); if(sh) sh.remove(); } });
   function qzReq(c){ return typeof c.req==='function'? c.req() : c.req; }
   function qzStartOk(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return false; var d=new Date(+m[1],+m[2]-1,+m[3]); if(d.getMonth()!==+m[2]-1) return false; var t=new Date(); t.setHours(0,0,0,0); var lo=new Date(t.getTime()+2*864e5), hi=new Date(t.getTime()+365*864e5); return d>=lo&&d<=hi; }
-  function qzOk(k){ return qzHas(QZ[k]) && (k!=='startd'||qzStartOk(QZ[k])); }
+  function qzOk(k){ return qzHas(QZ[k]) && (k!=='startd'||qzDateOk(QZ[k])); }
+  /* start date: any real date is accepted; when it is sooner than we can prepare (2 days) or far away, the customer is told that our team will look at it and confirm the day (Armen 2026-12-13) */
+  function qzDateOk(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return false; var d=new Date(+m[1],+m[2]-1,+m[3]); return d.getMonth()===+m[2]-1&&+m[1]>2000&&+m[1]<2100; }
+  function qzStartNote(){ var c=document.querySelector('[data-q="startd"]'); if(!c) return; var n=c.querySelector('.q-stn'), v=QZ.startd||((c.querySelector('input[type=date]')||{}).value)||'', show=qzDateOk(v)&&!qzStartOk(v);
+    if(!show){ if(n) n.remove(); return; } if(!n){ n=document.createElement('p'); n.className='q-stn'; n.setAttribute('role','status'); n.innerHTML='<span>Thank you! We usually need about 2 days to prepare. Our team will look at your date and confirm the start day with you.</span>'; var e=c.querySelector('.qerr'); c.insertBefore(n,e||null); } }
+  document.addEventListener('input',function(e){ if(e.target&&e.target.closest&&e.target.closest('[data-q="startd"]')) setTimeout(qzStartNote,30); },true);
+  document.addEventListener('change',function(e){ if(e.target&&e.target.closest&&e.target.closest('[data-q="startd"]')) setTimeout(qzStartNote,30); },true);
+  new MutationObserver(function(){ if(document.querySelector('[data-q="startd"]')&&!document.querySelector('[data-q="startd"] .q-stn')&&QZ.startd&&!qzStartOk(QZ.startd)) qzStartNote(); }).observe(document.documentElement,{childList:true,subtree:true});
   function qzUnits(u){ if((QZ.units||'imp')===u) return; var r=function(x,d){ var m=Math.pow(10,d||0); return Math.round(x*m)/m; };
     if(u==='met'){ if(+QZ.weight) QZ.wkg=r(QZ.weight*0.45359,1); var ti=(+QZ.hft||0)*12+(+QZ.hin||0); if(ti) QZ.hcm=r(ti*2.54); if(+QZ.target) QZ.tkg=r(QZ.target*0.45359,1); }
     else { if(+QZ.wkg && r((+QZ.weight||0)*0.45359,1)!==+QZ.wkg) QZ.weight=r(QZ.wkg/0.45359,1);
@@ -2936,7 +2946,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     QZ.sent=new Date().toISOString(); if(QZ.smsok&&!QZ.sms_at) QZ.sms_at=QZ.sent; if(!QZ.smsok) delete QZ.sms_at; qzSave();
     S.goal=Math.max(0,['Lose weight','Keep my weight','Eat healthier'].indexOf(QZ.goal));
     var fo=function(id,v){ var el=document.getElementById(id); if(el&&v&&!el.value) el.value=v; };
-    fo('oAddr',QZ.street); fo('oCity',QZ.city); fo('oZip',QZ.zip); fo('oCode',QZ.code); fo('oPhone',QZ.phone);
+    fo('oAddr',QZ.street); fo('oApt',QZ.apt); fo('oCity',QZ.city); fo('oZip',QZ.zip); fo('oCode',QZ.code); fo('oPhone',QZ.phone);
     try{ renderOrder(); }catch(x){}
     S.type = QZ.goal==='Lose weight' ? 0 : 1; try{ renderTabs(); renderOrder(); renderOQ(); }catch(x){} startReqPaint();
     location.hash='order';
@@ -4123,7 +4133,9 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   }
   function payDone(m){ var zl=m==='zelle'; $('#okH').textContent= zl?'Thank you! Order received.':'Thank you! Payment received.'; $('#okText').innerHTML=(zl?'<span>We will check your Zelle payment, then confirm your start day.</span>':'<span>Paid. Our team will confirm your start day soon.</span>')+(QZ.startd?' <span>Requested:</span> <b class="num">'+fmtD(QZ.startd)+'</b>':'');
     var O=admOrders(), ST=payDone.stored; payDone.stored=null; O.push(ST?ST:mkOrder(zl,Date.now())); admSave(O); admPaint(); try{ showReceipt(O[O.length-1]); }catch(x){} $('#okBox').hidden=false; var pb=$('#placeBtn'); pb.innerHTML= zl?'<span>Order sent ✓</span>':'<span>Paid ✓</span>'; pb.disabled=true; $('#payErr').hidden=true; setTimeout(function(){ $('#okBox').scrollIntoView({behavior:'smooth',block:'center'}); },50); }
-  function mkOrder(zl,_id){ var p=PLANS[S.len]||PLANS[0]; return {id:_id,for:(window.APRI_FOR||null),no:'APR-'+String(_id).slice(-6),name:((QZ.first||'')+' '+(QZ.last||'')).trim()||'Customer',prog:TYPES[S.type]+' · '+p.label+(S.people>1?' × '+S.people:''),days:p.days,total:$('#sumTotal').textContent,req:QZ.startd||'',status:'pending',start:'',city:$('#oCity').value.trim()||QZ.city||'',phone:$('#oPhone').value.trim()||QZ.phone||'',street:$('#oAddr').value.trim()||QZ.street||'',zip:$('#oZip').value.trim()||QZ.zip||'',code:$('#oCode').value.trim(),note:$('#oNote').value.trim(),at:axIso(new Date()),pay:zl?'zelle':'card',paid:false,from:zl?$('#zFrom').value.trim():'',ref:zl?$('#zRef').value.trim():'',len:S.len,type:S.type,typeName:TYPES[S.type],people:S.people,sms:!!(QZ.smsok||(typeof MB!=='undefined'&&MB&&MB.sms&&MB.sms.on)),lang:String(document.documentElement.lang||'en').slice(0,2)}; }
+  /* apartment / unit is its own field (Armen 2026-12-13); orders keep one address line for the kitchen and drivers */
+  function aptJoin(st,ap){ st=String(st||'').trim(); ap=String(ap||'').trim(); if(!ap) return st; if(/^\d/.test(ap)) ap='Apt '+ap; return st&&st.toLowerCase().indexOf(ap.toLowerCase())<0?st+', '+ap:(st||ap); }
+  function mkOrder(zl,_id){ var p=PLANS[S.len]||PLANS[0]; return {id:_id,for:(window.APRI_FOR||null),no:'APR-'+String(_id).slice(-6),name:((QZ.first||'')+' '+(QZ.last||'')).trim()||'Customer',prog:TYPES[S.type]+' · '+p.label+(S.people>1?' × '+S.people:''),days:p.days,total:$('#sumTotal').textContent,req:QZ.startd||'',status:'pending',start:'',city:$('#oCity').value.trim()||QZ.city||'',phone:$('#oPhone').value.trim()||QZ.phone||'',street:aptJoin($('#oAddr').value.trim()||QZ.street||'',$('#oApt').value.trim()||($('#oAddr').value.trim()?'':QZ.apt)||''),apt:$('#oApt').value.trim()||QZ.apt||'',zip:$('#oZip').value.trim()||QZ.zip||'',code:$('#oCode').value.trim(),note:$('#oNote').value.trim(),at:axIso(new Date()),pay:zl?'zelle':'card',paid:false,from:zl?$('#zFrom').value.trim():'',ref:zl?$('#zRef').value.trim():'',len:S.len,type:S.type,typeName:TYPES[S.type],people:S.people,sms:!!(QZ.smsok||(typeof MB!=='undefined'&&MB&&MB.sms&&MB.sms.on)),lang:String(document.documentElement.lang||'en').slice(0,2)}; }
   function payGate(){ if(!QZ.sent&&!A.qOk&&A.qv&&A.qv.length){ var e=document.getElementById('oQErr'); if(e) e.hidden=false; document.getElementById('oQ').scrollIntoView({behavior:'smooth',block:'center'}); return false; } return true; }
   var PM='card';
   function payLabel(){ var pb=$('#placeBtn'); if(pb.disabled) return; pb.innerHTML='<span>'+(PM==='zelle'?'I sent the Zelle payment':'Pay')+'</span>&nbsp;·&nbsp;<span class="num" id="payAmt">'+$('#sumTotal').textContent+'</span>'; var z=$('#zAmt'); if(z) z.textContent=$('#sumTotal').textContent; }
@@ -5542,8 +5554,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   /* personal details: short form used after sign-up («Only orders») and in «My details» (Armen 2026-12-12) */
   function pfFields(pre){ var a={}; try{ a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; }catch(e){} var nm=(a.name||'').trim().split(/\s+/);
     return '<div class="qf pf-g">'+mbF(pre+'F','First name','text','given-name',QZ.first||nm[0]||'')+mbF(pre+'L','Last name','text','family-name',QZ.last||nm.slice(1).join(' ')||'')+mbF(pre+'P','Phone','tel','tel',QZ.phone||a.phone||'')+
-      '<div class="pf-full">'+mbF(pre+'S','Street address','text','street-address',QZ.street||'')+'</div>'+mbF(pre+'C','City','text','address-level2',QZ.city||'')+mbF(pre+'Z','ZIP code','text','postal-code',QZ.zip||'')+'</div><p class="qerr" id="'+pre+'Err" role="alert" hidden></p>'; }
-  function pfSave(pre){ var g=function(k){ var e=document.getElementById(pre+k); return e?e.value.trim():''; }, v={first:g('F'),last:g('L'),phone:g('P'),street:g('S'),city:g('C'),zip:g('Z')}, er=document.getElementById(pre+'Err');
+      '<div class="pf-full">'+mbF(pre+'S','Street address','text','address-line1',QZ.street||'')+'</div>'+mbF(pre+'A','Apt / unit','text','address-line2',QZ.apt||'')+mbF(pre+'C','City','text','address-level2',QZ.city||'')+mbF(pre+'Z','ZIP code','text','postal-code',QZ.zip||'')+'</div><p class="qerr" id="'+pre+'Err" role="alert" hidden></p>'; }
+  function pfSave(pre){ var g=function(k){ var e=document.getElementById(pre+k); return e?e.value.trim():''; }, v={first:g('F'),last:g('L'),phone:g('P'),street:g('S'),apt:g('A'),city:g('C'),zip:g('Z')}, er=document.getElementById(pre+'Err');
     if(!v.first||!v.last||v.phone.replace(/\D/g,'').length<10||!v.street||!v.city||!/^\d{5}$/.test(v.zip)){ if(er){ er.innerHTML='<span>Please fill in every field (phone: 10 digits, ZIP code: 5 digits).</span>'; er.hidden=false; } var bad=[['F',!v.first],['L',!v.last],['P',v.phone.replace(/\D/g,'').length<10],['S',!v.street],['C',!v.city],['Z',!/^\d{5}$/.test(v.zip)]].filter(function(x){ return x[1]; })[0]; if(bad){ var be=document.getElementById(pre+bad[0]); if(be) be.focus(); } return false; }
     Object.keys(v).forEach(function(k){ QZ[k]=v[k]; }); if(!QZ.state) QZ.state='CA'; qzSave();
     try{ var a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; a.name=v.first+' '+v.last; a.phone=v.phone; localStorage.setItem('myapri-acct',JSON.stringify(a)); }catch(e){} pfJoin(); return true; }
@@ -7384,6 +7396,8 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "See my group price":["Տեսնել իմ խմբային գինը", "Посмотреть мою групповую цену", "Ver mi precio de grupo"],
 "Vitamins or sports nutrition":["Վիտամիններ կամ սպորտային սնունդ", "Витамины или спортпит", "Vitaminas o nutrición deportiva"],
 "Which vitamins or supplements?":["Ո՞ր վիտամիններն ու հավելումները", "Какие витамины или добавки?", "¿Qué vitaminas o suplementos?"],
+"Apt / unit":["Բնակարան / սենյակ", "Квартира / офис", "Apto. / unidad"],
+"Thank you! We usually need about 2 days to prepare. Our team will look at your date and confirm the start day with you.":["Շնորհակալություն։ Պատրաստվելու համար սովորաբար մոտ 2 օր է պետք։ Մեր թիմը կնայի ձեր նշած օրը և կհաստատի սկսելու օրը ձեզ հետ։", "Спасибо! Обычно нам нужно около 2 дней на подготовку. Наша команда посмотрит вашу дату и подтвердит день старта.", "¡Gracias! Normalmente necesitamos unos 2 días para preparar. Nuestro equipo revisará su fecha y confirmará el día de inicio con usted."],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
