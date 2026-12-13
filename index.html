@@ -2778,6 +2778,8 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   window.addEventListener('input',function(e){ if(e.target&&e.target.id==='fdQ') fdFilter(); },true);
   window.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var sh=document.getElementById('fdSheet'); if(sh) sh.remove(); } });
   function qzReq(c){ return typeof c.req==='function'? c.req() : c.req; }
+  function qzStartOk(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return false; var d=new Date(+m[1],+m[2]-1,+m[3]); if(d.getMonth()!==+m[2]-1) return false; var t=new Date(); t.setHours(0,0,0,0); var lo=new Date(t.getTime()+2*864e5), hi=new Date(t.getTime()+365*864e5); return d>=lo&&d<=hi; }
+  function qzOk(k){ return qzHas(QZ[k]) && (k!=='startd'||qzStartOk(QZ[k])); }
   function qzUnits(u){ if((QZ.units||'imp')===u) return; var r=function(x,d){ var m=Math.pow(10,d||0); return Math.round(x*m)/m; };
     if(u==='met'){ if(+QZ.weight) QZ.wkg=r(QZ.weight*0.45359,1); var ti=(+QZ.hft||0)*12+(+QZ.hin||0); if(ti) QZ.hcm=r(ti*2.54); if(+QZ.target) QZ.tkg=r(QZ.target*0.45359,1); }
     else { if(+QZ.wkg && r((+QZ.weight||0)*0.45359,1)!==+QZ.wkg) QZ.weight=r(QZ.wkg/0.45359,1);
@@ -2815,7 +2817,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     pg.innerHTML='<div class="qp-head"><a href="#home" style="font-weight:800;text-decoration:none">← Back to home</a><p class="eyebrow">Step 2 of 3 · Questionnaire</p><h1>Questionnaire</h1><p>Answer in any order. Your answers are saved as you go.</p></div>'+
       whoBox(QZ.who||'me')+QS.map(qzCard).join('')+
       '<div class="qbar"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span class="qcnt" id="qCnt"></span><div class="bar"><i id="qBar2" style="width:0"></i></div></div><button type="button" class="btn btn-green" id="qSend">Send questionnaire</button></div>';
-    var sd=pg.querySelector('[data-f="startd"]'); if(sd){ var m=new Date(Date.now()+2*864e5); sd.min=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0'); }
+    var sd=pg.querySelector('[data-f="startd"]'); if(sd){ var m=new Date(Date.now()+2*864e5); sd.min=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0'); var x=new Date(Date.now()+365*864e5); sd.max=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
     qzApply();
   }
   function fmtD(v){ if(!v) return ''; var p=String(v).split('-'); return p.length===3? (+p[1])+'/'+(+p[2])+'/'+p[0] : v; }
@@ -2840,7 +2842,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     QS.forEach(function(c){ var el=pg.querySelector('[data-q="'+c.id+'"]'); if(!el) return; var vis=!c.show||c.show(); el.hidden=!vis; if(c.sec||!vis) return;
       var keys=(c.k?[c.k]:[]).concat((c.f||[]).map(function(f){return f.k;})).concat(c.xk||[]), ok=c.sign? (qzHas(QZ.cert)&&qzHas(QZ.sign)) : keys.some(function(k){return qzHas(QZ[k]);});
       tot++; if(ok) ans++; el.classList.toggle('done',ok);
-      if(el.classList.contains('miss')&&c.req&&qzReq(c).every(function(k){return qzHas(QZ[k]);})){ el.classList.remove('miss'); el.querySelector('.qerr').hidden=true; }
+      if(el.classList.contains('miss')&&c.req&&qzReq(c).every(function(k){return qzOk(k);})){ el.classList.remove('miss'); el.querySelector('.qerr').hidden=true; }
     });
     var fb=pg.querySelector('.qchips[data-k="foods"]'); if(fb){ var fsel=Array.isArray(QZ.foods)?QZ.foods:[]; $$('.chip',fb).forEach(function(ch){ if(fsel.indexOf(ch.dataset.v)<0) ch.remove(); }); fb.hidden=!fsel.length; }
     var fe=$('#fdAllEat'); if(fe){ fe.classList.toggle('on',!!QZ.foodsAll); fe.setAttribute('aria-pressed',!!QZ.foodsAll); }
@@ -2855,7 +2857,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   }
   function qzSend(){
     var pg=$('#qPage'), first=null;
-    QS.forEach(function(c){ if(!c.req) return; var el=pg.querySelector('[data-q="'+c.id+'"]'); if(!el||el.hidden) return; var ok=qzReq(c).every(function(k){return qzHas(QZ[k]);}); el.classList.toggle('miss',!ok); el.querySelector('.qerr').hidden=ok; if(!ok&&!first) first=el; });
+    QS.forEach(function(c){ if(!c.req) return; var el=pg.querySelector('[data-q="'+c.id+'"]'); if(!el||el.hidden) return; var ok=qzReq(c).every(function(k){return qzOk(k);}); el.classList.toggle('miss',!ok); el.querySelector('.qerr').hidden=ok; if(!ok&&!first) first=el; });
     if(first){ first.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     QZ.sent=new Date().toISOString(); if(QZ.smsok&&!QZ.sms_at) QZ.sms_at=QZ.sent; if(!QZ.smsok) delete QZ.sms_at; qzSave();
     S.goal=Math.max(0,['Lose weight','Keep my weight','Eat healthier'].indexOf(QZ.goal));
@@ -7482,4 +7484,6 @@ setLang(saved);
   setInterval(orderWho,1000);
 })();
 </script>
+
+<script>/* Armen 2026-12-12: no 5-digit years in any date field */(function(){function fix(r){(r||document).querySelectorAll('input[type=date]').forEach(function(i){if(!i.max)i.max='2099-12-31';if(!i.min)i.min='1900-01-01';});}document.addEventListener('DOMContentLoaded',function(){fix();new MutationObserver(function(){fix();}).observe(document.body,{childList:true,subtree:true});});document.addEventListener('change',function(e){var i=e.target;if(i&&i.type==='date'&&i.value&&!/^\d{4}-/.test(i.value)){i.value='';i.setCustomValidity('');}},true);})();</script>
 </body></html>
