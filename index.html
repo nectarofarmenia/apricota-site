@@ -226,6 +226,8 @@ body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #islan
 .bmi-sc span:nth-child(1){left:0;transform:none}.bmi-sc span:nth-child(2){left:14%}.bmi-sc span:nth-child(3){left:40%}.bmi-sc span:nth-child(4){left:60%}.bmi-sc span:nth-child(5){right:0;left:auto;transform:none}
 .bmi-note{margin:0;color:var(--muted)}
 .bmi-sw{display:flex;flex-wrap:wrap;gap:8px}
+.bmi-lv{display:flex;flex-direction:column;gap:6px}.bmi-lt{font-size:14px;font-weight:700;color:var(--ink)}.bmi-lvc{display:grid!important;grid-template-columns:1fr 1fr;border-radius:18px;width:100%;box-sizing:border-box}.bmi-lvc .chip{justify-content:center;text-align:center}
+.bmi-done{font-size:16px!important;color:#1F8075!important}
 .bmi-more{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px #E3D8CC}
 .bmi-more summary{cursor:pointer;font-weight:800;color:var(--ink);min-height:28px;display:flex;align-items:center}
 .bmi-more summary:focus-visible{outline:3px solid #1F8075;outline-offset:3px;border-radius:6px}
@@ -4756,8 +4758,10 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         '<div class="tabs bmi-u" role="group" aria-label="Units"><button type="button" class="chip'+(CC.m?'':' on')+'" data-bu="0" aria-pressed="'+!CC.m+'"><span>lbs · ft</span></button><button type="button" class="chip'+(CC.m?' on':'')+'" data-bu="1" aria-pressed="'+!!CC.m+'"><span>kg · cm</span></button></div></div>'+
         '<div class="bmi-in">'+(CC.m? inp('bmCm','Height, cm',CC.cm,272)+inp('bmKg','Weight, kg',CC.kg,450)
                                     : inp('bmFt','Height, ft',CC.ft,8)+inp('bmIn','Height, in',CC.inch,11.9)+inp('bmLb','Weight, lbs',CC.lb,1000))+'</div>'+
-        '<details class="bmi-more"'+(CC.open?' open':'')+'><summary><span>Have muscle? Add 2–3 measurements</span></summary>'+
+        '<div class="bmi-lv"><span class="bmi-lt" id="bmLvL">Muscle level</span><div class="tabs bmi-u bmi-lvc" role="group" aria-labelledby="bmLvL">'+[['0','Low'],['1','Average'],['2','Athletic'],['3','Very muscular']].map(function(x){ var on=String(CC.lv==null?1:CC.lv)===x[0]; return '<button type="button" class="chip'+(on?' on':'')+'" data-lv="'+x[0]+'" aria-pressed="'+on+'"><span>'+x[1]+'</span></button>'; }).join('')+'</div></div>'+
+        '<details class="bmi-more"'+(CC.open?' open':'')+'><summary><span>For an exact result: body fat or 2–3 measurements</span></summary>'+
           '<p class="tiny" style="margin:6px 0 10px">BMI does not see muscle. With these tape measurements we estimate body fat and your goal weight keeps your muscle.</p>'+
+          '<div class="bmi-in">'+inp('bmBf','Body fat % from a smart scale or InBody',CC.bfs,70)+'</div><p class="tiny" style="margin:8px 0">Or measure with a tape:</p>'+
           '<div class="bmi-in">'+inp('bmNeck',CC.m?'Neck, cm':'Neck, in',CC.neck,CC.m?80:31)+inp('bmWaist',CC.m?'Waist at the navel, cm':'Waist at the navel, in',CC.waist,CC.m?250:98)+
           (CC.sex==='f'?inp('bmHip',CC.m?'Hips, cm':'Hips, in',CC.hip,CC.m?250:98):'')+'</div></details>'+
         '<div id="bmiOut" class="bmi-out" aria-live="polite"></div>'+
@@ -4772,11 +4776,13 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         var b=703*lb/(hIn*hIn), cat=b<18.5?['Underweight','#3F6E96']:b<25?['Healthy weight','#1F8075']:b<30?['Overweight','#A8500F']:['Obesity','#B23A22'];
         var pos=Math.max(0,Math.min(100,(b-15)/(40-15)*100)), o=Math.max(0,hIn-60), f=CC.sex==='f';
         var ibw=f? ((45.5+2.3*o)+(49+1.7*o)+(53.1+1.36*o)+(45.5+2.2*o))/4 : ((50+2.3*o)+(52+1.9*o)+(56.2+1.41*o)+(48+2.7*o))/4;
-        var nk=(+CC.neck||0)/k, ws=(+CC.waist||0)/k, hp=(+CC.hip||0)/k, bf=null;
+        var nk=(+CC.neck||0)/k, ws=(+CC.waist||0)/k, hp=(+CC.hip||0)/k, bf=null, lv=CC.lv==null?1:+CC.lv, bfS=+CC.bfs;
         if(nk>=8&&ws>=18&&(!f||hp>=20)){
           var dd=f? ws+hp-nk : ws-nk;
           if(dd>1) bf=f? 163.205*Math.log10(dd)-97.684*Math.log10(hIn)-78.387 : 86.010*Math.log10(dd)-70.041*Math.log10(hIn)+36.76;
           if(bf!=null&&(bf<3||bf>65)) bf=null; }
+        if(bfS>=3&&bfS<=65) bf=bfS; /* a scale / InBody reading wins over the tape estimate */
+        ibw=ibw*[0.95,1,1.1,1.15][lv]; /* muscle level: Hamwi's ±10% frame rule, extended */
         var h='<div class="bmi-res"><b class="num bmi-v">'+(Math.round(b*10)/10).toFixed(1)+'</b><span class="bmi-c" style="background:'+cat[1]+'"><span>'+cat[0]+'</span></span></div>'+
           '<div class="bmi-bar" aria-hidden="true"><i style="left:'+pos.toFixed(1)+'%"></i></div>'+
           '<div class="bmi-sc num" aria-hidden="true"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>';
@@ -4784,11 +4790,13 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
           bf=Math.round(bf); var lean=kg*(1-bf/100), tg=f?25:18, goal=lean/(1-tg/100), bc=f?(bf<21?'Athletic':bf<25?'Fit':bf<32?'Average':'High'):(bf<14?'Athletic':bf<18?'Fit':bf<25?'Average':'High');
           h+='<div class="trow bmi-row"><span class="tsub"><span>Body fat</span> · <span>'+bc+'</span></span><b class="num">'+Math.round(bf)+'%</b></div>'+
              '<div class="trow bmi-row"><span class="tsub"><span>Muscle and lean mass</span></span><b class="num">'+fw(lean)+'</b></div>'+
-             '<div class="trow bmi-row bmi-goal"><span><b><span>Goal weight, keeping your muscle</span></b><br><span class="tsub"><span>Body fat target</span> '+tg+'%</span></span><b class="num">'+(goal>=kg-0.5?'<span>Already there</span>':fw(goal))+'</b></div>';
-          if(b>=25&&bf<(f?32:25)) h+='<p class="tiny bmi-tip"><span>BMI is high because of muscle. Your body fat is not high.</span></p>';
+             '<div class="trow bmi-row bmi-goal"><span><b><span>Goal weight, keeping your muscle</span></b><br><span class="tsub"><span>Body fat target</span> '+tg+'%</span></span><b class="num">'+(goal>=kg-0.5?'<span class="bmi-done">Already there</span>':fw(goal))+'</b></div>';
+          if(b>=25&&bf<(f?32:25)&&false) h+='<p class="tiny bmi-tip"><span>BMI is high because of muscle. Your body fat is not high.</span></p>';
         } else {
-          h+='<div class="trow bmi-row bmi-goal"><span><b><span>Ideal weight for this height</span></b><br><span class="tsub"><span>Average of 4 medical formulas, without muscle</span></span></span><b class="num">'+fw(ibw)+'</b></div>';
+          h+='<div class="trow bmi-row bmi-goal"><span><b><span>Ideal weight for this height</span></b><br><span class="tsub"><span>'+(lv===1?'Average of 4 medical formulas':'Average of 4 medical formulas, adjusted for your muscle level')+'</span></span></span><b class="num">'+fw(ibw)+'</b></div>'+
+             '<p class="tiny bmi-tip" style="color:var(--muted);font-weight:600"><span>For an exact result, add body fat from a scale or 2–3 tape measurements below.</span></p>';
         }
+        if(b>=25&&((bf!=null&&bf<(f?32:25))||(bf==null&&lv>=2&&b<32))) h+='<p class="tiny bmi-tip"><span>'+(bf!=null?'BMI is high because of muscle. Your body fat is not high.':'With this much muscle, BMI can show more than you are. Check body fat to be sure.')+'</span></p>';
         O.innerHTML=h;
       };
       var conv=function(v,toM){ return +v? (toM? Math.round(v*2.54) : Math.round(v/2.54*10)/10) : v; };
@@ -4797,9 +4805,10 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         else { if(+CC.cm){ var ti=CC.cm/2.54; CC.ft=Math.floor(ti/12); CC.inch=Math.round(ti-CC.ft*12); if(CC.inch===12){ CC.ft++; CC.inch=0; } } if(+CC.kg) CC.lb=Math.round(CC.kg/0.4536); }
         CC.neck=conv(CC.neck,m); CC.waist=conv(CC.waist,m); CC.hip=conv(CC.hip,m);
         CC.m=m; renderApp(); }; });
+      $$('[data-lv]',P).forEach(function(b){ b.onclick=function(){ CC.lv=+b.dataset.lv; renderApp(); }; });
       $$('[data-bs]',P).forEach(function(b){ b.onclick=function(){ if(CC.sex===b.dataset.bs) return; CC.sex=b.dataset.bs; renderApp(); }; });
       var dm=$('.bmi-more',P); if(dm) dm.ontoggle=function(){ CC.open=dm.open; };
-      [['bmCm','cm'],['bmKg','kg'],['bmFt','ft'],['bmIn','inch'],['bmLb','lb'],['bmNeck','neck'],['bmWaist','waist'],['bmHip','hip']].forEach(function(x){ var e=$('#'+x[0]); if(e) e.oninput=function(){ CC[x[1]]=e.value; bmiPaint(); }; });
+      [['bmCm','cm'],['bmKg','kg'],['bmFt','ft'],['bmIn','inch'],['bmLb','lb'],['bmNeck','neck'],['bmBf','bfs'],['bmWaist','waist'],['bmHip','hip']].forEach(function(x){ var e=$('#'+x[0]); if(e) e.oninput=function(){ CC[x[1]]=e.value; bmiPaint(); }; });
       bmiPaint();
     } else if(A.tab==='__q'&&!(A.qv&&A.qv.length)){
       /* new account: no questionnaire saved yet (found by the virtual testers 2026-12-11: the tab crashed) */
@@ -7043,6 +7052,15 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "BMI is high because of muscle. Your body fat is not high.":["BMI-ը բարձր է մկանների պատճառով։ Ձեր ճարպի տոկոսը բարձր չէ։", "BMI высокий из-за мышц. Процент жира у вас не высокий.", "El IMC es alto por el músculo. Su grasa corporal no es alta."],
 "Ideal weight for this height":["Իդեալական քաշ այս հասակի համար", "Идеальный вес для этого роста", "Peso ideal para esta altura"],
 "Average of 4 medical formulas, without muscle":["4 բժշկական բանաձևի միջինը, առանց մկանների", "Среднее по 4 медицинским формулам, без учёта мышц", "Promedio de 4 fórmulas médicas, sin contar el músculo"],
+"Muscle level":["Մկանների մակարդակ", "Уровень мышц", "Nivel de músculo"],
+"Very muscular":["Շատ մկանոտ", "Очень мускулистый", "Muy musculoso"],
+"Body fat % from a smart scale or InBody":["Ճարպի %՝ խելացի կշեռքից կամ InBody-ից", "% жира с умных весов или InBody", "% de grasa de una báscula inteligente o InBody"],
+"Or measure with a tape:":["Կամ չափեք սանտիմետրով՝", "Или измерьте сантиметром:", "O mida con una cinta:"],
+"Average of 4 medical formulas":["4 բժշկական բանաձևի միջինը", "Среднее по 4 медицинским формулам", "Promedio de 4 fórmulas médicas"],
+"Average of 4 medical formulas, adjusted for your muscle level":["4 բժշկական բանաձևի միջինը՝ ըստ ձեր մկանների մակարդակի", "Среднее по 4 медицинским формулам с учётом уровня мышц", "Promedio de 4 fórmulas médicas, ajustado a su nivel de músculo"],
+"For an exact result, add body fat from a scale or 2–3 tape measurements below.":["Ճշգրիտ արդյունքի համար ներքևում ավելացրեք ճարպի տոկոսը կշեռքից կամ 2–3 չափում։", "Для точного результата добавьте ниже % жира с весов или 2–3 замера.", "Para un resultado exacto, agregue abajo la grasa de una báscula o 2–3 medidas."],
+"With this much muscle, BMI can show more than you are. Check body fat to be sure.":["Այսքան մկանների դեպքում BMI-ը կարող է ցույց տալ ավելին, քան իրականում է։ Համոզվելու համար ստուգեք ճարպի տոկոսը։", "При таком количестве мышц BMI может завышать. Проверьте процент жира.", "Con tanto músculo, el IMC puede mostrar de más. Revise la grasa corporal para estar seguro."],
+"For an exact result: body fat or 2–3 measurements":["Ճշգրիտ արդյունքի համար՝ ճարպի % կամ 2–3 չափում", "Для точного результата: % жира или 2–3 замера", "Para un resultado exacto: grasa corporal o 2–3 medidas"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
