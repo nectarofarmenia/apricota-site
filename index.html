@@ -212,6 +212,19 @@ html,body{overflow-x:clip;overscroll-behavior-x:none}.bm-side{display:flex;flex-
 .pr-nm{display:flex;flex-direction:column}.pr-nm b{color:var(--ink)}.pr-nm small{color:var(--muted);font-size:12px}
 .pr-chips{display:flex;flex-wrap:wrap;gap:6px}.pr-chips>span{background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 1px #EFE6DC}
 body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #island,body:has(#medSheet:not([hidden])) #island,body:has(#mSheet:not([hidden])) #island,body:has(#stopSheet:not([hidden])) #island,body:has(#habSheet:not([hidden])) .totop,body:has(#habSheet:not([hidden])) .a-nav{display:none!important}
+.bmi-box{flex-direction:column;align-items:stretch!important;gap:12px}.bmi-u{align-self:flex-start}
+.bmi-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.bmi-f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--ink)}
+.bmi-f input{min-height:48px;font-size:18px;border:1.5px solid #CFC3B6;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink);width:100%;box-sizing:border-box}
+.bmi-f input:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
+.bmi-out{display:flex;flex-direction:column;gap:8px;min-height:24px}
+.bmi-res{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bmi-v{font-size:40px;color:var(--ink);line-height:1}
+.bmi-c{color:#fff;font-weight:800;font-size:14px;border-radius:99px;padding:6px 12px}
+.bmi-bar{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#5B8DB8 0 14%,#2E9E91 14% 40%,#E08A2E 40% 60%,#D9573A 60% 100%)}
+.bmi-bar i{position:absolute;top:-5px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.bmi-sc{position:relative;height:16px;font-size:12px;color:var(--muted)}.bmi-sc span{position:absolute;transform:translateX(-50%)}
+.bmi-sc span:nth-child(1){left:0;transform:none}.bmi-sc span:nth-child(2){left:14%}.bmi-sc span:nth-child(3){left:40%}.bmi-sc span:nth-child(4){left:60%}.bmi-sc span:nth-child(5){right:0;left:auto;transform:none}
+.bmi-note{margin:0;color:var(--muted)}
 .pr-soon{flex-direction:column;align-items:flex-start!important;gap:8px}.pr-sb{background:#FFE3D3;color:#8A3B1E;font-weight:800;font-size:12px;border-radius:99px;padding:4px 10px;letter-spacing:.03em}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
@@ -4420,7 +4433,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   A.qv=[{n:1,date:'Oct 12, 2026 18:40',ini:'A.P.',d:{"sex": "m", "age": 35, "ht": 66, "wt": 180, "waist": 39, "neck": 15.5, "hips": 40, "bf": "", "goal": "lose", "tw": 160, "pace": "steady", "act": "l", "job": "desk", "wtype": ["walk"], "cond": ["none"], "medsTxt": "", "allergy": ["none"], "allergyTxt": "", "cycle": "reg", "lastP": "", "preg": "no", "diet": "none", "noeat": "Fish", "likes": "", "sweet": "some", "wake": "07:00", "sleep": "23:00", "sleepQ": "ok", "water": "4to7", "mealsNow": "3", "snack": "some", "eatout": "1-2", "alcohol": "some", "smoke": "no", "stress": "mid", "dietitian": "yes", "notes": ""}}];
   try{ var _qv=JSON.parse(localStorage.getItem('myapri-quest')||'null'); if(_qv&&_qv.length) A.qv=_qv; }catch(e){}
   var ringNoClick=false;
-  A.rhide=['weight','workout','cycle','protein']; try{ var _rh=JSON.parse(localStorage.getItem('myapri-rhide')||'null'); if(_rh) A.rhide=_rh; }catch(e){}
+  A.rhide=['weight','workout','cycle']; try{ var _rh=JSON.parse(localStorage.getItem('myapri-rhide')||'null'); if(_rh) A.rhide=_rh; }catch(e){}
   function cycDay(){ try{ var c=A.hl.cyc, L=c.len||28, last=new Date(c.last+'T00:00:00'), d=Math.floor((((typeof MB!=='undefined'&&MB.user)?new Date(new Date().toDateString()):new Date(2026,9,29))-last)/864e5); return ((d%L)+L)%L+1; }catch(e){ return 1; } }
   var PROTF=[0.25,0.05,0.32,0.25,0.38];
   function protG(i){ return Math.round(MEALS[i][2]*(PROTF[i]||0.25)/4); }
@@ -4621,7 +4634,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       {k:'weight',n:'Weight',v:wtNum(A.w[A.w.length-1]),s:U.wt==='kg'?'kg':'lbs',p:.47,c:'#1F8075'},
       {k:'workout',n:'Workouts',v:'1/'+((A.hl&&A.hl.wdays)?A.hl.wdays.length:3),s:'this week',p:1/Math.max(1,(A.hl&&A.hl.wdays)?A.hl.wdays.length:3),c:'#3FB6A8'},
       {k:'cycle',n:'Cycle',v:cycDay(),s:'day',p:cycDay()/28,c:'#FF8466'},
-      {k:'protein',n:'Protein',v:'—',s:'soon',p:0,c:'#1F8075'}
+      {k:'calc',n:'Calculator',v:'BMI',s:'',p:0,c:'#1F8075'}
     ];
     if(MB.user){ /* signed-in customer: rings show only their own numbers, never the example's (Armen's screenshot 2026-12-12) */ var RR0=myReal(), WL0=(MB.wlog||[]).filter(function(x){ return x&&x.w>0; }), bx0=null; try{ bx0=JSON.parse(localStorage.getItem('myapri-body')||'null'); }catch(x){}
       H.forEach(function(h){
@@ -4632,7 +4645,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       if(!(A.hl&&A.hl.women)) H=H.filter(function(h){ return h.k!=='cycle'; });
     }
     var HM={}; H.forEach(function(h){ HM[h.k]=h; });
-    if(A.rord){ var ri=A.rord.indexOf('recipe'); if(ri>=0) A.rord[ri]='mind'; } var hi=A.rhide.indexOf('recipe'); if(hi>=0) A.rhide[hi]='mind';
+    if(A.rord){ var ri=A.rord.indexOf('recipe'); if(ri>=0) A.rord[ri]='mind'; var rp=A.rord.indexOf('protein'); if(rp>=0) A.rord[rp]='calc'; } var hp=A.rhide.indexOf('protein'); if(hp>=0) A.rhide.splice(hp,1); /* Protein ring became the BMI calculator (Armen 2026-12-13) */ var hi=A.rhide.indexOf('recipe'); if(hi>=0) A.rhide[hi]='mind';
     var all=(A.rord||[]).filter(function(k){ return HM[k]; }); H.forEach(function(h){ if(all.indexOf(h.k)<0) all.push(h.k); }); A.rord=all; A.ringAll=H;
     var ord=all.filter(function(k){ return A.rhide.indexOf(k)<0; });
     var showAll=A.ringOpen||!!A.drag;
@@ -4642,7 +4655,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     $$('#aHigh .hl').forEach(function(b){ bindDrag(b); b.onclick=function(){ if(ringNoClick){ ringNoClick=false; return; } var k=b.dataset.h;
       A.focus = A.focus===k ? null : k; navPush(); renderApp(); if(A.focus) $('#aTabs').scrollIntoView({behavior:'smooth',block:'start'}); }; });
     $$('#aTabs button').forEach(function(b){ var on=b.dataset.tab===A.tab&&!A.focus; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
-    var P=$('#aPanel'), realTab=A.tab, FOC={quest:['__q'],meals:['today'],meds:['health',1],workout:['health',5],cycle:['health',6],weight:['progress',0],measure:['progress',1],protein:['__prot'],kcal:['progress',3]};
+    var P=$('#aPanel'), realTab=A.tab, FOC={quest:['__q'],meals:['today'],meds:['health',1],workout:['health',5],cycle:['health',6],weight:['progress',0],measure:['progress',1],calc:['__calc'],kcal:['progress',3]};
     if(A.focus){ A.tab = FOC[A.focus] ? FOC[A.focus][0] : '__ring'; }
     if(A.tab==='__ring'){
       P.innerHTML='<div class="plist"><div class="prow hcard" id="ringBox"></div></div>';
@@ -4728,9 +4741,36 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
             .then(function(x){ return x.json().catch(function(){ return {ok:false}; }); })
             .then(function(j){ if(j.ok) done(({hy:'Անդորրագիրը ուղարկվեց՝ ',ru:'Квитанция отправлена на ',es:'Recibo enviado a '}[lg]||'Receipt sent to ')+j.to); else if(j.why==='signin') done('Sign in to get receipts by email'); else if(j.why==='limit') done('Too many receipts. Try again in an hour.'); else done('Couldn’t send the receipt. Please try again.'); })
             .catch(function(){ done('Couldn’t send the receipt. Please try again.'); }); }); }); }; });
-    } else if(A.tab==='__prot'){
-      P.innerHTML='<div class="plist"><div class="prow pr-soon"><span class="pr-sb">Coming soon</span><b class="hh">Protein from your meals</b><span class="tsub">We are calculating protein, calories, fat and carbs for every dish in our menu from the real recipes. Soon you will see here exactly how much protein you get each day.</span></div>'+
-        '<div class="prow" style="flex-direction:column;align-items:stretch;gap:8px"><b class="hh">Good protein in our menu</b><div class="pr-chips"><span>🍗 <span>Chicken breast</span></span><span>🐟 <span>Salmon</span></span><span>🍤 <span>Shrimp</span></span><span>🥚 <span>Eggs</span></span><span>🥛 <span>Greek yogurt</span></span><span>🧀 <span>Cottage cheese</span></span><span>🫘 <span>Lentils and chickpeas</span></span></div></div></div>';
+    } else if(A.tab==='__calc'){
+      /* BMI calculator for anyone: you, family or friends (Armen 2026-12-13). Nothing is saved. */
+      var CC=A.calc=A.calc||{m:U.wt==='kg'}, inp=function(id,lab,v,mx){ return '<label class="bmi-f" for="'+id+'"><span>'+lab+'</span><input id="'+id+'" type="number" inputmode="decimal" min="0" max="'+mx+'" step="any" value="'+(v==null?'':v)+'"></label>'; };
+      P.innerHTML='<div class="plist"><div class="prow bmi-box">'+
+        '<b class="hh">BMI calculator</b><span class="tsub">Check the body mass index of anyone: you, family or friends.</span>'+
+        '<div class="tabs bmi-u" role="group" aria-label="Units"><button type="button" class="chip'+(CC.m?'':' on')+'" data-bu="0" aria-pressed="'+!CC.m+'"><span>lbs · ft</span></button><button type="button" class="chip'+(CC.m?' on':'')+'" data-bu="1" aria-pressed="'+!!CC.m+'"><span>kg · cm</span></button></div>'+
+        '<div class="bmi-in">'+(CC.m? inp('bmCm','Height, cm',CC.cm,272)+inp('bmKg','Weight, kg',CC.kg,450)
+                                    : inp('bmFt','Height, ft',CC.ft,8)+inp('bmIn','Height, in',CC.inch,11.9)+inp('bmLb','Weight, lbs',CC.lb,1000))+'</div>'+
+        '<div id="bmiOut" class="bmi-out" aria-live="polite"></div>'+
+        '<p class="tiny bmi-note">BMI is a general guide for adults 20 and older. It does not measure body fat and is not a diagnosis. For children, teens, pregnancy or athletes, ask a doctor.</p>'+
+        '</div></div>';
+      var bmiPaint=function(){
+        var hIn, lb;
+        if(CC.m){ hIn=(+CC.cm||0)/2.54; lb=(+CC.kg||0)/0.4536; } else { hIn=(+CC.ft||0)*12+(+CC.inch||0); lb=+CC.lb||0; }
+        var O=$('#bmiOut'); if(!O) return;
+        if(!(hIn>=20&&hIn<=108&&lb>=20&&lb<=1000)){ O.innerHTML='<span class="tsub">Enter height and weight to see the BMI.</span>'; return; }
+        var b=703*lb/(hIn*hIn), cat=b<18.5?['Underweight','#3F6E96']:b<25?['Healthy weight','#1F8075']:b<30?['Overweight','#A8500F']:['Obesity','#B23A22'];
+        var lo=18.5*hIn*hIn/703, hi=24.9*hIn*hIn/703, rng=CC.m? Math.round(lo*0.4536)+'–'+Math.round(hi*0.4536)+' kg' : Math.round(lo)+'–'+Math.round(hi)+' lbs';
+        var pos=Math.max(0,Math.min(100,(b-15)/(40-15)*100));
+        O.innerHTML='<div class="bmi-res"><b class="num bmi-v">'+(Math.round(b*10)/10).toFixed(1)+'</b><span class="bmi-c" style="background:'+cat[1]+'"><span>'+cat[0]+'</span></span></div>'+
+          '<div class="bmi-bar" aria-hidden="true"><i style="left:'+pos.toFixed(1)+'%"></i></div>'+
+          '<div class="bmi-sc num" aria-hidden="true"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>'+
+          '<div class="trow" style="background:#fff;grid-template-columns:1fr auto"><span class="tsub"><span>Healthy weight for this height</span></span><b class="num">'+rng+'</b></div>';
+      };
+      $$('[data-bu]',P).forEach(function(b){ b.onclick=function(){ var m=b.dataset.bu==='1'; if(m===!!CC.m) return;
+        if(m){ var h=(+CC.ft||0)*12+(+CC.inch||0); if(h) CC.cm=Math.round(h*2.54); if(+CC.lb) CC.kg=Math.round(CC.lb*0.4536*10)/10; }
+        else { if(+CC.cm){ var ti=CC.cm/2.54; CC.ft=Math.floor(ti/12); CC.inch=Math.round(ti-CC.ft*12); if(CC.inch===12){ CC.ft++; CC.inch=0; } } if(+CC.kg) CC.lb=Math.round(CC.kg/0.4536); }
+        CC.m=m; renderApp(); }; });
+      [['bmCm','cm'],['bmKg','kg'],['bmFt','ft'],['bmIn','inch'],['bmLb','lb']].forEach(function(x){ var e=$('#'+x[0]); if(e) e.oninput=function(){ CC[x[1]]=e.value; bmiPaint(); }; });
+      bmiPaint();
     } else if(A.tab==='__q'&&!(A.qv&&A.qv.length)){
       /* new account: no questionnaire saved yet (found by the virtual testers 2026-12-11: the tab crashed) */
       P.innerHTML=whoBox('me')+'<div class="plist"><div class="prow" style="flex-direction:column;align-items:stretch;gap:10px"><b class="hh">You haven’t filled in the questionnaire yet</b><span class="tsub">It takes about 3 minutes. Your answers help us plan meals for your goal and avoid foods you don’t eat.</span><a class="btn btn-green" href="#quiz">Fill in the questionnaire</a></div></div>';
@@ -6940,6 +6980,20 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Tick meals as eaten on the Today tab. Grams are an estimate for your plan.":["Կերած ուտեստները նշեք «Այսօր» բաժնում։ Գրամները մոտավոր են՝ ըստ ձեր ծրագրի։","Отмечайте съеденное во вкладке «Сегодня». Граммы примерные, по вашей программе.","Marca lo que comiste en Hoy. Los gramos son aproximados según tu plan."],
 "Good protein in our menu":["Սպիտակուցով հարուստ մեր մենյուում","Белок в нашем меню","Proteína en nuestro menú"],
 "Chicken breast":["Հավի կրծքամիս","Куриная грудка","Pechuga de pollo"],"Salmon":["Սաղմոն","Лосось","Salmón"],"Shrimp":["Ծովախեցգետին","Креветки","Camarones"],"Eggs":["Ձու","Яйца","Huevos"],"Greek yogurt":["Հունական յոգուրտ","Греческий йогурт","Yogur griego"],"Cottage cheese":["Կաթնաշոռ","Творог","Requesón"],"Lentils and chickpeas":["Ոսպ և սիսեռ","Чечевица и нут","Lentejas y garbanzos"],
+"Calculator":["Հաշվիչ", "Калькулятор", "Calculadora"],
+"BMI calculator":["BMI հաշվիչ", "Калькулятор BMI", "Calculadora de IMC"],
+"Check the body mass index of anyone: you, family or friends.":["Հաշվեք ցանկացած մարդու BMI-ը՝ ձեր, ընտանիքի անդամների կամ ընկերների։", "Рассчитайте BMI любого человека: свой, родных или друзей.", "Calcule el IMC de cualquier persona: usted, su familia o sus amigos."],
+"Height, cm":["Հասակ, սմ", "Рост, см", "Altura, cm"],
+"Weight, kg":["Քաշ, կգ", "Вес, кг", "Peso, kg"],
+"Height, ft":["Հասակ, ֆուտ", "Рост, футы", "Altura, pies"],
+"Height, in":["Հասակ, դյույմ", "Рост, дюймы", "Altura, pulgadas"],
+"Weight, lbs":["Քաշ, ֆունտ", "Вес, фунты", "Peso, libras"],
+"Enter height and weight to see the BMI.":["Մուտքագրեք հասակը և քաշը՝ BMI-ը տեսնելու համար։", "Введите рост и вес, чтобы увидеть BMI.", "Ingrese altura y peso para ver el IMC."],
+"Underweight":["Թերքաշ", "Недостаточный вес", "Bajo peso"],
+"Overweight":["Ավելցուկային քաշ", "Избыточный вес", "Sobrepeso"],
+"Obesity":["Ճարպակալում", "Ожирение", "Obesidad"],
+"Healthy weight for this height":["Առողջ քաշ այս հասակի համար", "Здоровый вес для этого роста", "Peso saludable para esta altura"],
+"BMI is a general guide for adults 20 and older. It does not measure body fat and is not a diagnosis. For children, teens, pregnancy or athletes, ask a doctor.":["BMI-ը ընդհանուր ցուցանիշ է 20 տարեկան և բարձր չափահասների համար։ Այն չի չափում ճարպի քանակը և ախտորոշում չէ։ Երեխաների, դեռահասների, հղիների և մարզիկների դեպքում դիմեք բժշկի։", "BMI — общий ориентир для взрослых от 20 лет. Он не измеряет количество жира и не является диагнозом. Для детей, подростков, беременных и спортсменов обратитесь к врачу.", "El IMC es una guía general para adultos de 20 años o más. No mide la grasa corporal y no es un diagnóstico. Para niños, adolescentes, embarazadas o atletas, consulte a un médico."],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
