@@ -610,6 +610,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14p
 .tabs{display:flex;flex-wrap:wrap;gap:6px;background:#fff;padding:6px;border-radius:999px}
 .tabs .chip{background:transparent;color:var(--text)}.tabs .chip.on{background:var(--green-btn);color:#fff}
 .progs{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+.pl-disc{background:linear-gradient(160deg,#FFF1E8,#FFE0CF)!important}.pl-disc[hidden]{display:none!important}.pl-disc .pd-ic{font-size:44px;line-height:1}.pl-disc .pd-l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:16px}.pl-disc s{color:#6B5A50}
 .prog{padding:32px;display:flex;flex-direction:column;gap:14px}
 .prog .days{font:900 46px var(--display);color:var(--ink)}
 .prog ul{margin:0;padding-left:20px;color:var(--muted);line-height:1.95}
@@ -2658,9 +2659,19 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
            ? '<div class="gl"><span>People:</span> <b class="num">'+n+'</b> · <b class="num">'+money(unit(p,n))+'</b> <span>each</span><br><span>Total:</span> <b class="num">'+money(unit(p,n)*n)+'</b> · <span>You save</span> <b class="num">'+money((p.price-unit(p,n))*n)+'</b></div>'
            : '<div class="gl"><span>People:</span> <b class="num">'+n+'</b> · <span>Total:</span> <b class="num">'+money(p.price*n)+'</b><br><span>No group discount on 1 week</span></div>') : '')+
         '<a class="btn '+(i===2?'btn-green':'btn-line')+'" href="#order" data-len="'+i+'" style="margin-top:auto">Order '+p.label+'</a></div>';
-    }).join('');
+    }).join('')+
+      /* group-discount card: fills the empty place next to the 3rd program when the cards stand in 2 columns (Armen 2026-12-13); numbers come from PLANS */
+      (function(){ var sv=PLANS.filter(function(p){ return p.group<p.price; });
+        return '<div class="card plan pl-disc" id="plDisc" hidden><span class="tagb">Group discount</span><div class="pd-ic" aria-hidden="true">👨‍👩‍👧</div><div class="wk">Order for 2 or more people</div>'+
+          '<p style="margin:0;font-size:16px"><span>At one address, every person pays less:</span></p><ul class="pd-l">'+sv.map(function(p){ return '<li><b>'+p.label+'</b>: <span class="num">'+money(p.group)+'</span> <span>instead of</span> <s class="num">'+money(p.price)+'</s> · <span>save</span> <b class="num">'+money(p.price-p.group)+'</b> <span>per person</span></li>'; }).join('')+'</ul>'+
+          '<p class="tiny" style="margin:0"><span>No group discount on 1 week.</span> <span>We confirm your group price by phone.</span></p>'+
+          '<button type="button" class="btn btn-peach" id="plDiscGo" style="margin-top:auto">See my group price</button></div>'; })();
     $$('[data-len]',box).forEach(function(a){ a.onclick=function(){ S.len=+a.dataset.len; renderOrder(); }; });
+    var go=$('#plDiscGo'); if(go) go.onclick=function(){ if(S.people<2) setPeople(2); var g=document.querySelector('#programs .card.group'); if(g) g.scrollIntoView({behavior:'smooth',block:'center'}); };
+    progDisc();
   }
+  function progDisc(){ var box=$('#progCards'), d=$('#plDisc'); if(!box||!d) return; var cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length; d.hidden=!(cols===2&&S.people<2); }
+  window.addEventListener('resize',function(){ clearTimeout(progDisc.t); progDisc.t=setTimeout(progDisc,150); });
   function setPeople(n){
     S.people=Math.max(1,Math.min(10,n));
     $$('.pN').forEach(function(e){ e.textContent=S.people; });
@@ -7355,6 +7366,14 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Apple Health is not available on this device":["Apple Health-ը այս սարքում հասանելի չէ", "Apple Health недоступно на этом устройстве", "Apple Health no está disponible en este dispositivo"],
 "Please install Health Connect from Google Play":["Խնդրում ենք տեղադրել Health Connect-ը Google Play-ից", "Установите Health Connect из Google Play", "Instale Health Connect desde Google Play"],
 "My account":["Իմ հաշիվը", "Мой аккаунт", "Mi cuenta"],
+"Group discount":["Խմբային զեղչ", "Групповая скидка", "Descuento de grupo"],
+"Order for 2 or more people":["Պատվիրեք 2 և ավելի անձի համար", "Закажите на 2 и более человек", "Pida para 2 o más personas"],
+"At one address, every person pays less:":["Մեկ հասցեով յուրաքանչյուր անձը վճարում է ավելի քիչ՝", "По одному адресу каждый платит меньше:", "En una misma dirección, cada persona paga menos:"],
+"instead of":["փոխարեն", "вместо", "en vez de"],
+"save":["խնայում եք", "экономия", "ahorra"],
+"No group discount on 1 week.":["1 շաբաթվա ծրագրի համար խմբային զեղչ չկա։", "На 1 неделю групповой скидки нет.", "No hay descuento de grupo en 1 semana."],
+"We confirm your group price by phone.":["Խմբային գինը հաստատում ենք հեռախոսով։", "Групповую цену подтверждаем по телефону.", "Confirmamos su precio de grupo por teléfono."],
+"See my group price":["Տեսնել իմ խմբային գինը", "Посмотреть мою групповую цену", "Ver mi precio de grupo"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
