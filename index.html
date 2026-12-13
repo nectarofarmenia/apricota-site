@@ -610,6 +610,10 @@ label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14p
 .tabs{display:flex;flex-wrap:wrap;gap:6px;background:#fff;padding:6px;border-radius:999px}
 .tabs .chip{background:transparent;color:var(--text)}.tabs .chip.on{background:var(--green-btn);color:#fff}
 .mb-exist{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 4px}.mb-exist .btn{width:100%;min-height:52px}
+.hdr-menu{position:fixed;z-index:9999;min-width:200px;background:#fff;border-radius:16px;box-shadow:0 12px 34px rgba(31,78,70,.22);padding:6px;display:flex;flex-direction:column}
+.hdr-menu button{border:0;background:none;text-align:left;font:700 16px var(--body);color:var(--ink,#1F3B36);padding:12px 14px;border-radius:12px;cursor:pointer;min-height:44px}
+.hdr-menu button:hover,.hdr-menu button:focus-visible{background:#E6F4F1}.hdr-menu .js-out{color:#B4361A}
+.pf-out{margin-top:6px}.pf-in{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .progs{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
 .pl-disc{background:linear-gradient(160deg,#FFF1E8,#FFE0CF)!important}.pl-disc[hidden]{display:none!important}.pl-disc .pd-ic{font-size:44px;line-height:1}.pl-disc .pd-l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:16px}.pl-disc s{color:#6B5A50}.pl-disc .pd-on{margin:0;padding:10px 12px;border-radius:12px;background:#fff;color:#1F4E46;font-weight:800;font-size:15px}
 .prog{padding:32px;display:flex;flex-direction:column;gap:14px}
@@ -4391,7 +4395,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var ph0=avGet();
     $('#habBody').innerHTML='<div class="pf-ph"><span class="pf-pv" aria-hidden="true">'+(ph0?'<img class="av-img" src="'+ph0+'" alt="">':avLetter())+'</span><div class="pf-pb"><b>Profile photo</b><button type="button" class="btn btn-green" id="meAv">'+(ph0?'Change photo':'Add photo')+'</button>'+(ph0?'<button type="button" class="lnk" id="meAvX">Remove photo</button>':'')+'</div></div>'+'<form id="meF" class="qq" novalidate>'+'<p class="pf-who"><span>These are your own details. To add or change a family member, use Family at the top of the page.</span></p>'+(em?'<p class="tiny" style="margin:0"><span>Email (for logging in)</span>: <b>'+qzEsc(em)+'</b></p>':'')+pfFields('pfm')+'<button class="btn btn-green" style="width:100%">Save</button></form>'+
       '<div class="pf-app"><div class="uplbl">The app</div>'+(QZ.app==='no'?'<p class="tiny" style="margin:0">You use Apricota only for orders and delivery.</p><button type="button" class="btn btn-green" data-pfapp="1" style="width:100%">📱 Start using the app</button>':'<p class="tiny" style="margin:0">Your answers help us plan your meals.</p><button type="button" class="btn btn-line" id="meQuiz" style="width:100%">Edit the questionnaire</button>')+'</div>'+
-      (typeof MB!=='undefined'&&MB.user?'<div class="pf-del"><button type="button" class="lnk" id="meDel">Delete my account</button></div>':'');
+      (typeof MB!=='undefined'&&MB.user?'<button type="button" class="btn btn-line js-out pf-out" style="width:100%">↪ Log out</button><div class="pf-del"><button type="button" class="lnk" id="meDel">Delete my account</button></div>'
+       :'<div class="pf-in"><button type="button" class="btn btn-green" data-mbm="in2" style="width:100%">Log in</button><button type="button" class="btn btn-line" data-mbjoin="1" style="width:100%">Create free account</button></div>');
     $('#meAv').onclick=function(){ A.meReopen=1; avPick(); }; if($('#meAvX')) $('#meAvX').onclick=function(){ avRemove(); meSheet(); };
     $('#meF').onsubmit=function(e){ e.preventDefault(); if(!pfSave('pfm')) return; toast('Saved ✓'); closeHab(); if(typeof renderApp==='function') renderApp(); };
     if($('#meQuiz')) $('#meQuiz').onclick=function(){ closeHab(); var lb=document.getElementById('aLogBtn'); if(lb) lb.click(); };
@@ -5618,7 +5623,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     if((b=e.target.closest('[data-mbjoin]'))){ if(!MB.user){ MB.force=true; MB.mode='up'; MB.err=''; MB.msg=''; } setTimeout(mbGate,0); return; }
     if(MB.guest&&!MB.offer&&!MB.force&&e.target.closest('#v-my-apri,.sheet-bg')&&e.target.closest('button,a,[role=button],input,label')){ MB.acts=(MB.acts||0)+1; mbOfferCheck(); }
     if((b=e.target.closest('[data-mbm]'))){ if(b.dataset.mbm==='in2'){ MB.mode='in'; MB.offer=false; MB.force=true; MB.err=''; MB.msg=''; mbGate(); return; } MB.mode=b.dataset.mbm; MB.err=''; MB.msg=''; mbGate(); return; }
-    if(e.target.closest('#mbOutB')||e.target.closest('#mbOut2')||e.target.closest('#stOut')){ mbSave(true); var fin=function(){ MB_LS.concat(['myapri-acct']).forEach(function(k){ try{ localStorage.removeItem(k); }catch(x){} }); location.hash='#home'; location.reload(); };
+    if(e.target.closest('#mbOutB')||e.target.closest('#mbOut2')||e.target.closest('.js-out')||e.target.closest('#stOut')){ mbSave(true); var fin=function(){ MB_LS.concat(['myapri-acct']).forEach(function(k){ try{ localStorage.removeItem(k); }catch(x){} }); location.hash='#home'; location.reload(); };
       if(MB.sb) MB.sb.auth.signOut().then(fin,fin); else fin(); }
   });
   document.addEventListener('submit',function(e){ var f=e.target; if(!f.id||f.id.indexOf('mb')!==0) return; e.preventDefault(); var v=function(id){ var x=document.getElementById(id); return x?String(x.value||'').trim():''; };
@@ -5640,11 +5645,23 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   /* header account button (Armen 2026-12-13): signed out → «Sign in» (sign-in screen with «Create free account»); signed in → photo or first letter → My details */
   function hdrAcct(){ var b=document.getElementById('hdrAcct'); if(!b) return; var on=!!MB.user, ic=document.getElementById('hdrAcctI'), tx=document.getElementById('hdrAcctT');
     b.classList.toggle('on',on); if(on){ var ph=avGet(), L=String(avLetter()||'').replace(/<[^>]*>/g,'').trim().charAt(0).toUpperCase()||'A';
-      ic.innerHTML=ph?'<img src="'+ph+'" alt="">':'<b>'+qzEsc(L)+'</b>'; tx.textContent='My account'; b.setAttribute('aria-label','My account'); }
-    else { if(!ic.querySelector('svg')) ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'; tx.textContent='Log in'; b.removeAttribute('aria-label'); } }
+      ic.innerHTML=ph?'<img src="'+ph+'" alt="">':'<b>'+qzEsc(L)+'</b>'; tx.textContent='My account'; b.setAttribute('aria-label','My account'); b.setAttribute('aria-haspopup','menu'); if(!b.hasAttribute('aria-expanded')) b.setAttribute('aria-expanded','false'); }
+    else { if(!ic.querySelector('svg')) ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'; tx.textContent='Log in'; b.removeAttribute('aria-label'); b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); } }
   document.addEventListener('click',function(e){ if(!(e.target.closest&&e.target.closest('#hdrAcct'))) return;
-    if(MB.user){ if(location.hash!=='#my-apri') location.hash='#my-apri'; setTimeout(function(){ try{ openHab('me'); }catch(x){} },location.hash==='#my-apri'?0:350); return; }
+    if(MB.user){ hdrMenu(); return; }
     MB.force=true; MB.mode='in'; MB.err=''; MB.msg=''; if(location.hash!=='#my-apri') location.hash='#my-apri'; setTimeout(mbGate,60); });
+  /* signed in: the header button opens a small menu — My details / Log out (Armen 2026-12-13) */
+  function hdrMenu(close){ var b=document.getElementById('hdrAcct'), m=document.getElementById('hdrMenu');
+    if(m||close){ if(m) m.remove(); if(b) b.setAttribute('aria-expanded','false'); return; }
+    m=document.createElement('div'); m.id='hdrMenu'; m.className='hdr-menu'; m.setAttribute('role','menu');
+    m.innerHTML='<button type="button" role="menuitem" data-hm="me"><span aria-hidden="true">👤 </span><span>My details</span></button><button type="button" role="menuitem" class="js-out">↪ Log out</button>';
+    var r=b.getBoundingClientRect(); m.style.top=Math.round(r.bottom+8)+'px'; m.style.right=Math.max(8,Math.round(window.innerWidth-r.right))+'px';
+    document.body.appendChild(m); b.setAttribute('aria-expanded','true'); m.querySelector('button').focus(); }
+  document.addEventListener('click',function(e){ var mi=e.target.closest&&e.target.closest('#hdrMenu [data-hm]');
+    if(mi){ hdrMenu(true); if(location.hash!=='#my-apri') location.hash='#my-apri'; setTimeout(function(){ try{ openHab('me'); }catch(x){} },location.hash==='#my-apri'?0:350); return; }
+    if(document.getElementById('hdrMenu')&&!(e.target.closest&&(e.target.closest('#hdrMenu')||e.target.closest('#hdrAcct')))) hdrMenu(true); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('hdrMenu')){ hdrMenu(true); var b=document.getElementById('hdrAcct'); if(b) b.focus(); } });
+  window.addEventListener('scroll',function(){ if(document.getElementById('hdrMenu')) hdrMenu(true); },{passive:true});
   setInterval(hdrAcct,1500); setTimeout(hdrAcct,300);
   window.APRI_APP={A:function(){ return A; },MB:function(){ return MB; },meals:function(){ return MEALS; },medDef:function(){ return MED_DEF; },setSteps:function(n){ if(n>=0&&n!==A.steps){ A.steps=n; renderApp(); } },toast:function(t){ try{ toast(t); }catch(e){} }};
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') mbSave(true); else if(MB.ready&&MB.day&&MB.day!==mbToday()){ mbNewDay(); renderApp(); } MB.day=mbToday(); });
@@ -7405,6 +7422,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Thank you! We usually need about 2 days to prepare. Our team will look at your date and confirm the start day with you.":["Շնորհակալություն։ Պատրաստվելու համար սովորաբար մոտ 2 օր է պետք։ Մեր թիմը կնայի ձեր նշած օրը և կհաստատի սկսելու օրը ձեզ հետ։", "Спасибо! Обычно нам нужно около 2 дней на подготовку. Наша команда посмотрит вашу дату и подтвердит день старта.", "¡Gracias! Normalmente necesitamos unos 2 días para preparar. Nuestro equipo revisará su fecha y confirmará el día de inicio con usted."],
 "Group price is on for":["Խմբային գինը միացված է՝", "Групповая цена включена для", "Precio de grupo activo para"],
 "Change the number of people":["Փոխել անձերի քանակը", "Изменить число человек", "Cambiar el número de personas"],
+"↪ Log out":["↪ Ելք", "↪ Выйти", "↪ Cerrar sesión"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
