@@ -977,6 +977,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .pf-del{margin-top:18px;padding-top:12px;border-top:1px solid #EFE6DC;text-align:center}#meDel{color:#B23A22;font-weight:700}
 .del-box{display:flex;flex-direction:column;gap:12px}.del-l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .del-yes{width:100%;background:#B23A22!important;color:#fff!important;border:0}
+.hc-box{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 1px #E3D8CC}
 .q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .q-edit{min-height:40px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap;margin-left:auto;font-weight:700;border-width:1.5px!important;box-shadow:none!important;background:#fff!important}
 .w-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -4217,8 +4218,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   A.meds=[{name:'Omega-3',mg:1000,form:'cap',q:1,n:1,food:'with',stock:54,photo:null},{name:'Magnesium',mg:250,form:'tab',q:1,n:2,food:'after',stock:9,photo:null}];
   A.taken={'0-0':1}; A.bed='23:00'; A.wakeT='07:00';
   try{ var _h=JSON.parse(localStorage.getItem('myapri-health')||'null'); if(_h) for(var _k in _h) A.hl[_k]=_h[_k]; var _m=JSON.parse(localStorage.getItem('myapri-meds')||'null'); if(_m&&_m.length!=null) A.meds=_m; }catch(e){}
-  function saveHL(){ try{ localStorage.setItem('myapri-health',JSON.stringify(A.hl)); }catch(e){} }
-  function saveMeds(){ try{ localStorage.setItem('myapri-meds',JSON.stringify(A.meds)); }catch(e){} }
+  function saveHL(){ try{ localStorage.setItem('myapri-health',JSON.stringify(A.hl)); }catch(e){} try{ if(window.APRI_NATIVE_RESYNC) window.APRI_NATIVE_RESYNC(); }catch(e){} }
+  function saveMeds(){ try{ localStorage.setItem('myapri-meds',JSON.stringify(A.meds)); }catch(e){} try{ if(window.APRI_NATIVE_RESYNC) window.APRI_NATIVE_RESYNC(); }catch(e){} }
   var medPhoto=null;
   /* a time field for every dose (Armen 2026-12-12) */
   var MED_DEF={1:['09:00'],2:['09:00','21:00'],3:['09:00','14:00','20:00'],4:['08:00','12:00','16:00','20:00']};
@@ -4273,9 +4274,11 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       b.innerHTML='<div class="habbig"><b class="num">'+A.steps.toLocaleString('en-US')+'</b> <span>of 8,000</span></div>'+
         '<label class="f">Steps today<input id="habSteps" type="number" min="0" max="100000" inputmode="numeric" value="'+A.steps+'"></label>'+
         '<p id="habErr" class="tiny" style="color:#C2410C;font-weight:800" hidden>Enter a number from 0 to 100,000.</p>'+
-        '<p class="tiny">In the app, steps come in automatically from Apple Health (iPhone, Apple Watch) or Health Connect (Android, Samsung, Fitbit, Garmin).</p>'+
+        (window.APRI_NATIVE?'<div class="hc-box"><p class="tiny" style="margin:0">'+(window.APRI_HC_ON?'<span>Steps come in automatically from</span> <b>'+(window.APRI_NATIVE==='ios'?'Apple Health':'Health Connect')+'</b>.':'<span>Get your steps automatically from</span> <b>'+(window.APRI_NATIVE==='ios'?'Apple Health (iPhone, Apple Watch)':'Health Connect (Samsung, Fitbit, Garmin, Google)')+'</b>.')+'</p><button type="button" class="btn btn-line" id="habHc" style="width:100%">'+(window.APRI_HC_ON?'<span>Refresh steps</span>':'<span>Connect</span> '+(window.APRI_NATIVE==='ios'?'Apple Health':'Health Connect'))+'</button><p class="tiny" style="margin:0">We read only your step count. It is never sold or used for ads.</p></div>'
+          :'<p class="tiny">In the app, steps come in automatically from Apple Health (iPhone, Apple Watch) or Health Connect (Android, Samsung, Fitbit, Garmin).</p>')+
         '<button type="button" class="btn btn-green" id="habSave" style="width:100%">Save</button>';
       $('#habSteps').oninput=function(){ $('#habErr').hidden=true; };
+      if($('#habHc')) $('#habHc').onclick=function(){ if(window.APRI_HC_CONNECT) window.APRI_HC_CONNECT().then(function(){ habBody(); }); };
       $('#habSave').onclick=function(){ var v=parseInt($('#habSteps').value,10); if(!(v>=0&&v<=100000)){ $('#habErr').hidden=false; return; } A.steps=v; closeHab(); renderApp(); toast('Steps saved'); };
     } else if(habK==='sleep'){
       setT('Sleep');
@@ -4311,7 +4314,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       '<div class="ns-row lock"><span class="ns-t"><b><span aria-hidden="true">🚚</span> <span>Delivery updates</span></b><small>Required while you have deliveries: time, on the way, delivered. By text message.</small></span><span class="rem-pad" aria-label="Always on">🔒</span></div>'+
       L.map(function(x){ var on=isOn(x[0]); return '<div class="ns-row"><span class="ns-t"><b><span aria-hidden="true">'+x[1]+'</span> <span>'+x[2]+'</span></b><small>'+x[3]+'</small></span><button type="button" class="sw'+(on?' on':'')+'" data-ns="'+x[0]+'" aria-pressed="'+on+'" aria-label="'+x[2]+'"><i></i></button></div>'; }).join('')+
       '</div><div class="form2"><label class="f">Wake up<input type="time" id="nsWake" value="'+(H.wake||'07:00')+'"></label><label class="f">Go to sleep<input type="time" id="nsSleep" value="'+(H.sleep||'23:00')+'"></label></div>'+
-      '<p class="tiny" style="margin:0">Phone notifications for the other reminders are coming soon. Your choices are saved now.</p>';
+      (window.APRI_NATIVE?'<p class="tiny" style="margin:0">Reminders arrive as notifications on this phone, at the times above.</p>':'<p class="tiny" style="margin:0">Phone notifications for the other reminders come with the Apricota app. Your choices are saved now.</p>');
   }
   function settingsSheet(){
     $('#habT').textContent='Settings';
@@ -5590,6 +5593,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   window.addEventListener('hashchange',function(){ mbGate(); });
   /* save after every change on the page (debounced), when the page is hidden and when a new day starts */
   (function(){ var ra=renderApp; renderApp=function(){ var r=ra.apply(this,arguments); mbSave(); return r; }; })();
+  /* for the Apricota phone app (native bridge below): read-only view of the page state + a way to set today's steps */
+  window.APRI_APP={A:function(){ return A; },MB:function(){ return MB; },meals:function(){ return MEALS; },medDef:function(){ return MED_DEF; },setSteps:function(n){ if(n>=0&&n!==A.steps){ A.steps=n; renderApp(); } },toast:function(t){ try{ toast(t); }catch(e){} }};
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') mbSave(true); else if(MB.ready&&MB.day&&MB.day!==mbToday()){ mbNewDay(); renderApp(); } MB.day=mbToday(); });
   MB.day=mbToday();
   if(/access_token=/.test(MB.hash)||mbHasSession()) mbClient(function(){});
@@ -7323,6 +7328,16 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "This is a staff account. It cannot be deleted here.":["Սա աշխատակցի հաշիվ է։ Այն այստեղից չի ջնջվում։", "Это аккаунт сотрудника. Здесь его удалить нельзя.", "Es una cuenta de personal. No se puede eliminar aquí."],
 "Could not delete the account. Please try again or call (515) 522-5555.":["Չհաջողվեց ջնջել հաշիվը։ Փորձեք կրկին կամ զանգեք (515) 522-5555։", "Не удалось удалить аккаунт. Попробуйте снова или позвоните (515) 522-5555.", "No se pudo eliminar la cuenta. Inténtelo de nuevo o llame al (515) 522-5555."],
 "Your account was deleted":["Ձեր հաշիվը ջնջված է", "Ваш аккаунт удалён", "Su cuenta fue eliminada"],
+"Get your steps automatically from":["Քայլերը ավտոմատ ստացեք՝", "Получайте шаги автоматически из", "Reciba sus pasos automáticamente de"],
+"Steps come in automatically from":["Քայլերը ավտոմատ գալիս են՝", "Шаги приходят автоматически из", "Los pasos llegan automáticamente de"],
+"Connect":["Միացնել", "Подключить", "Conectar"],
+"Refresh steps":["Թարմացնել քայլերը", "Обновить шаги", "Actualizar pasos"],
+"We read only your step count. It is never sold or used for ads.":["Կարդում ենք միայն քայլերի քանակը։ Այն երբեք չի վաճառվում և գովազդի համար չի օգտագործվում։", "Мы читаем только число шагов. Оно никогда не продаётся и не используется для рекламы.", "Solo leemos su número de pasos. Nunca se vende ni se usa para anuncios."],
+"Reminders arrive as notifications on this phone, at the times above.":["Հիշեցումները գալիս են որպես ծանուցումներ այս հեռախոսին՝ վերևի ժամերին։", "Напоминания приходят уведомлениями на этот телефон в указанное время.", "Los recordatorios llegan como notificaciones a este teléfono, a las horas indicadas."],
+"Phone notifications for the other reminders come with the Apricota app. Your choices are saved now.":["Մյուս հիշեցումների ծանուցումները հասանելի են Apricota հավելվածում։ Ձեր ընտրությունները պահպանված են։", "Уведомления для остальных напоминаний — в приложении Apricota. Ваш выбор уже сохранён.", "Las notificaciones de los demás recordatorios llegan con la app Apricota. Sus opciones ya están guardadas."],
+"Steps connected ✓":["Քայլերը միացված են ✓", "Шаги подключены ✓", "Pasos conectados ✓"],
+"Apple Health is not available on this device":["Apple Health-ը այս սարքում հասանելի չէ", "Apple Health недоступно на этом устройстве", "Apple Health no está disponible en este dispositivo"],
+"Please install Health Connect from Google Play":["Խնդրում ենք տեղադրել Health Connect-ը Google Play-ից", "Установите Health Connect из Google Play", "Instale Health Connect desde Google Play"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
@@ -7883,4 +7898,50 @@ setLang(saved);
 </script>
 
 <script>/* Armen 2026-12-12: no 5-digit years in any date field */(function(){function fix(r){(r||document).querySelectorAll('input[type=date]').forEach(function(i){if(!i.max)i.max='2099-12-31';if(!i.min)i.min='1900-01-01';});}document.addEventListener('DOMContentLoaded',function(){fix();new MutationObserver(function(){fix();}).observe(document.body,{childList:true,subtree:true});});document.addEventListener('change',function(e){var i=e.target;if(i&&i.type==='date'&&i.value&&!/^\d{4}-/.test(i.value)){i.value='';i.setCustomValidity('');}},true);})();</script>
+<script>/* Apricota phone app bridge (Armen 2026-12-13). Runs only inside the Apricota app (Capacitor, am.apricota.app):
+   steps from Apple Health / Health Connect (read only, steps only) and reminders as local notifications on the phone.
+   Nothing here runs on the website. */
+(function(){
+  var C=window.Capacitor; if(!(C&&C.isNativePlatform&&C.isNativePlatform())) return;
+  var P=C.getPlatform&&C.getPlatform(); window.APRI_NATIVE=P==='ios'?'ios':'android'; document.documentElement.classList.add('in-app');
+  var H=C.Plugins&&C.Plugins.Health, LN=C.Plugins&&C.Plugins.LocalNotifications, app=function(){ return window.APRI_APP; };
+  var lang=function(){ try{ return localStorage.getItem('myapri-lang')||'en'; }catch(e){ return 'en'; } };
+  var signed=function(){ var a=app(); var mb=a&&a.MB(); return !!(mb&&mb.user); };
+  /* ---- steps ---- */
+  try{ window.APRI_HC_ON=localStorage.getItem('myapri-hc')==='1'; }catch(e){}
+  function readSteps(){ if(!H||!window.APRI_HC_ON||!app()) return Promise.resolve();
+    var d=new Date(); d.setHours(0,0,0,0);
+    return H.queryAggregated({dataType:'steps',startDate:d.toISOString(),endDate:new Date().toISOString(),bucket:'day',aggregation:'sum'}).then(function(r){
+      var t=0; ((r&&r.samples)||[]).forEach(function(x){ t+=+(x.value||0); }); app().setSteps(Math.round(t)); }).catch(function(){}); }
+  window.APRI_HC_CONNECT=function(){ if(!H) return Promise.resolve();
+    return H.isAvailable().then(function(a){ if(a&&a.available===false){ app()&&app().toast(window.APRI_NATIVE==='ios'?'Apple Health is not available on this device':'Please install Health Connect from Google Play'); throw 0; }
+      return H.requestAuthorization({read:['steps'],write:[]}); }).then(function(){ window.APRI_HC_ON=true; try{ localStorage.setItem('myapri-hc','1'); }catch(e){} return readSteps(); }).then(function(){ app()&&app().toast('Steps connected ✓'); }).catch(function(){}); };
+  /* ---- reminders ---- */
+  var T={en:{w:'Time for a glass of water 💧',m:'Time for your %s',md:'Medicine: %s',wo:'Workout time 🏃',mt:{'Breakfast':'breakfast','Fruit snack':'fruit snack','Lunch':'lunch','Snack':'snack','Dinner':'dinner'}},
+    hy:{w:'Ժամանակն է մեկ բաժակ ջուր խմել 💧',m:'Ժամանակն է՝ %s',md:'Դեղ՝ %s',wo:'Մարզման ժամն է 🏃',mt:{'Breakfast':'նախաճաշ','Fruit snack':'մրգային նախուտեստ','Lunch':'ճաշ','Snack':'նախուտեստ','Dinner':'ընթրիք'}},
+    ru:{w:'Время выпить стакан воды 💧',m:'Время: %s',md:'Лекарство: %s',wo:'Время тренировки 🏃',mt:{'Breakfast':'завтрак','Fruit snack':'фруктовый перекус','Lunch':'обед','Snack':'перекус','Dinner':'ужин'}},
+    es:{w:'Hora de un vaso de agua 💧',m:'Hora de su %s',md:'Medicina: %s',wo:'Hora de entrenar 🏃',mt:{'Breakfast':'desayuno','Fruit snack':'merienda de fruta','Lunch':'almuerzo','Snack':'merienda','Dinner':'cena'}}};
+  var hm=function(t){ var m=String(t||'').match(/^(\d{1,2}):(\d{2})/); return m?(+m[1])*60+(+m[2]):null; };
+  var on=function(hl,k){ var r=(hl&&hl.rem)||{}; return r[k]!==false&&(!!r[k]); };
+  var busy=false, again=false, tmr=null;
+  function build(){ var a=app(); if(!a) return []; var A=a.A(), hl=A.hl||{}, L=[], id=1000, tx=T[lang()]||T.en, wake=hm(hl.wake||A.wakeT||'07:00'), sleep=hm(hl.sleep||A.bed||'23:00'); if(sleep<=wake) sleep+=1440;
+    var add=function(min,title,body,weekday){ min=((min%1440)+1440)%1440; var o={id:id++,title:'Apricota',body:body,schedule:{on:{hour:Math.floor(min/60),minute:min%60},allowWhileIdle:true},extra:{k:title}}; if(weekday) o.schedule.on.weekday=weekday; L.push(o); };
+    if(on(hl,'meals')){ var shift=wake-420; (a.meals()||[]).forEach(function(m){ var p=String(m[1]).split(':'), h=+p[0], mi=+p[1]; if(h<8) h+=12; add(h*60+mi+shift,'meal',tx.m.replace('%s',(tx.mt[m[0]]||m[0]))); }); }
+    if(on(hl,'water')){ for(var t=wake+60;t<=sleep-60;t+=120) add(t,'water',tx.w); }
+    if(on(hl,'meds')){ var MD=a.medDef(); (A.meds||[]).forEach(function(m){ (m.at&&m.at.length?m.at:(MD[m.n]||[])).forEach(function(at){ var v=hm(at); if(v!=null) add(v,'med',tx.md.replace('%s',m.name+(m.mg?' '+m.mg+' mg':''))); }); }); }
+    if(on(hl,'workout')){ var wt=hm(hl.wtime||'18:30'); (hl.wdays||[]).forEach(function(d){ add(wt,'workout',tx.wo,((+d+1)%7)+1); }); }
+    return L.slice(0,60); }
+  function resync(){ if(!LN) return; if(busy){ again=true; return; } busy=true;
+    var done=function(){ busy=false; if(again){ again=false; resync(); } };
+    var want=signed()?build():[];
+    LN.getPending().then(function(p){ var ids=((p&&p.notifications)||[]).map(function(n){ return {id:n.id}; }); return ids.length?LN.cancel({notifications:ids}):null; })
+      .then(function(){ if(!want.length) return; return LN.checkPermissions().then(function(s){ return s.display==='granted'?s:LN.requestPermissions(); }).then(function(s){ if(s&&s.display==='granted') return LN.schedule({notifications:want}); }); })
+      .then(done,done); }
+  window.APRI_NATIVE_RESYNC=function(){ clearTimeout(tmr); tmr=setTimeout(resync,1200); };
+  /* start: after the page has loaded the account, and every time the app comes back to the front */
+  setTimeout(function(){ readSteps(); window.APRI_NATIVE_RESYNC(); },2500);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ readSteps(); window.APRI_NATIVE_RESYNC(); } });
+  setInterval(function(){ if(document.visibilityState==='visible') readSteps(); },300000);
+})();
+</script>
 </body></html>
