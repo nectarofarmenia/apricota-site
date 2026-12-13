@@ -4717,7 +4717,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function rtCards(TD){
     /* rate our menu: grouped by kind of dish, the same groups as the menu on the website (Armen 2026-12-11) */
     var AM=window.APRI_MENU||null, sel=RTsel, L=[];
-    if(AM){ L=AM.DISHES.filter(function(x){ return sel==='all'||AM.catOf(x)===sel||(sel==='hy'&&x[4])||(AM.CATX[x[0]]||[]).indexOf(sel)>=0||(sel==='meat'&&x[1]!=='b'&&x[1]!=='s'&&/^(ch|bf|tu)$/.test(x[3])); }); L=L.filter(AM.phOf).concat(L.filter(function(x){ return !AM.phOf(x); })); }
+    if(AM){ L=AM.DISHES.filter(function(x){ return sel==='all'||AM.catOf(x)===sel||(sel==='hy'&&x[4])||(AM.CATX[x[0]]||[]).indexOf(sel)>=0||(sel==='meat'&&x[1]!=='b'&&x[1]!=='s'&&/^(ch|bf|tu)$/.test(x[3])); }); L=L.filter(AM.phOf).concat(L.filter(function(x){ return !AM.phOf(x); })); if(AM.spread) L=AM.spread(L); }
     var show=L; /* posters: every dish of the group (Armen 2026-12-12) */
     var chips=AM?'<div class="rt-chips" role="group" aria-label="Dish groups">'+AM.MF.map(function(f){ return '<button type="button" class="rt-chip'+(f[0]===sel?' on':'')+'" data-rc="'+f[0]+'" aria-pressed="'+(f[0]===sel)+'"><span>'+f[1]+'</span></button>'; }).join('')+'</div>':'';
     var rows=show.length?'<div class="rt-grid">'+show.map(function(x,k){ var d=x[0], r=RT[d]||{}, ph=AM.phOf(x), id='rtd'+k;
@@ -5344,7 +5344,28 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('dz-k')){ e.preventDefault(); open(e.target); } });
   })();
   /* the same dish groups for my Apricota (rate our menu) */
-  window.APRI_MENU={MF:MF,catOf:catOf,CATX:CATX,phOf:phOf,DISHES:DISHES};
+  /* look-alike dishes are never side by side (Armen 2026-12-12 asparagus, 2026-12-13 funchoza / beef salads).
+     Same key word (funchoza, dolma, cutlet…) or a salad with the same meat counts as look-alike; each card is compared with
+     the 4 before it, so they are not neighbours in 2, 3 or 4 columns. Dishes with a photo stay before the ones without. */
+  var DSP={};
+  function dishSpread(src){ var key=src.map(function(x){ return x[0]; }).join('|'); if(DSP[key]) return DSP[key].slice(); var list=src.slice(), KW=/asparagus|funchoza|dolma|plov|cutlet|omelet|crepe|stuffed|shrimp|salmon|yogurt|waffle|pancake|noodle|pepper|lavash|syrniki|kebab|meatball/gi,
+      kw=function(x){ return (x[0].match(KW)||[]).map(function(w){ w=w.toLowerCase(); return w==='funchoza'||w==='pepper'||w==='noodle'?'stir':w; }); }, /* glass noodles and pepper stir-fries look alike */
+      sal=function(x){ return x[2]==='salad'||/salad/i.test(x[0]); },
+      clash=function(a,b){ var A=kw(a), B=kw(b); if(A.some(function(w){ return B.indexOf(w)>=0; })) return 2; return sal(a)&&sal(b)&&a[3]&&a[3]===b[3]&&a[3]!=='ve'?1:0; }, /* 2 = looks alike, 1 = same meat in a salad */
+      out=[], ph=list.filter(phOf), np=list.filter(function(x){ return !phOf(x); });
+    /* order each block (with photo / without) so look-alikes are as far apart as possible: start from the menu order and swap
+       two cards whenever that lowers the «closeness» score (a look-alike 1 card away costs most, 4 away least); small moves win ties */
+    [ph,np].forEach(function(B){ var n=B.length, org=B.map(function(x,i){ return i; });
+      var pp=function(a,b,d){ if(d<1||d>4) return 0; var c=clash(a,b), w=[0,1000,800,200,50][d]; return c===2?w:c===1?w/10:0; }; /* 1 = side by side, 2 = above/below in 2 columns */
+      var loc=function(i){ var t=0; for(var k=Math.max(0,i-4);k<=Math.min(n-1,i+4);k++) if(k!==i) t+=pp(B[i],B[k],Math.abs(k-i)); return t+Math.abs(i-org[i])*0.01; };
+      for(var pass=0;pass<12;pass++){ var moved=false;
+        for(var a=0;a<n;a++) for(var b=a+1;b<n;b++){ var before=loc(a)+loc(b), t=B[a]; B[a]=B[b]; B[b]=t; var to=org[a]; org[a]=org[b]; org[b]=to;
+          if(loc(a)+loc(b)<before-0.001) moved=true; else { t=B[a]; B[a]=B[b]; B[b]=t; to=org[a]; org[a]=org[b]; org[b]=to; } }
+        if(!moved) break; }
+      B.forEach(function(x){ out.push(x); }); });
+    list=out; DSP[key]=list.slice();
+    return list; }
+  window.APRI_MENU={MF:MF,catOf:catOf,CATX:CATX,phOf:phOf,DISHES:DISHES,spread:dishSpread};
   function renderMenu(){
     var fr=document.getElementById('featRow'); if(!fr) return;
     fr.innerHTML=DISHES.filter(function(x){return x[5];}).map(dCard).join('');
@@ -5354,13 +5375,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     document.getElementById('mFilters').innerHTML=MF.map(function(f){ return '<button class="chip'+(f[0]===mSel?' on':'')+'" role="tab" aria-selected="'+(f[0]===mSel)+'" data-mf="'+f[0]+'">'+f[1]+'</button>'; }).join('');
     var list=DISHES.filter(function(x){ return mSel==='all'||catOf(x)===mSel||(mSel==='hy'&&x[4])||(CATX[x[0]]||[]).indexOf(mSel)>=0||(mSel==='meat'&&x[1]!=='b'&&x[1]!=='s'&&/^(ch|bf|tu)$/.test(x[3])); }); /* Meat dishes = every lunch/dinner with chicken, beef or turkey, wherever its main group is */
     list=list.filter(phOf).concat(list.filter(function(x){ return !phOf(x); })); /* dishes with a photo first */
-    /* look-alike dishes are not shown side by side (e.g. two asparagus plates) */
-    (function(){ var KW=/asparagus|funchoza|dolma|plov|cutlet|omelet|crepe|stuffed|shrimp|salmon|yogurt|soup|waffle|pancake/gi, kw=function(x){ return (x[0].match(KW)||[]).map(function(w){ return w.toLowerCase(); }); },
-      clash=function(a,b){ var A=kw(a), B=kw(b); return A.some(function(w){ return B.indexOf(w)>=0; }); };
-      /* compare with the 4 cards before, so they are not neighbours in 2, 3 or 4 columns either */
-      var near=function(i,x){ for(var k=Math.max(0,i-4);k<i;k++) if(clash(list[k],x)) return true; return false; };
-      for(var i=1;i<list.length;i++){ if(!near(i,list[i])) continue;
-        for(var j=i+1;j<list.length;j++){ if(!near(i,list[j])&&!!phOf(list[j])===!!phOf(list[i])){ var t=list.splice(j,1)[0]; list.splice(i,0,t); break; } } } })();
+    list=dishSpread(list);
     var show=(mAll||mSel!=='all')?list:list.slice(0,12);
     document.getElementById('mGrid').innerHTML=show.map(dCard).join('');
     var mb=document.getElementById('mMore'); mb.hidden = mSel!=='all'; mb.textContent = mAll?'Show fewer':'Show all meals';
