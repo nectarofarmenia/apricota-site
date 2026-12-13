@@ -4023,7 +4023,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var sc=document.createElement('script'); sc.src='https://js.stripe.com/v3/'; sc.async=true;
     sc.onload=function(){ try{ SPE.stripe=Stripe(SPK); var amt=Math.max(5000,Math.round((window.APRI_BASE||350)*100));
       SPE.el=SPE.stripe.elements({mode:'payment',amount:amt,currency:'usd',paymentMethodCreation:'manual',paymentMethodTypes:['card'],locale:({hy:'en',ru:'ru',es:'es'})[(function(){ try{ return localStorage.getItem('myapri-lang')||'en'; }catch(x){ return 'en'; } })()]||'en',appearance:{theme:'stripe',variables:{colorPrimary:'#1D5545',borderRadius:'12px',fontSizeBase:'16px'}}});
-      SPE.pe=SPE.el.create('payment',{layout:'tabs',wallets:{applePay:'auto',googlePay:'auto'}}); SPE.pe.mount('#stripeBox'); SPE.ready=true; }catch(x){ SPE.loading=false; } };
+      SPE.pe=SPE.el.create('payment',{layout:'tabs',wallets:{applePay:'auto',googlePay:'auto',link:'never'}}); SPE.pe.mount('#stripeBox'); SPE.ready=true; }catch(x){ SPE.loading=false; } };
     sc.onerror=function(){ SPE.loading=false; }; document.head.appendChild(sc); }
   window.speAmount=function(c){ try{ if(SPE.el&&c>=5000) SPE.el.update({amount:c}); }catch(x){} };
   function payFail(msg){ var pb=$('#placeBtn'); pb.disabled=false; payLabel(); var e=$('#payErr'); e.textContent=msg||T0('Card payment is not available right now. Please try again or pay by Zelle.'); e.hidden=false; e.scrollIntoView({behavior:'smooth',block:'center'}); }
