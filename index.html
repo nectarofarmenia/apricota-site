@@ -611,7 +611,7 @@ label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14p
 .tabs .chip{background:transparent;color:var(--text)}.tabs .chip.on{background:var(--green-btn);color:#fff}
 .mb-exist{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 4px}.mb-exist .btn{width:100%;min-height:52px}
 .progs{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
-.pl-disc{background:linear-gradient(160deg,#FFF1E8,#FFE0CF)!important}.pl-disc[hidden]{display:none!important}.pl-disc .pd-ic{font-size:44px;line-height:1}.pl-disc .pd-l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:16px}.pl-disc s{color:#6B5A50}
+.pl-disc{background:linear-gradient(160deg,#FFF1E8,#FFE0CF)!important}.pl-disc[hidden]{display:none!important}.pl-disc .pd-ic{font-size:44px;line-height:1}.pl-disc .pd-l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:16px}.pl-disc s{color:#6B5A50}.pl-disc .pd-on{margin:0;padding:10px 12px;border-radius:12px;background:#fff;color:#1F4E46;font-weight:800;font-size:15px}
 .prog{padding:32px;display:flex;flex-direction:column;gap:14px}
 .prog .days{font:900 46px var(--display);color:var(--ink)}
 .prog ul{margin:0;padding-left:20px;color:var(--muted);line-height:1.95}
@@ -2669,12 +2669,13 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
         return '<div class="card plan pl-disc" id="plDisc" hidden><span class="tagb">Group discount</span><div class="pd-ic" aria-hidden="true">👨‍👩‍👧</div><div class="wk">Order for 2 or more people</div>'+
           '<p style="margin:0;font-size:16px"><span>At one address, every person pays less:</span></p><ul class="pd-l">'+sv.map(function(p){ return '<li><b>'+p.label+'</b>: <span class="num">'+money(p.group)+'</span> <span>instead of</span> <s class="num">'+money(p.price)+'</s> · <span>save</span> <b class="num">'+money(p.price-p.group)+'</b> <span>per person</span></li>'; }).join('')+'</ul>'+
           '<p class="tiny" style="margin:0"><span>No group discount on 1 week.</span> <span>We confirm your group price by phone.</span></p>'+
-          '<button type="button" class="btn btn-peach" id="plDiscGo" style="margin-top:auto">See my group price</button></div>'; })();
+          (n>1?'<p class="pd-on" role="status"><span>Group price is on for</span> <b class="num">'+n+'</b> <span>people</span> ✓</p>':'')+
+          '<button type="button" class="btn btn-peach" id="plDiscGo" style="margin-top:auto">'+(n>1?'Change the number of people':'See my group price')+'</button></div>'; })();
     $$('[data-len]',box).forEach(function(a){ a.onclick=function(){ S.len=+a.dataset.len; renderOrder(); }; });
     var go=$('#plDiscGo'); if(go) go.onclick=function(){ if(S.people<2) setPeople(2); var g=document.querySelector('#programs .card.group'); if(g) g.scrollIntoView({behavior:'smooth',block:'center'}); };
     progDisc();
   }
-  function progDisc(){ var box=$('#progCards'), d=$('#plDisc'); if(!box||!d) return; var cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length; d.hidden=!(cols===2&&S.people<2); }
+  function progDisc(){ var box=$('#progCards'), d=$('#plDisc'); if(!box||!d) return; var cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length; d.hidden=cols!==2; }
   window.addEventListener('resize',function(){ clearTimeout(progDisc.t); progDisc.t=setTimeout(progDisc,150); });
   /* the section can be hidden (another page / app screen) when the cards are drawn: re-check whenever the grid's size changes or it scrolls into view */
   (function(){ var bx=document.getElementById('progCards'); if(!bx) return; if(window.ResizeObserver) new ResizeObserver(function(){ progDisc(); }).observe(bx);
@@ -7402,6 +7403,8 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Which vitamins or supplements?":["Ո՞ր վիտամիններն ու հավելումները", "Какие витамины или добавки?", "¿Qué vitaminas o suplementos?"],
 "Apt / unit":["Բնակարան / սենյակ", "Квартира / офис", "Apto. / unidad"],
 "Thank you! We usually need about 2 days to prepare. Our team will look at your date and confirm the start day with you.":["Շնորհակալություն։ Պատրաստվելու համար սովորաբար մոտ 2 օր է պետք։ Մեր թիմը կնայի ձեր նշած օրը և կհաստատի սկսելու օրը ձեզ հետ։", "Спасибо! Обычно нам нужно около 2 дней на подготовку. Наша команда посмотрит вашу дату и подтвердит день старта.", "¡Gracias! Normalmente necesitamos unos 2 días para preparar. Nuestro equipo revisará su fecha y confirmará el día de inicio con usted."],
+"Group price is on for":["Խմբային գինը միացված է՝", "Групповая цена включена для", "Precio de grupo activo para"],
+"Change the number of people":["Փոխել անձերի քանակը", "Изменить число человек", "Cambiar el número de personas"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
