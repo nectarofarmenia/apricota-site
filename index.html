@@ -4017,7 +4017,10 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     stripeGo(); };
   /* Card · Apple Pay · Google Pay through Stripe Checkout (Armen 2026-12-12): the price is re-computed on the server
      (Supabase Edge Function apri-pay); card numbers never touch apricota.am. */
-  var PAYFN='https://oddqwjvqqvoeqdrnasqc.supabase.co/functions/v1/apri-pay', SPK='pk_live_51UlzNKRqYK01HuFUOlbyEpGW2Z92GD5uT7RrsKci7ihoaPiPfH2hWHJD821cvd06TivklWcAtN48CwYdeRZqw7rd00ro3wBH05', SPE={};
+  var PAYTEST=(function(){ try{ if(/[?&]paytest=1/.test(location.search)) sessionStorage.setItem('apri-paytest','1'); if(/[?&]paytest=0/.test(location.search)) sessionStorage.removeItem('apri-paytest'); return sessionStorage.getItem('apri-paytest')==='1'; }catch(x){ return false; } })();
+  var PAYFN='https://oddqwjvqqvoeqdrnasqc.supabase.co/functions/v1/apri-pay', SPK=PAYTEST?'pk_test_51UltUmRwgBqeYdYCaAR6yCFF4jeL8sV6PByWlE0gfiURaNVNhsqFlHGmvfHqILDYgeKGkVveWytZEdd2YlsvBGbK00DKAa06Uj':'pk_live_51UlzNKRqYK01HuFUOlbyEpGW2Z92GD5uT7RrsKci7ihoaPiPfH2hWHJD821cvd06TivklWcAtN48CwYdeRZqw7rd00ro3wBH05', SPE={};
+  /* Sandbox test (Armen 2026-12-12): apricota.am/?paytest=1#order uses Stripe test keys and test cards; the order is marked demo and never reaches the real orders. ?paytest=0 turns it off. */
+  if(PAYTEST){ var tb=document.createElement('div'); tb.setAttribute('role','status'); tb.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#B42318;color:#fff;font:700 14px system-ui;text-align:center;padding:6px'; tb.textContent='TEST MODE · Stripe Sandbox · no real money'; document.addEventListener('DOMContentLoaded',function(){ document.body.appendChild(tb); }); if(document.body) document.body.appendChild(tb); }
   /* Stripe Payment Element (card, Apple Pay, Google Pay) mounted in #stripeBox. Card numbers go only to Stripe. */
   function speInit(){ if(SPE.ready||SPE.loading||!SPK||SPK.indexOf('pk_')) return; SPE.loading=true;
     var sc=document.createElement('script'); sc.src='https://js.stripe.com/v3/'; sc.async=true;
@@ -4029,21 +4032,21 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function payFail(msg){ var pb=$('#placeBtn'); pb.disabled=false; payLabel(); var e=$('#payErr'); e.textContent=msg||T0('Card payment is not available right now. Please try again or pay by Zelle.'); e.hidden=false; e.scrollIntoView({behavior:'smooth',block:'center'}); }
   function payOk(o,j){ var fmt=function(c){ return '$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0}); }; o.total=fmt(j.cents); if(j.feeCents) o.fee=fmt(j.feeCents); o.paid=true; o.stripe=j.pi||j.sid||''; try{ sessionStorage.removeItem('apri-paying'); }catch(x){} payDone.stored=o; $('#sumTotal').textContent=o.total; payDone('card'); }
   function stripeGo(){ if(!SPE.ready){ speInit(); return payFail(T0('Card payment is loading. Please try again in a few seconds.')); }
-    var pb=$('#placeBtn'), o=mkOrder(false,Date.now()); o.no='APR-'+String(o.id).slice(-6); o.email=QZ.email||'';
+    var pb=$('#placeBtn'), o=mkOrder(false,Date.now()); o.no='APR-'+String(o.id).slice(-6); o.email=QZ.email||''; if(PAYTEST){ o.demo=true; o.no='TEST-'+String(o.id).slice(-6); }
     pb.disabled=true; pb.innerHTML='<span>'+T0('Processing payment…')+'</span>'; $('#payErr').hidden=true;
     SPE.el.submit().then(function(r){ if(r.error) throw {m:r.error.message};
       return SPE.stripe.createConfirmationToken({elements:SPE.el,params:{return_url:location.origin+'/?pi_return=1#order'}}); }).then(function(r){ if(r.error) throw {m:r.error.message};
       try{ var oo=JSON.parse(JSON.stringify(o)); delete oo.email; sessionStorage.setItem('apri-paying',JSON.stringify(oo)); }catch(x){}
-      return fetch(PAYFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pay',order:o,ctoken:r.confirmationToken.id})}).then(function(x){ return x.json(); }); }).then(function(j){
+      return fetch(PAYFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'pay',order:o,ctoken:r.confirmationToken.id,test:PAYTEST})}).then(function(x){ return x.json(); }); }).then(function(j){
       if(!j||j.error) throw {m:(j&&j.error)||''}; delete o.email;
       if(j.status==='succeeded') return payOk(o,j);
       if(j.status==='requires_action'&&j.clientSecret) return SPE.stripe.handleNextAction({clientSecret:j.clientSecret}).then(function(r){ if(r.error) throw {m:r.error.message};
-        return fetch(PAYFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check',sid:j.pi})}).then(function(x){ return x.json(); }).then(function(c){ if(c&&c.paid){ c.pi=j.pi; return payOk(o,c); } throw {m:''}; }); });
+        return fetch(PAYFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check',sid:j.pi,test:PAYTEST})}).then(function(x){ return x.json(); }).then(function(c){ if(c&&c.paid){ c.pi=j.pi; return payOk(o,c); } throw {m:''}; }); });
       throw {m:''}; }).catch(function(e){ payFail(e&&e.m?e.m:''); }); }
   (function(){ var q=new URLSearchParams(location.search), sid=q.get('paid')||q.get('payment_intent'), cx=q.get('paycancel'); if(!sid&&!cx) return;
     function clean(){ try{ history.replaceState(null,'',location.pathname+'#order'); }catch(x){} }
     if(cx){ clean(); setTimeout(function(){ var e=$('#payErr'); if(e){ e.textContent=T0('Payment was cancelled. Nothing was charged.'); e.hidden=false; } },400); return; }
-    fetch(PAYFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check',sid:sid})}).then(function(r){ return r.json(); }).then(function(j){
+    fetch(PAYFN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check',sid:sid,test:PAYTEST})}).then(function(r){ return r.json(); }).then(function(j){
       var st=null; try{ st=JSON.parse(sessionStorage.getItem('apri-paying')||'null'); }catch(x){}
       clean(); if(j&&j.paid&&st&&String(st.id)===String(j.id)){ j.pi=sid; setTimeout(function(){ payOk(st,j); },300); }
       else if(!(j&&j.paid)){ var e=$('#payErr'); if(e){ e.textContent=T0('We could not confirm the payment yet. If you were charged, we will contact you.'); e.hidden=false; } } }).catch(function(){}); })();
