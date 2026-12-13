@@ -226,6 +226,8 @@ body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #islan
 .bmi-sc span:nth-child(1){left:0;transform:none}.bmi-sc span:nth-child(2){left:14%}.bmi-sc span:nth-child(3){left:40%}.bmi-sc span:nth-child(4){left:60%}.bmi-sc span:nth-child(5){right:0;left:auto;transform:none}
 .bmi-note{margin:0;color:var(--muted)}
 .bmi-sw{display:flex;flex-wrap:wrap;gap:8px}
+.kc .kc-f{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.kc .kc-f label{flex:1 0 100%;font-weight:700;font-size:14px}.kc .kc-f input,.kc-q input{width:130px;min-height:44px;font-size:17px;border:1.5px solid #CFC3B6;border-radius:10px;padding:0 10px}
+.kc-q{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}.kc-h ul{margin:6px 0 0;padding-left:18px;font-size:14px}
 .bmi-act{display:grid;grid-template-columns:2fr 1fr;gap:10px}.bmi-act .btn{min-height:48px;width:100%}
 .bmi-lv{display:flex;flex-direction:column;gap:6px}.bmi-lt{font-size:14px;font-weight:700;color:var(--ink)}.bmi-lvc{display:grid!important;grid-template-columns:1fr 1fr;border-radius:18px;width:100%;box-sizing:border-box}.bmi-lvc .chip{justify-content:center;text-align:center}
 .bmi-done{font-size:16px!important;color:#1F8075!important}
@@ -3302,6 +3304,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
       var a = c.status==='unpaid' ? '<button type="button" class="ax-btn peach" data-ax-paid="'+o.id+'">Payment received</button>'
         : c.status==='proposed' ? '<span class="ax-tag w"><span>Waiting for the customer</span> · <span class="num">'+fmtD(o.start)+'</span></span>'
         : pr ? '<input type="date" id="axPropD" value="'+(o.req||'')+'" style="width:auto;min-height:40px"><button type="button" class="ax-btn" data-ax-propsend="'+o.id+'">Send proposal</button><button type="button" class="ax-btn line" data-ax-propx="1">Cancel</button>'
+        : ADX.okk===String(o.id) ? '<label class="kc-q" for="axKc"><span>Calories per day for this customer</span><input type="number" id="axKc" inputmode="numeric" min="800" max="5000" step="10" value="'+(kcGet(c)?kcGet(c).k:(kcSug(aqOf(c))||''))+'"></label>'+(kcSug(aqOf(c))?'<span class="tiny"><span>Suggested from the questionnaire</span>: <b class="num">'+kcSug(aqOf(c))+'</b></span>':'')+'<button type="button" class="ax-btn" data-ax-oksend="'+o.id+'">✓ Confirm</button><button type="button" class="ax-btn line" data-ax-okx="1">Cancel</button>'
         : '<button type="button" class="ax-btn" data-ax-ok="'+o.id+'">✓ Confirm</button><button type="button" class="ax-btn line" data-ax-prop="'+o.id+'">📅 Propose new date</button><button type="button" class="ax-btn red" data-ax-dec="'+o.id+'">✕ Decline</button>';
       return '<div class="ax-row"><span class="who"><b>'+qzEsc(c.name)+(c.demo?' <span class="ax-tag g">Example</span>':' <span class="ax-tag">From website</span>')+'</b><span>'+axProg(c.prog)+' · <span class="num">'+m2(c.total)+'</span> · '+(c.pay==='zelle'?'Zelle':sp('Card'))+' · '+(c.paid?sp('Paid'):'<b style="color:#C2410C">'+sp('Waiting for payment')+'</b>')+'</span>'+
         (c.pay==='zelle'&&c.from?'<span><span>Zelle from</span>: <b>'+qzEsc(c.from)+'</b>'+(c.ref?' · № '+qzEsc(c.ref):'')+'</span>':'')+'<span><span>Requested start</span>: <b class="num">'+fmtD(o.req)+'</b></span></span><span class="ax-acts">'+a+'</span></div>'; }).join('') : '<p style="margin:0;color:var(--muted)">No new orders.</p>';
@@ -3368,6 +3371,25 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   
   /* the customer's questionnaire — the same questions and the same record (apri_kv "myapri-quests") as the customer card in Chef Apri */
   function aqLabel(k,v){ var f=AQF.filter(function(x){ return x[0]===k; })[0]; if(!f||!Array.isArray(f[2])) return v; var o=f[2].filter(function(x){ return x[0]===v; })[0]; return o?o[1]:v; }
+  /* Daily calories per customer (Armen 2026-12-13): the team sets them when confirming an order and can change them in the customer card.
+     apri_kv 'myapri-kcal' = { "<last 10 phone digits>": {k, name, at, hist:[{k,at}]} }; the customer's app reads its own value through rpc apri_my_plan. */
+  function kcPh(c){ return String((c&&c.phone)||'').replace(/\D/g,'').slice(-10); }
+  function kcGet(c){ var M=axLS('myapri-kcal',{})||{}, ph=kcPh(c); return ph.length===10&&M[ph]?M[ph]:null; }
+  function kcSet(c,k){ var M=axLS('myapri-kcal',{})||{}, ph=kcPh(c); if(ph.length!==10) return false; var e=M[ph]||{hist:[]}, at=new Date().toISOString();
+    if(e.k===k) return true; e.hist=(e.hist||[]).concat([{k:k,at:at}]).slice(-20); e.k=k; e.at=at; e.name=c.name||e.name||''; M[ph]=e; try{ localStorage.setItem('myapri-kcal',JSON.stringify(M)); }catch(x){ return false; } return true; }
+  function kcSug(q){ if(!q) return 0; var met=q.units==='met', lb=met?(+q.wkg||0)/0.45359:+q.weight||0, inch=met?(+q.hcm||0)/2.54:(+q.hft||0)*12+(+q.hin||0); if(!(lb>60&&inch>40)) return 0;
+    var age=30; if(q.dob){ var b=new Date(q.dob+'T12:00:00'); if(!isNaN(b)) age=Math.max(16,Math.floor((Date.now()-b)/31557600000)); }
+    var m=q.gender==='Male', act=[1.2,1.375,1.55,1.725][Math.max(0,['Mostly sitting (office work)','Light: walks, 1–2 workouts a week','Active: 3–5 workouts a week','Very active: daily training'].indexOf(q.act))];
+    var tgt=met?(+q.tkg||0)/0.45359:+q.target||0, k=(10*lb*0.4536+6.25*inch*2.54-5*age+(m?5:-161))*act; if(q.goal==='Lose weight'||(tgt&&tgt<lb)) k-=500; return Math.max(m?1500:1200,Math.round(k/50)*50); }
+  function kcOk(v){ v=Math.round(+v); return v>=800&&v<=5000?Math.round(v/10)*10:0; }
+  function kcCard(c){ if(c.demo) return ''; var e=kcGet(c), sg=kcSug(aqOf(c)), ph=kcPh(c);
+    if(ph.length!==10) return '<div class="aq kc"><h3>🔥 <span>Daily calories</span></h3><p class="tiny" style="margin:0">Add the customer’s phone number first. Calories are saved by phone number.</p></div>';
+    return '<div class="aq kc"><h3>🔥 <span>Daily calories</span></h3>'+
+      '<p style="margin:0">'+(e?'<span>Approved for this customer</span>: <b class="num">'+e.k.toLocaleString('en-US')+'</b> <span>kcal/day</span>':'<b style="color:#C2410C">'+sp('Not approved yet')+'</b>')+'</p>'+
+      (sg?'<p class="tiny" style="margin:0"><span>Suggested from the questionnaire</span>: <b class="num">'+sg.toLocaleString('en-US')+'</b> <span>kcal</span></p>':'')+
+      '<div class="kc-f"><label for="kcIn">'+sp('New daily calories')+'</label><input id="kcIn" type="number" inputmode="numeric" min="800" max="5000" step="10" value="'+(e?e.k:(sg||''))+'"><button type="button" class="ax-btn" data-kc-save="'+qzEsc(c.id)+'">'+sp('Save calories')+'</button></div>'+
+      (e&&e.hist&&e.hist.length>1?'<details class="kc-h"><summary>'+sp('Change history')+'</summary><ul>'+e.hist.slice().reverse().map(function(x){ return '<li><span class="num">'+fmtD(String(x.at).slice(0,10))+'</span> · <b class="num">'+x.k.toLocaleString('en-US')+'</b> <span>kcal</span></li>'; }).join('')+'</ul></details>':'')+
+      '<p class="tiny" style="margin:0">The customer sees this number in My Apricota → Calories.</p></div>'; }
   function aqOf(c){ var L=axLS('myapri-quests',[]).filter(function(q){ return q&&!q.demo; }), d=String(c.phone||'').replace(/\D/g,'').slice(-10), hit=null;
     L.forEach(function(q){ if(d&&String(q.phone||'').replace(/\D/g,'').slice(-10)===d) hit=q; }); if(hit) return hit;
     var e=window.apriCuCur&&window.apriCuCur(c.hf||c)!==undefined; L.forEach(function(q){ if(q.cust===c.name&&(e||!d)) hit=q; }); return hit; }
@@ -3440,7 +3462,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       add('Total paid','<b class="num">'+m2(H.total)+'</b>'); add('Weeks paid','<span class="num">'+H.weeks+'</span>'); if(H.pair) add('Orders','<span class="ax-tag w">'+sp('2 people at one address')+'</span>');
       if(H.w) add('Weight',H.w.map(qzEsc).join(' → '));
       var hist='<div class="ax-tbl"><table style="min-width:0"><thead><tr><th>Month</th><th class="num">Weeks</th><th class="num">Amount</th></tr></thead><tbody>'+H.hist.slice().reverse().map(function(x){ var t=x[2].reduce(function(a,b){ return a+b; },0); return '<tr><td>'+hfMon(x[0],x[1])+(x[3]>1?' <span class="ax-tag w">'+sp('2 people')+'</span>':'')+'</td><td class="num">'+x[2].filter(Boolean).length+'</td><td class="num">'+m2(t)+'</td></tr>'; }).join('')+'</tbody></table></div>';
-      return '<div class="ax-mh"><h2>'+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div><dl class="ax-dl">'+dl.join('')+'</dl>'+axQ(c)+axMember(c)+'<h3 class="aq-h">Payment history</h3>'+hist; }
+      return '<div class="ax-mh"><h2>'+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div><dl class="ax-dl">'+dl.join('')+'</dl>'+kcCard(c)+axQ(c)+axMember(c)+'<h3 class="aq-h">Payment history</h3>'+hist; }
     if(c.real){ var met=QZ.units==='met';
       add('Weight',R?'<span class="num">'+R.lb+'</span> lbs'+(R.tgt?' → <span class="num">'+R.tgt+'</span> lbs':''):''); if(R) add('Calories','<span class="num">'+myKcal(R).toLocaleString('en-US')+'</span> <span>kcal/day</span>');
       add('Goal',QZ.goal?sp(QZ.goal):''); add('Gender',QZ.gender?sp(QZ.gender):''); add('Date of birth',QZ.dob?fmtD(QZ.dob):'');
@@ -3454,7 +3476,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       add('Size','<b>'+c.size+'</b>'); add('Weight',c.w?'<span class="num">'+c.w[0]+' → '+c.w[1]+'</span> lbs'+(c.t?' · <span>goal</span> <span class="num">'+c.t+'</span>':''):'');
       add('Foods you don’t eat',c.excl.length?c.excl.map(sp).join(', '):sp('I eat everything')); add('Health',c.flags.length?c.flags.map(function(x){ return '<span class="ax-tag r">'+sp(x)+'</span>'; }).join(' '):'');
     }
-    return '<div class="ax-mh"><h2>'+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div>'+(c.demo?'<span class="ax-tag g" style="align-self:flex-start">Example</span>':'')+'<dl class="ax-dl">'+dl.join('')+'</dl>'+(c.demo?'':axQ(c)+axMember(c)); }
+    return '<div class="ax-mh"><h2>'+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div>'+(c.demo?'<span class="ax-tag g" style="align-self:flex-start">Example</span>':'')+'<dl class="ax-dl">'+dl.join('')+'</dl>'+(c.demo?'':kcCard(c)+axQ(c)+axMember(c)); }
 
   var MNM=[['b','Breakfast','09:00'],['f','Fruit','12:00'],['l','Lunch','13:30'],['s','Snack','15:00'],['d','Dinner','18:00']], WDN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   var STORES=['Costco','Restaurant Depot','Super King','Sevan Market','Vons','Ralphs','Other'];
@@ -3884,7 +3906,12 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(e.target.closest('[data-aq-save]')){ var cs=axCust().filter(function(c){ return c.id===ADX.sel; })[0]; if(cs){ aqSave(cs); axToast('Saved'); } ADX.qed=false; axRender(); return; }
     if((b=e.target.closest('[data-ax-cust]'))){ var was=ADX.tab==='cust'; ADX.tab='cust'; ADX.sel=b.dataset.axCust; ADX.qed=false; ADX.inv=false; axRender(); if(!was) window.scrollTo(0,0); return; }
     if(e.target.closest('[data-ax-close]')||(e.target.hasAttribute&&e.target.hasAttribute('data-ax-ovl'))){ if(ADX.qed){ ADX.qed=false; } else if(ADX.inv){ ADX.inv=false; } else ADX.sel=null; axRender(); return; }
-    if((b=e.target.closest('[data-ax-ok]'))){ axOrd(b.dataset.axOk,function(o){ o.status='confirmed'; o.start=o.req; }); axToast('Start day confirmed'); axRender(); return; }
+    if((b=e.target.closest('[data-ax-ok]'))){ ADX.okk=String(b.dataset.axOk); ADX.prop=null; axRender(); setTimeout(function(){ var i=document.getElementById('axKc'); if(i) i.focus(); },30); return; }
+    if(e.target.closest('[data-ax-okx]')){ ADX.okk=null; axRender(); return; }
+    if((b=e.target.closest('[data-ax-oksend]'))){ var kin=document.getElementById('axKc'), kv=kcOk(kin&&kin.value); if(!kv){ axToast('Enter the daily calories (800–5000)'); if(kin) kin.focus(); return; }
+      var oc=null; axOrd(b.dataset.axOksend,function(o){ o.status='confirmed'; o.start=o.req; o.kcal=kv; oc=o; }); if(oc) kcSet(oc,kv); ADX.okk=null; axToast('Start day and calories confirmed'); axRender(); return; }
+    if((b=e.target.closest('[data-kc-save]'))){ var ki=document.getElementById('kcIn'), kv2=kcOk(ki&&ki.value), cc=null; (axCust()||[]).forEach(function(x){ if(String(x.id)===b.dataset.kcSave) cc=x; });
+      if(!kv2){ axToast('Enter the daily calories (800–5000)'); if(ki) ki.focus(); return; } if(cc&&kcSet(cc,kv2)){ axToast('Calories saved'); axRender(); } else axToast('Couldn’t save. Check the phone number.'); return; }
     if((b=e.target.closest('[data-ax-prop]'))){ ADX.prop=b.dataset.axProp; axRender(); return; }
     if(e.target.closest('[data-ax-propx]')){ ADX.prop=null; axRender(); return; }
     if((b=e.target.closest('[data-ax-propsend]'))){ var v=document.getElementById('axPropD').value; if(!v) return; axOrd(b.dataset.axPropsend,function(o){ o.status='proposed'; o.start=v; }); ADX.prop=null; axToast('Proposal sent to the customer'); axRender(); return; }
@@ -4358,7 +4385,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   /* my Apricota → Delivery for a REAL customer (Armen 2026-12-12 «Երեք կետերն էլ ուղղիր»): program days, stop days and pauses come
      from Chef Apri (rpc apri_my_plan); a pause request goes to the team's list (rpc apri_pause_request → apri_kv myapri-pauses, pending). */
   function planLoad(){ if(window.APRI_PLAN_BUSY) return; window.APRI_PLAN_BUSY=1; window.APRI_PLAN_AT=Date.now(); var uid=MB.user&&MB.user.id;
-    try{ mbClient(function(sb){ sb.rpc('apri_my_plan').then(function(x){ window.APRI_PLAN_BUSY=0; window.APRI_PLAN=(x.error||!x.data)?{linked:false,err:true}:x.data; window.APRI_PLAN_UID=uid; try{ hdrPlan(); }catch(e){} if(A.tab==='delivery'&&!A.focus) renderApp(); },function(){ window.APRI_PLAN_BUSY=0; window.APRI_PLAN={linked:false,err:true}; window.APRI_PLAN_UID=uid; if(A.tab==='delivery') renderApp(); }); }); }catch(e){ window.APRI_PLAN_BUSY=0; window.APRI_PLAN={linked:false,err:true}; } }
+    try{ mbClient(function(sb){ sb.rpc('apri_my_plan').then(function(x){ window.APRI_PLAN_BUSY=0; window.APRI_PLAN=(x.error||!x.data)?{linked:false,err:true}:x.data; window.APRI_PLAN_UID=uid; try{ hdrPlan(); }catch(e){} if((A.tab==='delivery'&&!A.focus)||(window.APRI_PLAN&&+window.APRI_PLAN.kcal>0)) renderApp(); },function(){ window.APRI_PLAN_BUSY=0; window.APRI_PLAN={linked:false,err:true}; window.APRI_PLAN_UID=uid; if(A.tab==='delivery') renderApp(); }); }); }catch(e){ window.APRI_PLAN_BUSY=0; window.APRI_PLAN={linked:false,err:true}; } }
   function pIso(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   function pDate(s){ var m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)/); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
   function dlvReal(P){
@@ -4573,12 +4600,13 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     d.onclick=function(ev){ if(ev.target===d||ev.target.closest('[data-wclose]')){ d.close(); return; } if(ev.target.closest('[data-wdel]')&&e){ var L3=wList(), ix=L3.indexOf(e); if(ix>=0) L3.splice(ix,1); d.close(); wCommit(); toast('Entry deleted'); } };
     if(d.showModal) d.showModal(); else d.setAttribute('open',''); setTimeout(function(){ var w=d.querySelector('#wDlgW'); if(w) w.focus(); },30); }
   document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-wadd],[data-wed]'); if(!b) return; ev.preventDefault(); wDialog(b.dataset.wed||null); });
-  function myGoalK(){ var R=myReal(); return R? myKcal(R) : 1700; }
+  function myGoalK(){ if(typeof MB!=='undefined'&&MB.user){ var PL=window.APRI_PLAN; if(!PL||window.APRI_PLAN_UID!==MB.user.id){ try{ planLoad(); }catch(x){} } else if(+PL.kcal>0) return +PL.kcal; } var R=myReal(); return R? myKcal(R) : 1700; }
   function aMD(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
   function PROGCLEAN(P){ /* signed-in customer: example charts stay hidden until we build them from the customer's own data (virtual testers 2026-12-11) */
     if(!(typeof MB!=='undefined'&&MB.user)) return; var RRp=myReal(), hasBody=false; try{ var bx=JSON.parse(localStorage.getItem('myapri-body')||'null'); hasBody=!!(bx&&bx.hist&&bx.hist.length); }catch(x){}
     P.querySelectorAll('[data-demo]').forEach(function(el){ var k=el.dataset.demo; if(k==='cal'||(k==='tgt'&&!(RRp&&RRp.inch))||(k==='wt'&&!(RRp&&(A.w||[]).length>2))||(k==='body'&&!hasBody)) el.hidden=true; });
     /* real cards built from the customer's own data */ var pl0=P.querySelector('.plist'), add=function(html){ var d=document.createElement('div'); d.className='prow'; d.style.cssText='flex-direction:column;align-items:stretch;gap:10px'; d.innerHTML=html; if(pl0) pl0.appendChild(d); return d; };
+    var PLk=window.APRI_PLAN&&window.APRI_PLAN_UID===MB.user.id&&+window.APRI_PLAN.kcal; if(PLk>0) add('<b class="hh">🔥 <span>Your daily calories</span></b><b class="num" style="font-size:28px;color:var(--ink)">'+PLk.toLocaleString('en-US')+' <span style="font-size:16px">kcal</span></b><span class="tsub">Approved for you by our team. Your meals are planned around this number.</span>');
     var WL=(MB.wlog||[]).filter(function(x){ return x&&x.w>0; }).slice(-30);
     var LG=MB.log||{}, days=[]; for(var di=6;di>=0;di--){ var dd=new Date(Date.now()-di*864e5), k=dd.toISOString().slice(0,10); days.push({d:['Su','Mo','Tu','We','Th','Fr','Sa'][dd.getDay()],m:(LG[k]&&LG[k].meals)||0,wt:(LG[k]&&LG[k].water)||0}); }
     if(days.some(function(x){ return x.m||x.wt; })) add('<b class="hh">Last 7 days</b><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center">'+days.map(function(x){ return '<div><div class="num" style="font-weight:800">'+x.m+'/5</div><div class="tsub">🍽</div><div class="num" style="font-weight:700">'+x.wt+'</div><div class="tsub">💧</div><div class="tsub" style="font-weight:700">'+x.d+'</div></div>'; }).join('')+'</div><span class="tsub">Meals eaten and glasses of water each day.</span>');
@@ -4743,7 +4771,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
             '<text x="'+lx+'" y="'+(ty+24)+'" text-anchor="'+an+'" class="cll"><tspan>'+m.k+'</tspan><tspan> · '+fLenD(m.d)+'</tspan></text>';
         }).join('')+'</svg></div>';
       var list=M.map(function(m){return '<div class="bc4"><div class="bci">'+ICONS[m.k]+'</div><div class="bct"><span>'+m.k+'</span><small>'+HINTS[m.k]+'</small><b class="num">'+fLen(m.v)+'</b><em class="num">'+fLenD(m.d)+'</em></div></div>';}).join('');
-      var C=A.cal, target=1700, maxC=2400, today=MEALS.reduce(function(t,m,i){return t+(A.eaten[i]?m[2]:0);},0)+A.extra;
+      var C=A.cal, target=myGoalK(), maxC=Math.max(2400,target+500), today=MEALS.reduce(function(t,m,i){return t+(A.eaten[i]?m[2]:0);},0)+A.extra;
       var bars=C.map(function(c,i){var h=Math.round(c.kcal/maxC*120), over=c.kcal>target;return '<div class="cb"><span class="num cv'+(over?' over':'')+'">'+c.kcal.toLocaleString('en-US')+'</span><span class="bar2'+(over?' over':'')+'" style="height:'+h+'px"></span><span class="cd">'+c.d+'</span></div>';}).join('');
       var ty=150-Math.round(target/maxC*120);
       P.innerHTML='<div class="plist">'+
@@ -4758,7 +4786,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         '<div class="prow" data-demo="cal" style="flex-direction:column;align-items:stretch;gap:12px"><div class="sumrow"><b style="color:var(--ink)">Calories · last 7 days</b><span class="num" style="font-size:13px;color:var(--muted)"><span>Target</span> 1,700</span></div>'+
           '<div class="cchart"><span class="tline" style="top:'+ty+'px"></span>'+bars+'</div>'+
           '<div class="alert"><b>Why your weight went up on Mon</b><br><span>On Sun you ate 2,150 kcal, 450 more than your target. The next morning your weight was up 0.4 lbs.</span></div>'+
-          '<div class="trow" style="background:#fff"><span><b>Today</b><br><span class="tsub">eaten so far</span></span><span class="num tv">'+today.toLocaleString('en-US')+' / 1,700 kcal</span><button class="btn btn-peach" id="aExtra" style="min-height:40px;padding:0 14px;font-size:13px">+ Extra food</button></div>'+
+          '<div class="trow" style="background:#fff"><span><b>Today</b><br><span class="tsub">eaten so far</span></span><span class="num tv">'+today.toLocaleString('en-US')+' / '+target.toLocaleString('en-US')+' kcal</span><button class="btn btn-peach" id="aExtra" style="min-height:40px;padding:0 14px;font-size:13px">+ Extra food</button></div>'+
         '</div></div>';
       PROGCLEAN(P); bodyBind(P); if($('#aMeasBtn')) $('#aMeasBtn').onclick=openMeas;
       $('#aExtra').onclick=function(){ A.extra+=250; renderApp(); toast('Added 250 kcal'); };
@@ -7109,6 +7137,22 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Calendar":["Օրացույց", "Календарь", "Calendario"],
 "History view":["Պատմության տեսք", "Вид истории", "Vista del historial"],
 "Tap a day to add or change the weight.":["Սեղմեք օրվա վրա՝ քաշն ավելացնելու կամ փոխելու համար։", "Нажмите на день, чтобы добавить или изменить вес.", "Toque un día para agregar o cambiar el peso."],
+"Daily calories":["Օրական կալորիա", "Калории в день", "Calorías diarias"],
+"Approved for this customer":["Հաստատված այս հաճախորդի համար", "Утверждено для клиента", "Aprobado para este cliente"],
+"Not approved yet":["Դեռ հաստատված չէ", "Ещё не утверждено", "Aún no aprobado"],
+"Suggested from the questionnaire":["Առաջարկ՝ ըստ հարցաշարի", "Рекомендация по анкете", "Sugerido por el cuestionario"],
+"New daily calories":["Նոր օրական կալորիա", "Новая дневная норма калорий", "Nuevas calorías diarias"],
+"Save calories":["Պահպանել կալորիան", "Сохранить калории", "Guardar calorías"],
+"Change history":["Փոփոխությունների պատմություն", "История изменений", "Historial de cambios"],
+"The customer sees this number in My Apricota → Calories.":["Հաճախորդը այս թիվը տեսնում է «Իմ Apricota → Կալորիա» բաժնում։", "Клиент видит это число в «Моя Apricota → Калории».", "El cliente ve este número en Mi Apricota → Calorías."],
+"Add the customer’s phone number first. Calories are saved by phone number.":["Նախ ավելացրեք հաճախորդի հեռախոսահամարը։ Կալորիան պահվում է ըստ հեռախոսահամարի։", "Сначала добавьте телефон клиента. Калории сохраняются по номеру телефона.", "Primero agregue el teléfono del cliente. Las calorías se guardan por número de teléfono."],
+"Calories per day for this customer":["Օրական կալորիա այս հաճախորդի համար", "Калории в день для этого клиента", "Calorías por día para este cliente"],
+"Enter the daily calories (800–5000)":["Գրեք օրական կալորիան (800–5000)", "Введите калории в день (800–5000)", "Ingrese las calorías diarias (800–5000)"],
+"Start day and calories confirmed":["Մեկնարկի օրը և կալորիան հաստատված են", "День старта и калории подтверждены", "Día de inicio y calorías confirmados"],
+"Calories saved":["Կալորիան պահպանված է", "Калории сохранены", "Calorías guardadas"],
+"Couldn’t save. Check the phone number.":["Չհաջողվեց պահպանել։ Ստուգեք հեռախոսահամարը։", "Не удалось сохранить. Проверьте номер телефона.", "No se pudo guardar. Revise el número de teléfono."],
+"Your daily calories":["Ձեր օրական կալորիան", "Ваша дневная норма калорий", "Sus calorías diarias"],
+"Approved for you by our team. Your meals are planned around this number.":["Հաստատված է մեր թիմի կողմից։ Ձեր սնունդը պլանավորվում է այս թվով։", "Утверждено нашей командой. Ваше питание планируется по этому числу.", "Aprobado por nuestro equipo. Sus comidas se planifican según este número."],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
