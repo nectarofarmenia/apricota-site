@@ -973,6 +973,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ne-box{flex-direction:column;align-items:stretch!important;gap:10px}.ne-t{align-self:flex-start}.ne-c{font-weight:800}
 .ne-box #neQ{min-height:46px;border:1.5px solid #CFC3B6;border-radius:12px;padding:0 12px;font-size:16px;background:#fff}
 .ne-list{display:flex;flex-direction:column;gap:6px}.ne-list .fdcat{color:#17615A}
+.ex-c .ex-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #EFE6DC}.ex-g{margin-top:10px}.ex-g>b{font-size:15px}
 .q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .q-edit{min-height:40px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap;margin-left:auto;font-weight:700;border-width:1.5px!important;box-shadow:none!important;background:#fff!important}
 .w-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -3059,7 +3060,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     admOrders().forEach(function(o){ var st=o.start?axDate(o.start):null, day=st?Math.round((now-st)/864e5)+1:0, days=o.days||28, ppl=+((String(o.prog).match(/× (\d+)/)||[0,1])[1]);
       var status = o.status==='declined'?'declined' : !o.paid?'unpaid' : o.status==='proposed'?'proposed' : o.status!=='confirmed'?'waiting' : day<1?'upcoming' : day>days?'done' : (days-day<=3?'ending':'active');
       var mine=!o.demo, R=mine&&typeof myReal==='function'?myReal():null;
-      L.push({id:String(o.id),order:o,name:o.name,city:o.city||(mine?QZ.city:'')||'',phone:o.phone||(mine?QZ.phone:'')||'',prog:o.prog,people:ppl,days:days,day:day,start:o.start||'',req:o.req,status:status,size:'M',excl:mine&&Array.isArray(QZ.foods)?QZ.foods:[],flags:[],total:axNum(o.total),pay:o.pay||'card',paid:!!o.paid,from:o.from,ref:o.ref,demo:!!o.demo,real:mine,R:R,at:o.at||axIso(new Date(+o.id||Date.now()))}); });
+      L.push({id:String(o.id),order:o,name:o.name,city:o.city||(mine?QZ.city:'')||'',phone:o.phone||(mine?QZ.phone:'')||'',prog:o.prog,people:ppl,days:days,day:day,start:o.start||'',req:o.req,status:status,size:'M',excl:[],flags:[],total:axNum(o.total),pay:o.pay||'card',paid:!!o.paid,from:o.from,ref:o.ref,demo:!!o.demo,real:mine,R:R,at:o.at||axIso(new Date(+o.id||Date.now()))}); });
     /* the owner's own test orders never count */
     L=L.filter(function(c){ return !(c.order&&axIsTest(c.name)); });
     /* people per customer set by the admin (e.g. a pair that now orders for one) */
@@ -3171,7 +3172,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     var wait=L.filter(function(c){ return c.status==='waiting'; }), unp=L.filter(function(c){ return c.status==='unpaid'; }), pz=P.filter(function(p){ return p.status==='pending'; }), att=wait.length+unp.length+pz.length;
     var h='<div><p class="eyebrow">'+m+'/'+now.getDate()+'/'+y+'</p><h1 class="ax-h1"><span>Hello</span>, '+qzEsc((A.name||'').split(' ')[0]||'Admin')+'</h1></div>';
     h+='<div class="ax-kpis"><div class="ax-k ax-money"><span>Income this month</span><b class="num">'+m2(cur.inc||0)+'</b><small><span>Same month last year</span>: <span class="num">'+m2(ly.inc||0)+'</span></small></div><div class="ax-k"><span>Customers this week</span><b class="num">'+act.length+'</b></div><div class="ax-k"><span>Meals to cook tomorrow</span><b class="num">'+tm.length*5+'</b><small><span class="num">'+tm.length+'</span> <span>people</span></small></div><div class="ax-k hot"><span>Needs your attention</span><b class="num">'+att+'</b></div></div>';
-    var it=[]; if(wait.length) it.push(['orders',wait.length,'Start days to confirm']); if(unp.length) it.push(['pay',unp.length,'Zelle payments to check']); if(pz.length) it.push(['pauses',pz.length,'Pause requests']);
+    var it=[]; if(wait.length) it.push(['orders',wait.length,'Start days to confirm']); if(unp.length) it.push(['pay',unp.length,'Zelle payments to check']); if(pz.length) it.push(['pauses',pz.length,'Pause requests']); var exn=exCount(L); if(exn) it.push(['kitchen',exn,'«Doesn’t eat» to approve']);
     var yinc=0, ycost=0; HF.months.forEach(function(r){ if(r.y===y){ yinc+=r.inc||0; ycost+=hfCosts(r); } });
     h+='<div class="ax-grid2"><div class="ax-card"><h2>Needs your attention</h2>'+(it.length? it.map(function(x){ return '<button type="button" class="ax-row" data-ax-tab="'+x[0]+'" style="border:0;cursor:pointer;text-align:left;font:inherit"><span class="who"><b>'+sp(x[2])+'</b></span><span class="ax-tag w num">'+x[1]+'</span></button>'; }).join('') : '<p style="margin:0;color:var(--muted)">All done for now.</p>')+'</div>';
     h+='<div class="ax-card ax-money"><h2><span>This year</span> <span class="num">'+y+'</span></h2><dl class="ax-dl"><dt>'+sp('Income')+'</dt><dd class="num">'+m2(yinc)+'</dd><dt>'+sp('Expenses')+'</dt><dd class="num">'+m2(ycost)+'</dd><dt>'+sp('Profit')+'</dt><dd class="num" style="color:var(--green-btn)">'+m2(yinc-ycost)+'</dd></dl><button type="button" class="ax-btn line" data-ax-tab="fin" style="align-self:flex-start">Open finances</button></div></div>';
@@ -3384,6 +3385,20 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function aqLabel(k,v){ var f=AQF.filter(function(x){ return x[0]===k; })[0]; if(!f||!Array.isArray(f[2])) return v; var o=f[2].filter(function(x){ return x[0]===v; })[0]; return o?o[1]:v; }
   /* Daily calories per customer (Armen 2026-12-13): the team sets them when confirming an order and can change them in the customer card.
      apri_kv 'myapri-kcal' = { "<last 10 phone digits>": {k, name, at, hist:[{k,at}]} }; the customer's app reads its own value through rpc apri_my_plan. */
+  /* «I don’t eat» marks from the customer (questionnaire + My Apricota) wait for a manager/admin (Armen 2026-12-13):
+     nothing reaches the kitchen list until approved. Approved → myapri-excl[c.id] (the kitchen list). Decisions: apri_kv 'myapri-exclreq' = {c.id:{item:'ok'|'no'}}. */
+  function exAsked(c){ var q=aqOf(c)||{}, m=null, out=[], add=function(a,k){ (Array.isArray(a)?a:[]).forEach(function(v){ v=String(v||'').trim(); if(v&&!out.some(function(o){ return o.v===v; })) out.push({v:v,k:k}); }); };
+    add(q.foods,'f'); add(q.nodish,'d'); try{ m=mbOf(c); }catch(x){} var mq=m&&m.data&&m.data.ls&&m.data.ls['myapri-quiz']; if(mq){ add(mq.foods,'f'); add(mq.nodish,'d'); } return out; }
+  function exPending(c){ var MX=axLS('myapri-excl',{}), RQ=(axLS('myapri-exclreq',{})||{})[c.id]||{}, have=(MX[c.id]||[]).concat(c.excl||[]);
+    return exAsked(c).filter(function(o){ return have.indexOf(o.v)<0&&!RQ[o.v]; }); }
+  function exDecide(c,v,ok){ var R=axLS('myapri-exclreq',{})||{}; R[c.id]=R[c.id]||{}; R[c.id][v]=ok?'ok':'no'; try{ localStorage.setItem('myapri-exclreq',JSON.stringify(R)); }catch(x){}
+    if(ok){ var MX=axLS('myapri-excl',{})||{}; MX[c.id]=MX[c.id]||[]; if(MX[c.id].indexOf(v)<0) MX[c.id].push(v); try{ localStorage.setItem('myapri-excl',JSON.stringify(MX)); }catch(x){} } }
+  function exRows(c){ return exPending(c).map(function(o){ var it=o.k==='f'?fdFind(o.v):null;
+      return '<div class="ex-r"><span>'+(o.k==='d'?'🍽 ':(it?it.e+' ':''))+sp(o.v)+' <small class="ax-tag">'+sp(o.k==='d'?'Dish':'Ingredient')+'</small></span><span class="ax-acts"><button type="button" class="ax-btn" data-ex-ok="'+qzEsc(c.id)+'" data-v="'+qzEsc(o.v)+'">✓ '+sp('Approve')+'</button><button type="button" class="ax-btn line" data-ex-no="'+qzEsc(c.id)+'" data-v="'+qzEsc(o.v)+'">✕ '+sp('Decline')+'</button></span></div>'; }).join(''); }
+  function exCard(c){ if(c.demo) return ''; var r=exRows(c); if(!r) return '';
+    return '<div class="aq ex-c"><h3>🚫 <span>Doesn’t eat · waiting for approval</span></h3><p class="tiny" style="margin:0">The customer marked these. They go to the kitchen list only after you approve them.</p>'+r+'</div>'; }
+  function exAll(L){ var h=''; (L||[]).forEach(function(c){ var r=exRows(c); if(r) h+='<div class="ex-g"><b>'+qzEsc(c.name)+'</b> <small class="num">'+qzEsc(c.phone||'')+'</small>'+r+'</div>'; }); return h; }
+  function exCount(L){ var n=0; (L||[]).forEach(function(c){ if(!c.demo) n+=exPending(c).length; }); return n; }
   function kcPh(c){ return String((c&&c.phone)||'').replace(/\D/g,'').slice(-10); }
   function kcGet(c){ var M=axLS('myapri-kcal',{})||{}, ph=kcPh(c); return ph.length===10&&M[ph]?M[ph]:null; }
   function kcSet(c,k){ var M=axLS('myapri-kcal',{})||{}, ph=kcPh(c); if(ph.length!==10) return false; var e=M[ph]||{hist:[]}, at=new Date().toISOString();
@@ -3473,7 +3488,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       add('Total paid','<b class="num">'+m2(H.total)+'</b>'); add('Weeks paid','<span class="num">'+H.weeks+'</span>'); if(H.pair) add('Orders','<span class="ax-tag w">'+sp('2 people at one address')+'</span>');
       if(H.w) add('Weight',H.w.map(qzEsc).join(' → '));
       var hist='<div class="ax-tbl"><table style="min-width:0"><thead><tr><th>Month</th><th class="num">Weeks</th><th class="num">Amount</th></tr></thead><tbody>'+H.hist.slice().reverse().map(function(x){ var t=x[2].reduce(function(a,b){ return a+b; },0); return '<tr><td>'+hfMon(x[0],x[1])+(x[3]>1?' <span class="ax-tag w">'+sp('2 people')+'</span>':'')+'</td><td class="num">'+x[2].filter(Boolean).length+'</td><td class="num">'+m2(t)+'</td></tr>'; }).join('')+'</tbody></table></div>';
-      return '<div class="ax-mh"><h2>'+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div><dl class="ax-dl">'+dl.join('')+'</dl>'+kcCard(c)+axQ(c)+axMember(c)+'<h3 class="aq-h">Payment history</h3>'+hist; }
+      return '<div class="ax-mh"><h2>'+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div><dl class="ax-dl">'+dl.join('')+'</dl>'+exCard(c)+kcCard(c)+axQ(c)+axMember(c)+'<h3 class="aq-h">Payment history</h3>'+hist; }
     if(c.real){ var met=QZ.units==='met';
       add('Weight',R?'<span class="num">'+R.lb+'</span> lbs'+(R.tgt?' → <span class="num">'+R.tgt+'</span> lbs':''):''); if(R) add('Calories','<span class="num">'+myKcal(R).toLocaleString('en-US')+'</span> <span>kcal/day</span>');
       add('Goal',QZ.goal?sp(QZ.goal):''); add('Gender',QZ.gender?sp(QZ.gender):''); add('Date of birth',QZ.dob?fmtD(QZ.dob):'');
@@ -3487,7 +3502,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       add('Size','<b>'+c.size+'</b>'); add('Weight',c.w?'<span class="num">'+c.w[0]+' → '+c.w[1]+'</span> lbs'+(c.t?' · <span>goal</span> <span class="num">'+c.t+'</span>':''):'');
       add('Foods you don’t eat',c.excl.length?c.excl.map(sp).join(', '):sp('I eat everything')); add('Health',c.flags.length?c.flags.map(function(x){ return '<span class="ax-tag r">'+sp(x)+'</span>'; }).join(' '):'');
     }
-    return '<div class="ax-mh"><h2>'+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div>'+(c.demo?'<span class="ax-tag g" style="align-self:flex-start">Example</span>':'')+'<dl class="ax-dl">'+dl.join('')+'</dl>'+(c.demo?'':kcCard(c)+axQ(c)+axMember(c)); }
+    return '<div class="ax-mh"><h2>'+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div>'+(c.demo?'<span class="ax-tag g" style="align-self:flex-start">Example</span>':'')+'<dl class="ax-dl">'+dl.join('')+'</dl>'+(c.demo?'':exCard(c)+kcCard(c)+axQ(c)+axMember(c)); }
 
   var MNM=[['b','Breakfast','09:00'],['f','Fruit','12:00'],['l','Lunch','13:30'],['s','Snack','15:00'],['d','Dinner','18:00']], WDN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
   var STORES=['Costco','Restaurant Depot','Super King','Sevan Market','Vons','Ralphs','Other'];
@@ -3763,7 +3778,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     return h; }
   function axNoEat(L){ var MX=axLS('myapri-excl',{}), F=fdAll(), ALLR=avAll(L), rows=ALLR.filter(function(r){ return r.cur; }), old=ALLR.filter(function(r){ return !r.cur; });
     var X={}; rows.forEach(function(x){ x.items.forEach(function(v){ var k=avNorm(v); (X[k]=X[k]||{n:v,w:[]}).w.push(x.cust?x.cust.name:x.name); }); });
-    var h=avConfCard(L,axOff(1),null,'Tomorrow’s menu · conflicts');
+    var exh=exAll(L), h=(exh?'<div class="ax-card ex-c"><h2>🚫 <span>Waiting for approval</span> <span class="ax-tag w num">'+exCount(L)+'</span></h2><p class="tiny" style="margin:0;font-size:13px">Marked by customers on the website. Approved items go to the kitchen list.</p>'+exh+'</div>':'')+avConfCard(L,axOff(1),null,'Tomorrow’s menu · conflicts');
     h+='<form class="ax-card" id="axNeF"><h2>Add what a customer doesn’t eat</h2><div class="by-form"><label class="pr-f" style="grid-column:span 2"><span class="pr-l">Customer</span><input id="neC" list="neCL" placeholder="Name or phone" autocomplete="off" required><datalist id="neCL">'+L.slice().sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }).map(function(c){ return '<option value="'+qzEsc(c.name+' · '+(c.phone||''))+'">'; }).join('')+'</datalist></label><label class="pr-f" style="grid-column:span 2"><span class="pr-l">Food</span><input id="neF" list="neFL" placeholder="Broccoli, avocado…" autocomplete="off" required><datalist id="neFL">'+F.map(function(it){ return '<option value="'+qzEsc(CHEF.hy[it.v]||it.v)+'">'; }).join('')+'</datalist></label></div><button class="ax-btn" style="align-self:flex-start;min-height:44px">Add</button></form>';
     var fk=Object.keys(X).sort(function(a,b){ return X[b].w.length-X[a].w.length; });
     h+='<div class="ax-card"><h2>By food</h2>'+(fk.length?'<div class="ne-chips">'+fk.map(function(k){ return '<span class="ne-chip" title="'+qzEsc(X[k].w.join(', '))+'">'+qzEsc(X[k].n)+' <b class="num">'+X[k].w.length+'</b></span>'; }).join('')+'</div>':'<p style="margin:0;color:var(--muted)">None.</p>')+'</div>';
@@ -3921,6 +3936,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(e.target.closest('[data-ax-okx]')){ ADX.okk=null; axRender(); return; }
     if((b=e.target.closest('[data-ax-oksend]'))){ var kin=document.getElementById('axKc'), kv=kcOk(kin&&kin.value); if(!kv){ axToast('Enter the daily calories (800–5000)'); if(kin) kin.focus(); return; }
       var oc=null; axOrd(b.dataset.axOksend,function(o){ o.status='confirmed'; o.start=o.req; o.kcal=kv; oc=o; }); if(oc) kcSet(oc,kv); ADX.okk=null; axToast('Start day and calories confirmed'); axRender(); return; }
+    if((b=e.target.closest('[data-ex-ok],[data-ex-no]'))){ var ok=b.hasAttribute('data-ex-ok'), cid=ok?b.dataset.exOk:b.dataset.exNo, cx=null; (axCust()||[]).forEach(function(x){ if(String(x.id)===cid) cx=x; });
+      if(cx){ exDecide(cx,b.dataset.v,ok); axToast(ok?'Approved · added to the kitchen list':'Declined'); if(ok) ADX.kt=ADX.kt||'today'; axRender(); } return; }
     if((b=e.target.closest('[data-kc-save]'))){ var ki=document.getElementById('kcIn'), kv2=kcOk(ki&&ki.value), cc=null; (axCust()||[]).forEach(function(x){ if(String(x.id)===b.dataset.kcSave) cc=x; });
       if(!kv2){ axToast('Enter the daily calories (800–5000)'); if(ki) ki.focus(); return; } if(cc&&kcSet(cc,kv2)){ axToast('Calories saved'); axRender(); } else axToast('Couldn’t save. Check the phone number.'); return; }
     if((b=e.target.closest('[data-ax-prop]'))){ ADX.prop=b.dataset.axProp; axRender(); return; }
@@ -4649,7 +4666,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     } else {
       list=PRODUCTS.map(function(g){ return '<div class="fdgrp"><div class="fdcat">'+g.c+'</div>'+g.items.map(function(it){ return row('f',it.v,fdThumb(it),it.v,nf.indexOf(it.v)>=0); }).join('')+'</div>'; }).join('');
     }
-    P.innerHTML='<div class="plist"><div class="prow ne-box"><b class="hh">Foods I don’t eat</b><span class="tsub">Mark what we should leave out of your meals. It is saved to your questionnaire and our kitchen sees it.</span>'+
+    P.innerHTML='<div class="plist"><div class="prow ne-box"><b class="hh">Foods I don’t eat</b><span class="tsub">Mark what we should leave out of your meals. Our team checks it and adds it to your plan.</span>'+
       '<div class="tabs ne-t" role="group" aria-label="Choose by"><button type="button" class="chip'+(tab==='dish'?' on':'')+'" data-net="dish" aria-pressed="'+(tab==='dish')+'"><span>By dish</span> <span class="num ne-c" id="neCd">'+(nd.length||'')+'</span></button><button type="button" class="chip'+(tab==='ing'?' on':'')+'" data-net="ing" aria-pressed="'+(tab==='ing')+'"><span>By ingredient</span> <span class="num ne-c" id="neCi">'+(nf.length||'')+'</span></button></div>'+
       '<label class="vh" for="neQ">Search</label><input id="neQ" type="search" placeholder="Search" autocomplete="off" value="'+qzEsc(A.neQ||'')+'">'+
       '<div class="fdlist ne-list" id="neList">'+list+'<p class="tiny" id="neNone" hidden style="text-align:center">Nothing found.</p></div>'+
@@ -7260,6 +7277,16 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Nothing found.":["Ոչինչ չի գտնվել։", "Ничего не найдено.", "No se encontró nada."],
 "Your questionnaire says you eat everything. Marking something here changes that.":["Ձեր հարցաշարում նշված է, որ ամեն ինչ ուտում եք։ Այստեղ որևէ բան նշելով դա կփոխվի։", "В анкете указано, что вы едите всё. Если отметить что-то здесь, это изменится.", "Su cuestionario dice que come de todo. Si marca algo aquí, eso cambiará."],
 "Show first":["Առաջինը ցույց տալ", "Показывать первым", "Mostrar primero"],
+"Doesn’t eat · waiting for approval":["Չի ուտում · սպասում է հաստատման", "Не ест · ждёт подтверждения", "No come · pendiente de aprobación"],
+"The customer marked these. They go to the kitchen list only after you approve them.":["Հաճախորդն է նշել։ Խոհանոցի ցուցակում կհայտնվեն միայն ձեր հաստատումից հետո։", "Отметил клиент. В список кухни попадут только после вашего подтверждения.", "Los marcó el cliente. Pasan a la lista de cocina solo después de su aprobación."],
+"Waiting for approval":["Սպասում է հաստատման", "Ждёт подтверждения", "Pendiente de aprobación"],
+"Marked by customers on the website. Approved items go to the kitchen list.":["Նշել են հաճախորդները կայքում։ Հաստատվածները անցնում են խոհանոցի ցուցակ։", "Отмечено клиентами на сайте. Подтверждённое попадает в список кухни.", "Marcado por clientes en el sitio. Lo aprobado pasa a la lista de cocina."],
+"«Doesn’t eat» to approve":["«Չի ուտում»՝ հաստատելու", "«Не ест» — подтвердить", "«No come» por aprobar"],
+"Approved · added to the kitchen list":["Հաստատված է · ավելացավ խոհանոցի ցուցակում", "Подтверждено · добавлено в список кухни", "Aprobado · añadido a la lista de cocina"],
+"Ingredient":["Բաղադրիչ", "Ингредиент", "Ingrediente"],
+"Approve":["Հաստատել", "Подтвердить", "Aprobar"],
+"Decline":["Մերժել", "Отклонить", "Rechazar"],
+"Mark what we should leave out of your meals. Our team checks it and adds it to your plan.":["Նշեք, թե ինչը պետք է չլինի ձեր սննդում։ Մեր թիմը կստուգի և կավելացնի ձեր ծրագրում։", "Отметьте, что убрать из вашего питания. Наша команда проверит и добавит в ваш план.", "Marque lo que debemos quitar de sus comidas. Nuestro equipo lo revisa y lo añade a su plan."],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
