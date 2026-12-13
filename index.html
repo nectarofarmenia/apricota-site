@@ -978,6 +978,12 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .del-box{display:flex;flex-direction:column;gap:12px}.del-l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .del-yes{width:100%;background:#B23A22!important;color:#fff!important;border:0}
 .hc-box{display:flex;flex-direction:column;gap:8px;background:#fff;border-radius:14px;padding:12px;box-shadow:inset 0 0 0 1px #E3D8CC}
+.hdr-acct{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 6px;border-radius:999px;border:0;background:#fff;color:var(--ink);font:800 14px var(--body);cursor:pointer;box-shadow:0 0 0 1px rgba(29,77,72,.1),0 6px 14px -8px rgba(29,77,72,.35);white-space:nowrap}
+.hdr-acct .ha-ic{width:26px;height:26px;border-radius:50%;background:#E6F2EF;color:#1F6F66;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}.hdr-acct .ha-ic img{width:100%;height:100%;object-fit:cover}.hdr-acct .ha-ic b{font-size:13px}
+.hdr-acct.on{padding:0 6px}.hdr-acct.on #hdrAcctT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.hdr-acct.on .ha-ic{width:30px;height:30px;background:#FFC4A8;color:#5A2A14}
+.hdr-acct:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
+@media (max-width:340px){.hdr-acct:not(.on){padding:0 6px}.hdr-acct:not(.on) #hdrAcctT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+html.in-app .top .navarrows{display:none!important}
 .q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .q-edit{min-height:40px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap;margin-left:auto;font-weight:700;border-width:1.5px!important;box-shadow:none!important;background:#fff!important}
 .w-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -2075,6 +2081,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   <div class="wrap">
     <a class="logo alogo" href="#home" aria-label="apricota home"><span class="aw"><span>apr</span><span class="ai">ı<svg class="ad" aria-hidden="true"><use href="#apdot"/></svg></span><span>cota</span></span><svg class="awv" viewBox="0 0 640 70" preserveAspectRatio="none" aria-hidden="true"><use href="#apwaveP"/></svg></a>
     <div style="display:flex;align-items:center;gap:8px"><a class="hdr-order" href="#order"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Order</span></a>
+    <button type="button" class="hdr-acct" id="hdrAcct"><span class="ha-ic" id="hdrAcctI" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span id="hdrAcctT">Log in</span></button>
     <div class="navarrows"><button class="navb nb-back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="navb nb-fwd" aria-label="Forward"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <div class="up" id="up">
       <button class="lp-cur" id="upBtn" aria-haspopup="true" aria-expanded="false" aria-label="Units"><span id="upCur">in · lb</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -5594,6 +5601,15 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   /* save after every change on the page (debounced), when the page is hidden and when a new day starts */
   (function(){ var ra=renderApp; renderApp=function(){ var r=ra.apply(this,arguments); mbSave(); return r; }; })();
   /* for the Apricota phone app (native bridge below): read-only view of the page state + a way to set today's steps */
+  /* header account button (Armen 2026-12-13): signed out → «Sign in» (sign-in screen with «Create free account»); signed in → photo or first letter → My details */
+  function hdrAcct(){ var b=document.getElementById('hdrAcct'); if(!b) return; var on=!!MB.user, ic=document.getElementById('hdrAcctI'), tx=document.getElementById('hdrAcctT');
+    b.classList.toggle('on',on); if(on){ var ph=avGet(), L=String(avLetter()||'').replace(/<[^>]*>/g,'').trim().charAt(0).toUpperCase()||'A';
+      ic.innerHTML=ph?'<img src="'+ph+'" alt="">':'<b>'+qzEsc(L)+'</b>'; tx.textContent='My account'; b.setAttribute('aria-label','My account'); }
+    else { if(!ic.querySelector('svg')) ic.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'; tx.textContent='Log in'; b.removeAttribute('aria-label'); } }
+  document.addEventListener('click',function(e){ if(!(e.target.closest&&e.target.closest('#hdrAcct'))) return;
+    if(MB.user){ if(location.hash!=='#my-apri') location.hash='#my-apri'; setTimeout(function(){ try{ openHab('me'); }catch(x){} },location.hash==='#my-apri'?0:350); return; }
+    MB.force=true; MB.mode='in'; MB.err=''; MB.msg=''; if(location.hash!=='#my-apri') location.hash='#my-apri'; setTimeout(mbGate,60); });
+  setInterval(hdrAcct,1500); setTimeout(hdrAcct,300);
   window.APRI_APP={A:function(){ return A; },MB:function(){ return MB; },meals:function(){ return MEALS; },medDef:function(){ return MED_DEF; },setSteps:function(n){ if(n>=0&&n!==A.steps){ A.steps=n; renderApp(); } },toast:function(t){ try{ toast(t); }catch(e){} }};
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') mbSave(true); else if(MB.ready&&MB.day&&MB.day!==mbToday()){ mbNewDay(); renderApp(); } MB.day=mbToday(); });
   MB.day=mbToday();
@@ -7338,6 +7354,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Steps connected ✓":["Քայլերը միացված են ✓", "Шаги подключены ✓", "Pasos conectados ✓"],
 "Apple Health is not available on this device":["Apple Health-ը այս սարքում հասանելի չէ", "Apple Health недоступно на этом устройстве", "Apple Health no está disponible en este dispositivo"],
 "Please install Health Connect from Google Play":["Խնդրում ենք տեղադրել Health Connect-ը Google Play-ից", "Установите Health Connect из Google Play", "Instale Health Connect desde Google Play"],
+"My account":["Իմ հաշիվը", "Мой аккаунт", "Mi cuenta"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
