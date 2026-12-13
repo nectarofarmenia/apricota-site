@@ -964,6 +964,11 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .w-st{background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 0 0 1px #EDE6DC}.w-st span{font-size:12px;color:#4F5D59;font-weight:700}.w-st b{font-size:16px;color:var(--ink)}
 .w-st.dn b{color:#17675E}.w-st.up b{color:#B4401C}
 .w-svg{width:100%;height:170px}
+.ro-list{display:flex;flex-direction:column;gap:6px}
+.ro-row{display:grid;grid-template-columns:28px 1fr 44px 44px auto;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:6px 8px 6px 10px;box-shadow:inset 0 0 0 1px #EFE6DC}
+.ro-row.off .ro-t{color:#5F6B67}.ro-n{font-weight:800;color:#1F8075;text-align:center}.ro-t{font-weight:700;color:var(--ink)}
+.ro-b{width:44px;height:44px;border-radius:12px;border:0;background:var(--peach-soft);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;position:relative}
+.ro-b:disabled{opacity:.35;cursor:default}.ro-b:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
 .w-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .w-cal{display:flex;flex-direction:column;gap:8px}.wc-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.wc-ti{font-size:16px;color:var(--ink);text-transform:capitalize}
 .wc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -4281,6 +4286,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var mode=(U.len==='in'&&U.wt==='lb')?'imp':(U.len==='cm'&&U.wt==='kg')?'met':'both';
     $('#habBody').innerHTML='<div class="uplbl">Units</div><div class="seg" id="setSeg">'+[['imp','in · lb'],['met','cm · kg'],['both','both']].map(function(u){ return '<button type="button" data-su="'+u[0]+'" class="'+(u[0]===mode?'on':'')+'">'+u[1]+'</button>'; }).join('')+'</div>'+
       '<p class="tiny" style="margin:0">Changes weight and body measurements everywhere in my Apricota.</p>'+
+      '<div class="uplbl">My circles</div><p class="tiny" style="margin:0">Choose the order of the circles with ↑ ↓ and turn each one on or off.</p><div id="setRings" class="ro-list"></div>'+
       notifSet()+
       '<div class="uplbl">Apricota news</div><div class="ns-row"><span class="ns-t"><b><span aria-hidden="true">📣</span> <span>News, offers and dish ratings</span></b><small>By email and text. Optional, turn off any time.</small></span><button type="button" class="sw'+((mktGet()||{}).on?' on':'')+'" id="setMkt" aria-pressed="'+!!(mktGet()||{}).on+'" aria-label="News, offers and dish ratings"><i></i></button></div>'+
       '<button type="button" class="btn btn-green" id="setDone" style="width:100%">Done</button>';
@@ -4289,8 +4295,24 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if($('#nsWake')) $('#nsWake').onchange=function(){ A.hl.wake=this.value||'07:00'; saveHL(); if(A.tab==='health') renderApp(); };
     if($('#nsSleep')) $('#nsSleep').onchange=function(){ A.hl.sleep=this.value||'23:00'; saveHL(); if(A.tab==='health') renderApp(); };
     $('#setMkt').onclick=function(){ var on=!(mktGet()||{}).on; mktSet(on); this.classList.toggle('on',on); this.setAttribute('aria-pressed',on); toast(on?'You will get Apricota news ✓':'Apricota news turned off'); };
-    $('#setDone').onclick=closeHab;
+    $('#setDone').onclick=closeHab; ringOrder();
   }
+  /* order of the circles from Settings (Armen 2026-12-13): ↑ ↓ move, switch shows/hides; same data as dragging (myapri-rings / myapri-rhide) */
+  function ringOrder(focusK,focusD){ var box=$('#setRings'); if(!box) return; var H=A.ringAll||[], N={}; H.forEach(function(h){ N[h.k]=h.n; });
+    var L=(A.rord||[]).filter(function(k){ return N[k]; }), n=L.length;
+    box.innerHTML=L.map(function(k,i){ var on=A.rhide.indexOf(k)<0;
+      return '<div class="ro-row'+(on?'':' off')+'"><span class="ro-n num" aria-hidden="true">'+(i+1)+'</span><span class="ro-t">'+N[k]+'</span>'+
+        '<button type="button" class="ro-b" data-ro="'+k+'" data-d="-1"'+(i?'':' disabled')+'><span aria-hidden="true">↑</span><span class="vh">'+N[k]+' · </span><span class="vh">Move up</span></button>'+
+        '<button type="button" class="ro-b" data-ro="'+k+'" data-d="1"'+(i<n-1?'':' disabled')+'><span aria-hidden="true">↓</span><span class="vh">'+N[k]+' · </span><span class="vh">Move down</span></button>'+
+        '<button type="button" class="sw'+(on?' on':'')+'" data-rot="'+k+'" aria-pressed="'+on+'" aria-label="'+N[k]+'"><i></i></button></div>'; }).join('')+
+      '<p id="roErr" class="tiny" style="color:#C2410C;font-weight:800;margin:0" hidden>Keep at least one circle.</p>';
+    var keep=function(fn){ var sh=document.querySelector('#habSheet>.sheet'), st=sh?sh.scrollTop:0, wy=window.scrollY; fn(); renderApp(); if(sh) sh.scrollTop=st; window.scrollTo(0,wy); };
+    $$('[data-ro]',box).forEach(function(b){ b.onclick=function(){ var k=b.dataset.ro, d=+b.dataset.d, i=A.rord.indexOf(k), j=i+d; if(i<0||j<0||j>=A.rord.length) return;
+      keep(function(){ var t=A.rord[j]; A.rord[j]=k; A.rord[i]=t; saveRings(); }); ringOrder(k,d); }; });
+    $$('[data-rot]',box).forEach(function(b){ b.onclick=function(){ var k=b.dataset.rot, i=A.rhide.indexOf(k);
+      if(i<0&&A.rord.length-A.rhide.length<=1){ $('#roErr').hidden=false; return; }
+      keep(function(){ if(i>=0) A.rhide.splice(i,1); else A.rhide.push(k); try{ localStorage.setItem('myapri-rhide',JSON.stringify(A.rhide)); }catch(e){} }); ringOrder(); var nb=box.querySelector('[data-rot="'+k+'"]'); if(nb) nb.focus(); }; });
+    if(focusK){ var f=box.querySelector('[data-ro="'+focusK+'"][data-d="'+focusD+'"]'); if(!f||f.disabled) f=box.querySelector('[data-ro="'+focusK+'"]:not([disabled])'); if(f) f.focus(); } }
   function meSheet(){
     $('#habT').textContent='My details'; var em=''; try{ em=(typeof MB!=='undefined'&&MB.user&&MB.user.email)||(JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}).email||''; }catch(e){}
     var ph0=avGet();
@@ -7161,6 +7183,9 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "By muscle mass for your height (FFMI)":["Ըստ մկանային զանգվածի՝ ձեր հասակի համար (FFMI)", "По мышечной массе для вашего роста (FFMI)", "Según la masa muscular para su altura (FFMI)"],
 "Muscle index (FFMI)":["Մկանային ինդեքս (FFMI)", "Мышечный индекс (FFMI)", "Índice muscular (FFMI)"],
 "Below average":["Միջինից ցածր", "Ниже среднего", "Por debajo del promedio"],
+"Choose the order of the circles with ↑ ↓ and turn each one on or off.":["↑ ↓ կոճակներով ընտրեք շրջանակների հերթականությունը և միացրեք կամ անջատեք յուրաքանչյուրը։", "Выберите порядок кругов кнопками ↑ ↓ и включайте или выключайте каждый.", "Elija el orden de los círculos con ↑ ↓ y active o desactive cada uno."],
+"Move up":["Վեր տեղափոխել", "Переместить выше", "Subir"],
+"Move down":["Վար տեղափոխել", "Переместить ниже", "Bajar"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
