@@ -969,6 +969,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ro-row.off .ro-t{color:#5F6B67}.ro-n{font-weight:800;color:#1F8075;text-align:center}.ro-t{font-weight:700;color:var(--ink)}
 .ro-b{width:44px;height:44px;border-radius:12px;border:0;background:var(--peach-soft);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;position:relative}
 .ro-b:disabled{opacity:.35;cursor:default}.ro-b:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
+.wt2{display:block;font-size:max(12px,.85em);font-weight:600;opacity:.85;line-height:1.2;margin-top:2px}
+.q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.q-edit{min-height:40px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap;margin-left:auto;font-weight:700;border-width:1.5px!important;box-shadow:none!important;background:#fff!important}
 .w-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .w-cal{display:flex;flex-direction:column;gap:8px}.wc-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.wc-ti{font-size:16px;color:var(--ink);text-transform:capitalize}
 .wc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -4208,7 +4211,10 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function fLen(i){ return U.len==='in'? f1(i)+'″' : U.len==='cm'? f1(i*2.54)+' cm' : f1(i)+'″ · '+f1(i*2.54)+' cm'; }
   function fLenD(d){ return U.len==='cm'? sgn(d*2.54)+' cm' : sgn(d)+'″'; }
   function fWt(lb){ return U.wt==='lb'? f1(lb)+' lbs' : U.wt==='kg'? f1(lb*0.4536)+' kg' : f1(lb)+' lbs · '+f1(lb*0.4536)+' kg'; }
-  function fWtD(d){ return U.wt==='kg'? sgn(d*0.4536)+' kg' : sgn(d)+' lbs'; }
+  function fWtD(d){ return U.wt==='kg'? sgn(d*0.4536)+' kg' : U.wt==='lb'? sgn(d)+' lbs' : sgn(d)+' lbs · '+sgn(d*0.4536)+' kg'; }
+  function lostL(x){ var e=$('#aLostL'); if(U.wt==='both') e.innerHTML='<span>lbs to go</span><small class="wt2 num">'+f1(Math.max(0,x)*0.4536)+' kg</small>'; else e.textContent = U.wt==='kg'?'kg to go':'lbs to go'; }
+  /* «both» units (Armen 2026-12-13): pounds on top, kilograms under them */
+  function wt2(sel,main,lb){ var e=$(sel); if(!e) return; if(U.wt==='both'&&lb!=null){ e.innerHTML='<span>'+main+'</span><small class="wt2 num">'+lb+'</small>'; } else e.textContent=main; }
   function wtNum(lb){ return U.wt==='kg'? f1(lb*0.4536) : f1(lb); }
   function setUnits(dim,u){ if(dim==='all'){ U.len=u==='imp'?'in':u==='met'?'cm':'both'; U.wt=u==='imp'?'lb':u==='met'?'kg':'both'; } else U[dim]=u; try{ localStorage.setItem('myapri-units',JSON.stringify(U)); }catch(e){} paintUnits(); renderApp(); }
   function paintUnits(){
@@ -4638,8 +4644,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function myPersonal(){ var R=myReal(); if(!R){ if(typeof MB!=='undefined'&&MB.user){ $('#aRing').setAttribute('stroke-dashoffset','283'); $('#aPct').textContent='0%'; $('#aNow').textContent='–'; $('#aDelta').textContent=''; $('#aGoal').textContent=''; $('#aWeek').textContent='Fill in the questionnaire to see your progress'; $('#aPlanD').hidden=true; $('#aSince').textContent='Start'; $('#aLost').textContent='–'; $('#aSpark').innerHTML='';
       var O=admOrders(), o=O[O.length-1]; $('#aLeft').textContent='–'; $('#aStreak').textContent='–'; $('#aBmi').textContent='–'; if(!o) $('#aBio').innerHTML='<span>No program yet</span>'; hdrPlan(); } return; } var w=A.w, now=w[w.length-1], tgt=R.tgt, lost=w[0]-now, gl=tgt&&w[0]>tgt? w[0]-tgt : 0, pct=gl?Math.max(0,Math.min(1,lost/gl)):0;
     $('#aRing').setAttribute('stroke-dashoffset',(283*(1-pct)).toFixed(0)); $('#aPct').textContent=Math.round(pct*100)+'%';
-    $('#aGoal').textContent= tgt?'goal '+wtNum(tgt):''; $('#aWeek').textContent= lost>0? '↘ '+fWtD(-lost) : wtNum(0); $('#aPlanD').hidden=true; $('#aSince').textContent='Start';
-    $('#aLost').textContent= tgt? wtNum(Math.max(0,now-tgt)) : '–'; $('#aLostL').textContent = U.wt==='kg'?'kg to go':'lbs to go';
+    if(tgt) wt2('#aGoal','goal '+wtNum(tgt),f1(tgt*0.4536)+' kg'); else $('#aGoal').textContent=''; $('#aWeek').textContent= lost>0? '↘ '+fWtD(-lost) : wtNum(0); $('#aPlanD').hidden=true; $('#aSince').textContent='Start';
+    $('#aLost').textContent= tgt? wtNum(Math.max(0,now-tgt)) : '–'; lostL(tgt?now-tgt:0);
     var vals=w.concat(tgt?[tgt]:[]), mx=Math.max.apply(null,vals)+2, mn=Math.min.apply(null,vals)-2, n=Math.max(1,w.length-1), Y=function(v){ return Math.round(4+(mx-v)/(mx-mn)*52); };
     var pts=w.map(function(v,i){ return [Math.round(i/n*192)+4, Y(v)]; });
     $('#aSpark').innerHTML=(tgt?'<line x1="4" x2="196" y1="'+Y(tgt)+'" y2="'+Y(tgt)+'" stroke="#FFC4A8" stroke-width="2" stroke-dasharray="5 5"/>':'')+'<polyline fill="none" stroke="#2E9E91" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(function(p){return p.join(',');}).join(' ')+'"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="4.5" fill="#2E9E91"/>';
@@ -4705,9 +4711,9 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     $('#aRing').setAttribute('stroke-dashoffset',(283*(1-pct)).toFixed(0));
     $('#aPct').textContent=Math.round(pct*100)+'%';
     $('#aNow').textContent=wtNum(now); $('#aUnit').textContent = U.wt==='lb'?'lbs':U.wt==='kg'?'kg':'lbs · '+f1(now*0.4536)+' kg';
-    $('#aDelta').textContent=fWtD(-lost);
-    $('#aLost').textContent=wtNum(Math.max(0,now-160)); $('#aLostL').textContent = U.wt==='kg'?'kg to go':'lbs to go'; $('#aStreak').textContent=aMD(new Date(Date.now()+864e5)); $('#aBmi').textContent=aMD(new Date(Date.now()+12*864e5));
-    $('#aGoal').textContent='goal '+wtNum(160); $('#aWeek').textContent='↘ '+fWtD(-1.8); 
+    wt2('#aDelta',U.wt==='both'?sgn(-lost)+' lbs':fWtD(-lost),sgn(-lost*0.4536)+' kg');
+    $('#aLost').textContent=wtNum(Math.max(0,now-160)); lostL(now-160); $('#aStreak').textContent=aMD(new Date(Date.now()+864e5)); $('#aBmi').textContent=aMD(new Date(Date.now()+12*864e5));
+    wt2('#aGoal','goal '+wtNum(160),f1(160*0.4536)+' kg'); $('#aWeek').textContent='↘ '+fWtD(-1.8); 
     var mx=182,mn=158, pts=w.map(function(v,i){return [Math.round(i/(w.length-1)*192)+4, Math.round(4+(mx-v)/(mx-mn)*52)];}), gy=Math.round(4+(mx-160)/(mx-mn)*52);
     $('#aSpark').innerHTML='<line x1="4" x2="196" y1="'+gy+'" y2="'+gy+'" stroke="#FFC4A8" stroke-width="2" stroke-dasharray="5 5"/><polyline fill="none" stroke="#2E9E91" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(function(p){return p.join(',');}).join(' ')+'"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="4.5" fill="#2E9E91"/>';
     myPersonal();
@@ -4937,14 +4943,16 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       var body=QSC.map(function(sc){ if(sc[0]==='women'&&D.sex!=='f') return ''; var fs=QF.filter(function(f){ return f[4]===sc[0]; });
         return '<div class="qsec"><b class="qsh">'+sc[1]+'</b><div class="'+(ed?'form2 qform':'qlist')+'">'+fs.map(fld).join('')+'</div></div>'; }).join('');
       P.innerHTML=whoBox('me')+'<div class="plist"><div class="prow hcard">'+
+        (!ed&&vw===QS.length-1?'<div class="q-top"><b class="hh" style="font-size:17px">Your answers</b><button type="button" class="btn btn-line q-edit" id="qEditBtn">✎ <span>Edit</span></button></div>':'')+
         '<div class="sumrow" style="align-items:center"><span class="uplbl">Units</span><div class="seg qseg">'+[['imp','in · lb'],['met','cm · kg'],['both','both']].map(function(u){ return '<button type="button" data-qu="'+u[0]+'" class="'+(u[0]===mode?'on':'')+'">'+u[1]+'</button>'; }).join('')+'</div></div>'+
         (ed?'<div class="alert"><span>Editing. Your first version is always kept.</span></div>':
-          '<div class="sumrow" style="align-items:center"><span class="badge '+(vw===0?'b-pause':'b-act')+'"><span>Version</span> '+V.n+(vw===0?' · <span>original</span>':'')+'</span><span class="tsub">'+V.date+' · <span>signed</span> <b>'+V.ini+'</b></span></div>'+
+          '<div class="sumrow" style="align-items:center;flex-wrap:wrap;gap:8px"><span class="badge '+(vw===0?'b-pause':'b-act')+'" style="white-space:nowrap"><span>Version</span> '+V.n+(vw===0?' · <span>original</span>':'')+'</span>'+'</div>'+
+          '<span class="tsub" style="margin-top:-4px">'+V.date+' · <span>signed</span> <b>'+V.ini+'</b></span>'+
           (changed.length?'<p class="tiny" style="margin:0"><span>Changed in this version:</span> '+changed.map(function(l){ return '<span>'+l+'</span>'; }).join(', ')+'</p>':''))+
         body+
         (ed?'<div class="signbox"><b>Sign</b><label class="f">Your initials<input id="qIni" maxlength="4" placeholder="A.S." autocomplete="off"></label><label class="qchk"><input type="checkbox" id="qOk"> <span>I confirm my answers are correct.</span></label><p id="qErr" class="tiny" style="color:#C2410C;font-weight:800" hidden>Enter your initials and confirm your answers.</p>'+
              '<div style="display:flex;gap:8px"><button class="btn btn-line" id="qCancel" style="flex:0 0 auto">Cancel</button><button class="btn btn-green" id="qSave" style="flex:1">Sign and save</button></div></div>'
-           :(A.qFromOrder&&A.qOk?'<a class="btn btn-peach" href="#order" id="qBackOrder" style="width:100%">Back to your order</a>':'')+(vw===QS.length-1?'<button class="btn btn-green" id="qEditBtn" style="width:100%">Edit answers</button>':'<button class="btn btn-line" id="qLatest" style="width:100%">Back to the latest version</button>'))+
+           :(A.qFromOrder&&A.qOk?'<a class="btn btn-peach" href="#order" id="qBackOrder" style="width:100%">Back to your order</a>':'')+(vw===QS.length-1?'':'<button class="btn btn-line" id="qLatest" style="width:100%">Back to the latest version</button>'))+
         '</div>'+
         '<div class="prow hcard"><b class="hh" style="font-size:16px">Version history</b>'+QS.slice().reverse().map(function(q){ var ix=q.n-1; return '<button class="trow qver'+(ix===vw&&!ed?' on':'')+'" data-qv="'+ix+'" style="background:#fff;border:0;text-align:left;cursor:pointer;width:100%"><span><b><span>Version</span> '+q.n+'</b>'+(ix===0?' · <span>original</span>':'')+'<br><span class="tsub">'+q.date+'</span></span><span class="tv">'+q.ini+'</span><span>›</span></button>'; }).join('')+'</div></div>';
       $$('[data-qu]',P).forEach(function(b){ b.onclick=function(){ setUnits('all',b.dataset.qu); }; });
@@ -7186,6 +7194,8 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Choose the order of the circles with ↑ ↓ and turn each one on or off.":["↑ ↓ կոճակներով ընտրեք շրջանակների հերթականությունը և միացրեք կամ անջատեք յուրաքանչյուրը։", "Выберите порядок кругов кнопками ↑ ↓ и включайте или выключайте каждый.", "Elija el orden de los círculos con ↑ ↓ y active o desactive cada uno."],
 "Move up":["Վեր տեղափոխել", "Переместить выше", "Subir"],
 "Move down":["Վար տեղափոխել", "Переместить ниже", "Bajar"],
+"Your answers":["Ձեր պատասխանները", "Ваши ответы", "Sus respuestas"],
+"Edit":["Խմբագրել", "Изменить", "Editar"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
