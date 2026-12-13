@@ -970,6 +970,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ro-b{width:44px;height:44px;border-radius:12px;border:0;background:var(--peach-soft);color:var(--ink);font-size:20px;font-weight:800;cursor:pointer;position:relative}
 .ro-b:disabled{opacity:.35;cursor:default}.ro-b:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
 .wt2{display:block;font-size:max(12px,.85em);font-weight:600;opacity:.85;line-height:1.2;margin-top:2px}
+.ne-box{flex-direction:column;align-items:stretch!important;gap:10px}.ne-t{align-self:flex-start}.ne-c{font-weight:800}
+.ne-box #neQ{min-height:46px;border:1.5px solid #CFC3B6;border-radius:12px;padding:0 12px;font-size:16px;background:#fff}
+.ne-list{display:flex;flex-direction:column;gap:6px}.ne-list .fdcat{color:#17615A}
 .q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .q-edit{min-height:40px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap;margin-left:auto;font-weight:700;border-width:1.5px!important;box-shadow:none!important;background:#fff!important}
 .w-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -3435,7 +3438,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(a.body&&a.body.length) h+='<h4>Չափսեր (դյույմ)</h4><div class="mb-w">'+a.body.map(function(b){ return '<span><small>'+sp(b.k)+'</small><b class="num">'+b.v+'</b></span>'; }).join('')+'</div>';
     if(a.meds&&a.meds.length) h+='<h4>Դեղեր և վիտամիններ</h4><p class="tiny" style="margin:0;font-size:14px">'+a.meds.map(function(x){ return qzEsc(x.name||'')+(x.mg?' '+x.mg+' mg':''); }).join(' · ')+'</p>';
     if(a.pause&&a.pause.date) h+='<p class="tiny" style="margin:0;font-size:14px">⏸ Դադար՝ <span class="num">'+fmtD(String(a.pause.date).slice(0,10))+'</span>, '+a.pause.days+' օր'+(a.pause.why?' · '+qzEsc(a.pause.why):'')+'</p>';
-    var hq=['allwhat','diabwhat','condwhat','medwhat','digwhat','foodother'].filter(function(k){ return qz[k]; }).map(function(k){ return qzEsc(qz[k]); }); if(qz.foods&&qz.foods.length) hq.unshift('Չի ուտում՝ '+qz.foods.map(qzEsc).join(', '));
+    var hq=['allwhat','diabwhat','condwhat','medwhat','digwhat','foodother'].filter(function(k){ return qz[k]; }).map(function(k){ return qzEsc(qz[k]); }); if(qz.foods&&qz.foods.length) hq.unshift('Չի ուտում՝ '+qz.foods.map(qzEsc).join(', ')); if(qz.nodish&&qz.nodish.length) hq.unshift('Չի ուտում ուտեստները՝ '+qz.nodish.map(qzEsc).join(', '));
     if(hq.length) h+='<h4>Առողջություն և սնունդ</h4><p class="tiny" style="margin:0;font-size:14px">'+hq.join(' · ')+'</p>';
     return '<div class="aq mbx"><h3>📱 Անձնական էջ (my Apricota)</h3>'+h+'</div>'; }
   /* Customer numbers (Armen 2026-12-09): one number per person, the phone decides (apri_kv 'myapri-custno' = {next, ph:{digits|n:name: no}}) */
@@ -4628,6 +4631,36 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     d.onclick=function(ev){ if(ev.target===d||ev.target.closest('[data-wclose]')){ d.close(); return; } if(ev.target.closest('[data-wdel]')&&e){ var L3=wList(), ix=L3.indexOf(e); if(ix>=0) L3.splice(ix,1); d.close(); wCommit(); toast('Entry deleted'); } };
     if(d.showModal) d.showModal(); else d.setAttribute('open',''); setTimeout(function(){ var w=d.querySelector('#wDlgW'); if(w) w.focus(); },30); }
   document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-wadd],[data-wed]'); if(!b) return; ev.preventDefault(); wDialog(b.dataset.wed||null); });
+  /* «I don’t eat» (Armen 2026-12-13): by dish (QZ.nodish) and by ingredient (QZ.foods, the same list as the questionnaire). Saved with the
+     questionnaire (qzSave → account), so our team sees it in the customer card. */
+  function neCount(){ return (Array.isArray(QZ.foods)?QZ.foods.length:0)+(Array.isArray(QZ.nodish)?QZ.nodish.length:0); }
+  function neRender(P){ var tab=A.neTab||'dish', nd=Array.isArray(QZ.nodish)?QZ.nodish:[], nf=Array.isArray(QZ.foods)?QZ.foods:[];
+    var row=function(key,val,thumb,name,on){ return '<button type="button" class="fdrow'+(on?' on':'')+'" data-ne="'+key+'" data-v="'+qzEsc(val)+'" aria-pressed="'+on+'">'+thumb+'<span class="fdn">'+name+'</span><span class="fdck" aria-hidden="true"></span></button>'; };
+    var list;
+    if(tab==='dish'){ var G={}, ord=['b','soup','salad','meat','grain','fish','veg','s','fruit','nuts'];
+      DISHES.forEach(function(x){ var c=catOf(x); (G[c]=G[c]||[]).push(x); });
+      list=ord.filter(function(c){ return G[c]; }).map(function(c){ return '<div class="fdgrp"><div class="fdcat">'+CATN[c]+'</div>'+G[c].map(function(x){ var im=DIMG[x[6]]||'';
+        return row('d',x[0],'<span class="fdimg" aria-hidden="true">'+(im?'<img src="'+im+'" alt="" loading="lazy" decoding="async">':'🍽')+'</span>',x[0],nd.indexOf(x[0])>=0); }).join('')+'</div>'; }).join('');
+    } else {
+      list=PRODUCTS.map(function(g){ return '<div class="fdgrp"><div class="fdcat">'+g.c+'</div>'+g.items.map(function(it){ return row('f',it.v,fdThumb(it),it.v,nf.indexOf(it.v)>=0); }).join('')+'</div>'; }).join('');
+    }
+    P.innerHTML='<div class="plist"><div class="prow ne-box"><b class="hh">Foods I don’t eat</b><span class="tsub">Mark what we should leave out of your meals. It is saved to your questionnaire and our kitchen sees it.</span>'+
+      '<div class="tabs ne-t" role="group" aria-label="Choose by"><button type="button" class="chip'+(tab==='dish'?' on':'')+'" data-net="dish" aria-pressed="'+(tab==='dish')+'"><span>By dish</span> <span class="num ne-c" id="neCd">'+(nd.length||'')+'</span></button><button type="button" class="chip'+(tab==='ing'?' on':'')+'" data-net="ing" aria-pressed="'+(tab==='ing')+'"><span>By ingredient</span> <span class="num ne-c" id="neCi">'+(nf.length||'')+'</span></button></div>'+
+      '<label class="vh" for="neQ">Search</label><input id="neQ" type="search" placeholder="Search" autocomplete="off" value="'+qzEsc(A.neQ||'')+'">'+
+      '<div class="fdlist ne-list" id="neList">'+list+'<p class="tiny" id="neNone" hidden style="text-align:center">Nothing found.</p></div>'+
+      (QZ.foodsAll&&!neCount()?'<p class="tiny" style="margin:0">Your questionnaire says you eat everything. Marking something here changes that.</p>':'')+'</div></div>';
+    var flt=function(){ var q=(($('#neQ')||{}).value||'').trim().toLowerCase(), any=false; A.neQ=q;
+      $$('#neList .fdgrp').forEach(function(g){ var vis=0; $$('.fdrow',g).forEach(function(r){ var ok=!q||r.textContent.toLowerCase().indexOf(q)>=0||r.dataset.v.toLowerCase().indexOf(q)>=0; r.hidden=!ok; if(ok) vis++; }); g.hidden=!vis; if(vis) any=true; });
+      $('#neNone').hidden=any; };
+    $('#neQ').oninput=flt; if(A.neQ) flt();
+    $$('[data-net]',P).forEach(function(b){ b.onclick=function(){ A.neTab=b.dataset.net; neRender(P); }; });
+    $$('#neList [data-ne]',P).forEach(function(b){ b.onclick=function(){ var k=b.dataset.ne==='d'?'nodish':'foods', v=b.dataset.v, arr=Array.isArray(QZ[k])?QZ[k].slice():[], i=arr.indexOf(v);
+      if(i>=0) arr.splice(i,1); else arr.push(v); QZ[k]=arr; if(arr.length) QZ.foodsAll=false; qzSave();
+      var on=i<0; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on);
+      var cd=$('#neCd'), ci=$('#neCi'); if(cd) cd.textContent=(QZ.nodish||[]).length||''; if(ci) ci.textContent=(QZ.foods||[]).length||'';
+      var rg=document.querySelector('#aHigh [data-h="noeat"]'); if(rg){ var n=neCount(), inn=rg.querySelector('.in'); if(inn&&inn.firstChild) inn.firstChild.textContent=String(n); var c=rg.querySelector('.c'); if(c){ var t=document.createElement('div'); t.innerHTML=ring(Math.min(1,n/10),'#FF8466'); var old=c.querySelector('svg'); if(old&&t.firstChild) c.replaceChild(t.firstChild,old); } }
+      }; });
+  }
   function myGoalK(){ if(typeof MB!=='undefined'&&MB.user){ var PL=window.APRI_PLAN; if(!PL||window.APRI_PLAN_UID!==MB.user.id){ try{ planLoad(); }catch(x){} } else if(+PL.kcal>0) return +PL.kcal; } var R=myReal(); return R? myKcal(R) : 1700; }
   function aMD(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
   function PROGCLEAN(P){ /* signed-in customer: example charts stay hidden until we build them from the customer's own data (virtual testers 2026-12-11) */
@@ -4720,7 +4753,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     var eatenN=A.eaten.slice(0,5).filter(Boolean).length;
     var H=[
       {k:'water',n:'Water',v:A.water+'/'+waterGoal(),s:'glasses',p:A.water/waterGoal(),c:'#2E9E91'},
-      {k:'meals',n:'Meals',v:eatenN+'/5',s:'eaten',p:eatenN/5,c:'#FF8466'},
+      {k:'noeat',n:'I don’t eat',v:String(neCount()),s:'excluded',p:Math.min(1,neCount()/10),c:'#FF8466'},
       {k:'kcal',n:'Calories',v:kcalNow().toLocaleString('en-US'),s:'of '+myGoalK().toLocaleString('en-US'),p:kcalNow()/myGoalK(),c:'#3FB6A8'},
       {k:'steps',n:'Steps',v:(A.steps/1000).toFixed(1)+'k',s:'of 8k',p:A.steps/8000,c:'#2E9E91'},
       {k:'sleep',n:'Sleep',v:sleepH()+'h',s:'of 8h',p:sleepH()/8,c:'#FFC4A8'},
@@ -4741,7 +4774,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       if(!(A.hl&&A.hl.women)) H=H.filter(function(h){ return h.k!=='cycle'; });
     }
     var HM={}; H.forEach(function(h){ HM[h.k]=h; });
-    if(A.rord){ var ri=A.rord.indexOf('recipe'); if(ri>=0) A.rord[ri]='mind'; var rp=A.rord.indexOf('protein'); if(rp>=0) A.rord[rp]='calc'; } var hp=A.rhide.indexOf('protein'); if(hp>=0) A.rhide.splice(hp,1); /* Protein ring became the BMI calculator (Armen 2026-12-13) */ var hi=A.rhide.indexOf('recipe'); if(hi>=0) A.rhide[hi]='mind';
+    if(A.rord){ var ri=A.rord.indexOf('recipe'); if(ri>=0) A.rord[ri]='mind'; var rp=A.rord.indexOf('protein'); if(rp>=0) A.rord[rp]='calc'; var rm2=A.rord.indexOf('meals'); if(rm2>=0) A.rord[rm2]='noeat'; } var hm2=A.rhide.indexOf('meals'); if(hm2>=0) A.rhide[hm2]='noeat'; /* Meals ring became «I don’t eat» (Armen 2026-12-13) */ var hp=A.rhide.indexOf('protein'); if(hp>=0) A.rhide.splice(hp,1); /* Protein ring became the BMI calculator (Armen 2026-12-13) */ var hi=A.rhide.indexOf('recipe'); if(hi>=0) A.rhide[hi]='mind';
     var all=(A.rord||[]).filter(function(k){ return HM[k]; }); H.forEach(function(h){ if(all.indexOf(h.k)<0) all.push(h.k); }); A.rord=all; A.ringAll=H;
     var ord=all.filter(function(k){ return A.rhide.indexOf(k)<0; });
     var showAll=A.ringOpen||!!A.drag;
@@ -4751,7 +4784,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     $$('#aHigh .hl').forEach(function(b){ bindDrag(b); b.onclick=function(){ if(ringNoClick){ ringNoClick=false; return; } var k=b.dataset.h;
       A.focus = A.focus===k ? null : k; navPush(); renderApp(); if(A.focus) $('#aTabs').scrollIntoView({behavior:'smooth',block:'start'}); }; });
     $$('#aTabs button').forEach(function(b){ var on=b.dataset.tab===A.tab&&!A.focus; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
-    var P=$('#aPanel'), realTab=A.tab, FOC={quest:['__q'],meals:['today'],meds:['health',1],workout:['health',5],cycle:['health',6],weight:['progress',0],measure:['progress',1],calc:['__calc'],kcal:['progress',3]};
+    var P=$('#aPanel'), realTab=A.tab, FOC={noeat:['__noeat'],quest:['__q'],meals:['today'],meds:['health',1],workout:['health',5],cycle:['health',6],weight:['progress',0],measure:['progress',1],calc:['__calc'],kcal:['progress',3]};
     if(A.focus){ A.tab = FOC[A.focus] ? FOC[A.focus][0] : '__ring'; }
     if(A.tab==='__ring'){
       P.innerHTML='<div class="plist"><div class="prow hcard" id="ringBox"></div></div>';
@@ -4837,6 +4870,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
             .then(function(x){ return x.json().catch(function(){ return {ok:false}; }); })
             .then(function(j){ if(j.ok) done(({hy:'Անդորրագիրը ուղարկվեց՝ ',ru:'Квитанция отправлена на ',es:'Recibo enviado a '}[lg]||'Receipt sent to ')+j.to); else if(j.why==='signin') done('Sign in to get receipts by email'); else if(j.why==='limit') done('Too many receipts. Try again in an hour.'); else done('Couldn’t send the receipt. Please try again.'); })
             .catch(function(){ done('Couldn’t send the receipt. Please try again.'); }); }); }); }; });
+    } else if(A.tab==='__noeat'){ neRender(P);
     } else if(A.tab==='__calc'){
       /* BMI + ideal weight + body fat (muscle) calculator for anyone (Armen 2026-12-13). Nothing is saved.
          Ideal weight = average of Devine, Robinson, Miller, Hamwi. With neck/waist(/hips) the US Navy tape formula gives body fat %,
@@ -7196,6 +7230,15 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Move down":["Վար տեղափոխել", "Переместить ниже", "Bajar"],
 "Your answers":["Ձեր պատասխանները", "Ваши ответы", "Sus respuestas"],
 "Edit":["Խմբագրել", "Изменить", "Editar"],
+"I don’t eat":["Չեմ ուտում", "Не ем", "No como"],
+"excluded":["բացառված", "исключено", "excluido"],
+"Foods I don’t eat":["Ինչ չեմ ուտում", "Что я не ем", "Lo que no como"],
+"Mark what we should leave out of your meals. It is saved to your questionnaire and our kitchen sees it.":["Նշեք, թե ինչը պետք է չլինի ձեր սննդում։ Այն պահվում է ձեր հարցաշարում, և մեր խոհանոցը տեսնում է։", "Отметьте, что убрать из вашего питания. Это сохраняется в анкете, и наша кухня это видит.", "Marque lo que debemos quitar de sus comidas. Se guarda en su cuestionario y nuestra cocina lo ve."],
+"Choose by":["Ընտրել ըստ", "Выбрать по", "Elegir por"],
+"By dish":["Ըստ ուտեստի", "По блюдам", "Por plato"],
+"By ingredient":["Ըստ բաղադրիչի", "По ингредиентам", "Por ingrediente"],
+"Nothing found.":["Ոչինչ չի գտնվել։", "Ничего не найдено.", "No se encontró nada."],
+"Your questionnaire says you eat everything. Marking something here changes that.":["Ձեր հարցաշարում նշված է, որ ամեն ինչ ուտում եք։ Այստեղ որևէ բան նշելով դա կփոխվի։", "В анкете указано, что вы едите всё. Если отметить что-то здесь, это изменится.", "Su cuestionario dice que come de todo. Si marca algo aquí, eso cambiará."],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
