@@ -4847,7 +4847,10 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
           if(dd>1) bf=f? 163.205*Math.log10(dd)-97.684*Math.log10(hIn)-78.387 : 86.010*Math.log10(dd)-70.041*Math.log10(hIn)+36.76;
           if(bf!=null&&(bf<3||bf>65)) bf=null; }
         if(bfS>=3&&bfS<=65) bf=bfS; /* a scale / InBody reading wins over the tape estimate */
-        ibw=ibw*[0.95,1,1.1,1.15][lv]; /* muscle level: Hamwi's ±10% frame rule, extended */
+        /* muscle level → typical normalized FFMI (Kouri 1995 height-normalization; men 18–19 average, 22–23 athletic, 24–25 elite natural;
+           women about 3 points lower). Goal = lean mass for that FFMI at 18% (men) / 25% (women) body fat. Average keeps the 4 medical formulas. */
+        var hm=hIn*0.0254, FF=f?[14.5,16,18,19.5]:[17.5,19,22,24];
+        if(lv!==1) ibw=(FF[lv]-6.3*(1.8-hm))*hm*hm/(1-(f?0.25:0.18));
         var h='<div class="bmi-res"><b class="num bmi-v">'+(Math.round(b*10)/10).toFixed(1)+'</b><span class="bmi-c" style="background:'+cat[1]+'"><span>'+cat[0]+'</span></span></div>'+
           '<div class="bmi-bar" aria-hidden="true"><i style="left:'+pos.toFixed(1)+'%"></i></div>'+
           '<div class="bmi-sc num" aria-hidden="true"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>';
@@ -4855,10 +4858,12 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
           bf=Math.round(bf); var lean=kg*(1-bf/100), tg=f?25:18, goal=lean/(1-tg/100), bc=f?(bf<21?'Athletic':bf<25?'Fit':bf<32?'Average':'High'):(bf<14?'Athletic':bf<18?'Fit':bf<25?'Average':'High');
           h+='<div class="trow bmi-row"><span class="tsub"><span>Body fat</span> · <span>'+bc+'</span></span><b class="num">'+Math.round(bf)+'%</b></div>'+
              '<div class="trow bmi-row"><span class="tsub"><span>Muscle and lean mass</span></span><b class="num">'+fw(lean)+'</b></div>'+
+             (function(){ var hm2=hIn*0.0254, fi=lean/(hm2*hm2)+6.3*(1.8-hm2), fc=f?(fi<15?'Below average':fi<17?'Average':fi<19?'Athletic':'Very muscular'):(fi<18?'Below average':fi<20?'Average':fi<22?'Above average':fi<24?'Athletic':'Very muscular');
+               return '<div class="trow bmi-row"><span class="tsub"><span>Muscle index (FFMI)</span> · <span>'+fc+'</span></span><b class="num">'+fi.toFixed(1)+'</b></div>'; })()+
              '<div class="trow bmi-row bmi-goal"><span><b><span>Goal weight, keeping your muscle</span></b><br><span class="tsub"><span>Body fat target</span> '+tg+'%</span></span><b class="num">'+(goal>=kg-0.5?'<span class="bmi-done">Already there</span>':fw(goal))+'</b></div>';
           if(b>=25&&bf<(f?32:25)&&false) h+='<p class="tiny bmi-tip"><span>BMI is high because of muscle. Your body fat is not high.</span></p>';
         } else {
-          h+='<div class="trow bmi-row bmi-goal"><span><b><span>Ideal weight for this height</span></b><br><span class="tsub"><span>'+(lv===1?'Average of 4 medical formulas':'Average of 4 medical formulas, adjusted for your muscle level')+'</span></span></span><b class="num">'+fw(ibw)+'</b></div>'+
+          h+='<div class="trow bmi-row bmi-goal"><span><b><span>Ideal weight for this height</span></b><br><span class="tsub"><span>'+(lv===1?'Average of 4 medical formulas':'By muscle mass for your height (FFMI)')+'</span></span></span><b class="num">'+fw(ibw)+'</b></div>'+
              '<p class="tiny bmi-tip" style="color:var(--muted);font-weight:600"><span>For an exact result, add body fat from a scale or 2–3 tape measurements below.</span></p>';
         }
         if(b>=25&&((bf!=null&&bf<(f?32:25))||(bf==null&&lv>=2&&b<32))) h+='<p class="tiny bmi-tip"><span>'+(bf!=null?'BMI is high because of muscle. Your body fat is not high.':'With this much muscle, BMI can show more than you are. Check body fat to be sure.')+'</span></p>';
@@ -7153,6 +7158,9 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Couldn’t save. Check the phone number.":["Չհաջողվեց պահպանել։ Ստուգեք հեռախոսահամարը։", "Не удалось сохранить. Проверьте номер телефона.", "No se pudo guardar. Revise el número de teléfono."],
 "Your daily calories":["Ձեր օրական կալորիան", "Ваша дневная норма калорий", "Sus calorías diarias"],
 "Approved for you by our team. Your meals are planned around this number.":["Հաստատված է մեր թիմի կողմից։ Ձեր սնունդը պլանավորվում է այս թվով։", "Утверждено нашей командой. Ваше питание планируется по этому числу.", "Aprobado por nuestro equipo. Sus comidas se planifican según este número."],
+"By muscle mass for your height (FFMI)":["Ըստ մկանային զանգվածի՝ ձեր հասակի համար (FFMI)", "По мышечной массе для вашего роста (FFMI)", "Según la masa muscular para su altura (FFMI)"],
+"Muscle index (FFMI)":["Մկանային ինդեքս (FFMI)", "Мышечный индекс (FFMI)", "Índice muscular (FFMI)"],
+"Below average":["Միջինից ցածր", "Ниже среднего", "Por debajo del promedio"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
