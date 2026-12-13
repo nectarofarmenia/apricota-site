@@ -225,6 +225,12 @@ body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #islan
 .bmi-sc{position:relative;height:16px;font-size:12px;color:var(--muted)}.bmi-sc span{position:absolute;transform:translateX(-50%)}
 .bmi-sc span:nth-child(1){left:0;transform:none}.bmi-sc span:nth-child(2){left:14%}.bmi-sc span:nth-child(3){left:40%}.bmi-sc span:nth-child(4){left:60%}.bmi-sc span:nth-child(5){right:0;left:auto;transform:none}
 .bmi-note{margin:0;color:var(--muted)}
+.bmi-sw{display:flex;flex-wrap:wrap;gap:8px}
+.bmi-more{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px #E3D8CC}
+.bmi-more summary{cursor:pointer;font-weight:800;color:var(--ink);min-height:28px;display:flex;align-items:center}
+.bmi-more summary:focus-visible{outline:3px solid #1F8075;outline-offset:3px;border-radius:6px}
+.bmi-row{background:#fff;grid-template-columns:1fr auto}.bmi-goal{box-shadow:inset 0 0 0 2px #1F8075}.bmi-goal>b{font-size:20px;color:var(--ink)}
+.bmi-tip{margin:0;color:#1F5E57;font-weight:700}
 .pr-soon{flex-direction:column;align-items:flex-start!important;gap:8px}.pr-sb{background:#FFE3D3;color:#8A3B1E;font-weight:800;font-size:12px;border-radius:99px;padding:4px 10px;letter-spacing:.03em}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
@@ -4739,34 +4745,61 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
             .then(function(j){ if(j.ok) done(({hy:'Անդորրագիրը ուղարկվեց՝ ',ru:'Квитанция отправлена на ',es:'Recibo enviado a '}[lg]||'Receipt sent to ')+j.to); else if(j.why==='signin') done('Sign in to get receipts by email'); else if(j.why==='limit') done('Too many receipts. Try again in an hour.'); else done('Couldn’t send the receipt. Please try again.'); })
             .catch(function(){ done('Couldn’t send the receipt. Please try again.'); }); }); }); }; });
     } else if(A.tab==='__calc'){
-      /* BMI calculator for anyone: you, family or friends (Armen 2026-12-13). Nothing is saved. */
-      var CC=A.calc=A.calc||{m:U.wt==='kg'}, inp=function(id,lab,v,mx){ return '<label class="bmi-f" for="'+id+'"><span>'+lab+'</span><input id="'+id+'" type="number" inputmode="decimal" min="0" max="'+mx+'" step="any" value="'+(v==null?'':v)+'"></label>'; };
+      /* BMI + ideal weight + body fat (muscle) calculator for anyone (Armen 2026-12-13). Nothing is saved.
+         Ideal weight = average of Devine, Robinson, Miller, Hamwi. With neck/waist(/hips) the US Navy tape formula gives body fat %,
+         and the goal weight keeps the person's lean (muscle) mass: lean / (1 − 18% men, 25% women; ACE fitness/average line). */
+      var CC=A.calc=A.calc||{m:U.wt==='kg',sex:(A.hl&&A.hl.sex)==='f'?'f':'m'}, L=CC.m?'cm':'in',
+        inp=function(id,lab,v,mx){ return '<label class="bmi-f" for="'+id+'"><span>'+lab+'</span><input id="'+id+'" type="number" inputmode="decimal" min="0" max="'+mx+'" step="any" value="'+(v==null?'':v)+'"></label>'; };
       P.innerHTML='<div class="plist"><div class="prow bmi-box">'+
         '<b class="hh">BMI calculator</b><span class="tsub">Check the body mass index of anyone: you, family or friends.</span>'+
-        '<div class="tabs bmi-u" role="group" aria-label="Units"><button type="button" class="chip'+(CC.m?'':' on')+'" data-bu="0" aria-pressed="'+!CC.m+'"><span>lbs · ft</span></button><button type="button" class="chip'+(CC.m?' on':'')+'" data-bu="1" aria-pressed="'+!!CC.m+'"><span>kg · cm</span></button></div>'+
+        '<div class="bmi-sw"><div class="tabs bmi-u" role="group" aria-label="Sex"><button type="button" class="chip'+(CC.sex==='m'?' on':'')+'" data-bs="m" aria-pressed="'+(CC.sex==='m')+'"><span>Man</span></button><button type="button" class="chip'+(CC.sex==='f'?' on':'')+'" data-bs="f" aria-pressed="'+(CC.sex==='f')+'"><span>Woman</span></button></div>'+
+        '<div class="tabs bmi-u" role="group" aria-label="Units"><button type="button" class="chip'+(CC.m?'':' on')+'" data-bu="0" aria-pressed="'+!CC.m+'"><span>lbs · ft</span></button><button type="button" class="chip'+(CC.m?' on':'')+'" data-bu="1" aria-pressed="'+!!CC.m+'"><span>kg · cm</span></button></div></div>'+
         '<div class="bmi-in">'+(CC.m? inp('bmCm','Height, cm',CC.cm,272)+inp('bmKg','Weight, kg',CC.kg,450)
                                     : inp('bmFt','Height, ft',CC.ft,8)+inp('bmIn','Height, in',CC.inch,11.9)+inp('bmLb','Weight, lbs',CC.lb,1000))+'</div>'+
+        '<details class="bmi-more"'+(CC.open?' open':'')+'><summary><span>Have muscle? Add 2–3 measurements</span></summary>'+
+          '<p class="tiny" style="margin:6px 0 10px">BMI does not see muscle. With these tape measurements we estimate body fat and your goal weight keeps your muscle.</p>'+
+          '<div class="bmi-in">'+inp('bmNeck',CC.m?'Neck, cm':'Neck, in',CC.neck,CC.m?80:31)+inp('bmWaist',CC.m?'Waist at the navel, cm':'Waist at the navel, in',CC.waist,CC.m?250:98)+
+          (CC.sex==='f'?inp('bmHip',CC.m?'Hips, cm':'Hips, in',CC.hip,CC.m?250:98):'')+'</div></details>'+
         '<div id="bmiOut" class="bmi-out" aria-live="polite"></div>'+
         '<p class="tiny bmi-note">BMI is a general guide for adults 20 and older. It does not measure body fat and is not a diagnosis. For children, teens, pregnancy or athletes, ask a doctor.</p>'+
         '</div></div>';
       var bmiPaint=function(){
-        var hIn, lb;
+        var hIn, lb, k=CC.m?2.54:1;
         if(CC.m){ hIn=(+CC.cm||0)/2.54; lb=(+CC.kg||0)/0.4536; } else { hIn=(+CC.ft||0)*12+(+CC.inch||0); lb=+CC.lb||0; }
         var O=$('#bmiOut'); if(!O) return;
-        if(!(hIn>=20&&hIn<=108&&lb>=20&&lb<=1000)){ O.innerHTML='<span class="tsub">Enter height and weight to see the BMI.</span>'; return; }
+        if(!(hIn>=48&&hIn<=96&&lb>=40&&lb<=1000)){ O.innerHTML='<span class="tsub">Enter height and weight to see the BMI.</span>'; return; }
+        var kg=lb*0.4536, fw=function(x){ return CC.m? Math.round(x)+' kg' : Math.round(x/0.4536)+' lbs'; };
         var b=703*lb/(hIn*hIn), cat=b<18.5?['Underweight','#3F6E96']:b<25?['Healthy weight','#1F8075']:b<30?['Overweight','#A8500F']:['Obesity','#B23A22'];
-        var lo=18.5*hIn*hIn/703, hi=24.9*hIn*hIn/703, rng=CC.m? Math.round(lo*0.4536)+'–'+Math.round(hi*0.4536)+' kg' : Math.round(lo)+'–'+Math.round(hi)+' lbs';
-        var pos=Math.max(0,Math.min(100,(b-15)/(40-15)*100));
-        O.innerHTML='<div class="bmi-res"><b class="num bmi-v">'+(Math.round(b*10)/10).toFixed(1)+'</b><span class="bmi-c" style="background:'+cat[1]+'"><span>'+cat[0]+'</span></span></div>'+
+        var pos=Math.max(0,Math.min(100,(b-15)/(40-15)*100)), o=Math.max(0,hIn-60), f=CC.sex==='f';
+        var ibw=f? ((45.5+2.3*o)+(49+1.7*o)+(53.1+1.36*o)+(45.5+2.2*o))/4 : ((50+2.3*o)+(52+1.9*o)+(56.2+1.41*o)+(48+2.7*o))/4;
+        var nk=(+CC.neck||0)/k, ws=(+CC.waist||0)/k, hp=(+CC.hip||0)/k, bf=null;
+        if(nk>=8&&ws>=18&&(!f||hp>=20)){
+          var dd=f? ws+hp-nk : ws-nk;
+          if(dd>1) bf=f? 163.205*Math.log10(dd)-97.684*Math.log10(hIn)-78.387 : 86.010*Math.log10(dd)-70.041*Math.log10(hIn)+36.76;
+          if(bf!=null&&(bf<3||bf>65)) bf=null; }
+        var h='<div class="bmi-res"><b class="num bmi-v">'+(Math.round(b*10)/10).toFixed(1)+'</b><span class="bmi-c" style="background:'+cat[1]+'"><span>'+cat[0]+'</span></span></div>'+
           '<div class="bmi-bar" aria-hidden="true"><i style="left:'+pos.toFixed(1)+'%"></i></div>'+
-          '<div class="bmi-sc num" aria-hidden="true"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>'+
-          '<div class="trow" style="background:#fff;grid-template-columns:1fr auto"><span class="tsub"><span>Healthy weight for this height</span></span><b class="num">'+rng+'</b></div>';
+          '<div class="bmi-sc num" aria-hidden="true"><span>15</span><span>18.5</span><span>25</span><span>30</span><span>40</span></div>';
+        if(bf!=null){
+          bf=Math.round(bf); var lean=kg*(1-bf/100), tg=f?25:18, goal=lean/(1-tg/100), bc=f?(bf<21?'Athletic':bf<25?'Fit':bf<32?'Average':'High'):(bf<14?'Athletic':bf<18?'Fit':bf<25?'Average':'High');
+          h+='<div class="trow bmi-row"><span class="tsub"><span>Body fat</span> · <span>'+bc+'</span></span><b class="num">'+Math.round(bf)+'%</b></div>'+
+             '<div class="trow bmi-row"><span class="tsub"><span>Muscle and lean mass</span></span><b class="num">'+fw(lean)+'</b></div>'+
+             '<div class="trow bmi-row bmi-goal"><span><b><span>Goal weight, keeping your muscle</span></b><br><span class="tsub"><span>Body fat target</span> '+tg+'%</span></span><b class="num">'+(goal>=kg-0.5?'<span>Already there</span>':fw(goal))+'</b></div>';
+          if(b>=25&&bf<(f?32:25)) h+='<p class="tiny bmi-tip"><span>BMI is high because of muscle. Your body fat is not high.</span></p>';
+        } else {
+          h+='<div class="trow bmi-row bmi-goal"><span><b><span>Ideal weight for this height</span></b><br><span class="tsub"><span>Average of 4 medical formulas, without muscle</span></span></span><b class="num">'+fw(ibw)+'</b></div>';
+        }
+        O.innerHTML=h;
       };
+      var conv=function(v,toM){ return +v? (toM? Math.round(v*2.54) : Math.round(v/2.54*10)/10) : v; };
       $$('[data-bu]',P).forEach(function(b){ b.onclick=function(){ var m=b.dataset.bu==='1'; if(m===!!CC.m) return;
         if(m){ var h=(+CC.ft||0)*12+(+CC.inch||0); if(h) CC.cm=Math.round(h*2.54); if(+CC.lb) CC.kg=Math.round(CC.lb*0.4536*10)/10; }
         else { if(+CC.cm){ var ti=CC.cm/2.54; CC.ft=Math.floor(ti/12); CC.inch=Math.round(ti-CC.ft*12); if(CC.inch===12){ CC.ft++; CC.inch=0; } } if(+CC.kg) CC.lb=Math.round(CC.kg/0.4536); }
+        CC.neck=conv(CC.neck,m); CC.waist=conv(CC.waist,m); CC.hip=conv(CC.hip,m);
         CC.m=m; renderApp(); }; });
-      [['bmCm','cm'],['bmKg','kg'],['bmFt','ft'],['bmIn','inch'],['bmLb','lb']].forEach(function(x){ var e=$('#'+x[0]); if(e) e.oninput=function(){ CC[x[1]]=e.value; bmiPaint(); }; });
+      $$('[data-bs]',P).forEach(function(b){ b.onclick=function(){ if(CC.sex===b.dataset.bs) return; CC.sex=b.dataset.bs; renderApp(); }; });
+      var dm=$('.bmi-more',P); if(dm) dm.ontoggle=function(){ CC.open=dm.open; };
+      [['bmCm','cm'],['bmKg','kg'],['bmFt','ft'],['bmIn','inch'],['bmLb','lb'],['bmNeck','neck'],['bmWaist','waist'],['bmHip','hip']].forEach(function(x){ var e=$('#'+x[0]); if(e) e.oninput=function(){ CC[x[1]]=e.value; bmiPaint(); }; });
       bmiPaint();
     } else if(A.tab==='__q'&&!(A.qv&&A.qv.length)){
       /* new account: no questionnaire saved yet (found by the virtual testers 2026-12-11: the tab crashed) */
@@ -6991,6 +7024,25 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Obesity":["Ճարպակալում", "Ожирение", "Obesidad"],
 "Healthy weight for this height":["Առողջ քաշ այս հասակի համար", "Здоровый вес для этого роста", "Peso saludable para esta altura"],
 "BMI is a general guide for adults 20 and older. It does not measure body fat and is not a diagnosis. For children, teens, pregnancy or athletes, ask a doctor.":["BMI-ը ընդհանուր ցուցանիշ է 20 տարեկան և բարձր չափահասների համար։ Այն չի չափում ճարպի քանակը և ախտորոշում չէ։ Երեխաների, դեռահասների, հղիների և մարզիկների դեպքում դիմեք բժշկի։", "BMI — общий ориентир для взрослых от 20 лет. Он не измеряет количество жира и не является диагнозом. Для детей, подростков, беременных и спортсменов обратитесь к врачу.", "El IMC es una guía general para adultos de 20 años o más. No mide la grasa corporal y no es un diagnóstico. Para niños, adolescentes, embarazadas o atletas, consulte a un médico."],
+"Man":["Տղամարդ", "Мужчина", "Hombre"],
+"Woman":["Կին", "Женщина", "Mujer"],
+"Have muscle? Add 2–3 measurements":["Մկաններ ունե՞ք։ Ավելացրեք 2–3 չափում", "Есть мышцы? Добавьте 2–3 замера", "¿Tiene músculo? Agregue 2–3 medidas"],
+"BMI does not see muscle. With these tape measurements we estimate body fat and your goal weight keeps your muscle.":["BMI-ը մկանը չի տեսնում։ Այս չափումներով հաշվում ենք ճարպի տոկոսը, և նպատակային քաշը պահպանում է ձեր մկանները։", "BMI не видит мышцы. По этим замерам мы оценим процент жира, а целевой вес сохранит ваши мышцы.", "El IMC no ve el músculo. Con estas medidas estimamos la grasa corporal y su peso meta conserva su músculo."],
+"Neck, cm":["Վիզ, սմ", "Шея, см", "Cuello, cm"],
+"Neck, in":["Վիզ, դյույմ", "Шея, дюймы", "Cuello, pulgadas"],
+"Waist at the navel, cm":["Գոտկատեղ պորտի մոտ, սմ", "Талия на уровне пупка, см", "Cintura en el ombligo, cm"],
+"Waist at the navel, in":["Գոտկատեղ պորտի մոտ, դյույմ", "Талия на уровне пупка, дюймы", "Cintura en el ombligo, pulgadas"],
+"Hips, cm":["Կոնքեր, սմ", "Бёдра, см", "Caderas, cm"],
+"Hips, in":["Կոնքեր, դյույմ", "Бёдра, дюймы", "Caderas, pulgadas"],
+"Body fat target":["Ճարպի նպատակային տոկոս", "Целевой процент жира", "Grasa corporal meta"],
+"Athletic":["Մարզական", "Спортивный", "Atlético"],
+"Fit":["Լավ մարզավիճակ", "Хорошая форма", "En forma"],
+"Muscle and lean mass":["Մկանային և անճարպ զանգված", "Мышечная и безжировая масса", "Masa muscular y magra"],
+"Goal weight, keeping your muscle":["Նպատակային քաշ՝ մկանները պահպանելով", "Целевой вес с сохранением мышц", "Peso meta, conservando su músculo"],
+"Already there":["Արդեն հասել եք", "Уже достигнут", "Ya lo alcanzó"],
+"BMI is high because of muscle. Your body fat is not high.":["BMI-ը բարձր է մկանների պատճառով։ Ձեր ճարպի տոկոսը բարձր չէ։", "BMI высокий из-за мышц. Процент жира у вас не высокий.", "El IMC es alto por el músculo. Su grasa corporal no es alta."],
+"Ideal weight for this height":["Իդեալական քաշ այս հասակի համար", "Идеальный вес для этого роста", "Peso ideal para esta altura"],
+"Average of 4 medical formulas, without muscle":["4 բժշկական բանաձևի միջինը, առանց մկանների", "Среднее по 4 медицинским формулам, без учёта мышц", "Promedio de 4 fórmulas médicas, sin contar el músculo"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
