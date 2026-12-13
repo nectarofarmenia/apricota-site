@@ -2676,6 +2676,10 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   }
   function progDisc(){ var box=$('#progCards'), d=$('#plDisc'); if(!box||!d) return; var cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length; d.hidden=!(cols===2&&S.people<2); }
   window.addEventListener('resize',function(){ clearTimeout(progDisc.t); progDisc.t=setTimeout(progDisc,150); });
+  /* the section can be hidden (another page / app screen) when the cards are drawn: re-check whenever the grid's size changes or it scrolls into view */
+  (function(){ var bx=document.getElementById('progCards'); if(!bx) return; if(window.ResizeObserver) new ResizeObserver(function(){ progDisc(); }).observe(bx);
+    if(window.IntersectionObserver) new IntersectionObserver(function(en){ if(en[0]&&en[0].isIntersecting) progDisc(); }).observe(bx);
+    window.addEventListener('hashchange',function(){ setTimeout(progDisc,200); }); window.addEventListener('orientationchange',function(){ setTimeout(progDisc,300); }); })();
   function setPeople(n){
     S.people=Math.max(1,Math.min(10,n));
     $$('.pN').forEach(function(e){ e.textContent=S.people; });
