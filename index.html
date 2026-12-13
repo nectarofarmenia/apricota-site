@@ -7553,7 +7553,7 @@ setLang(saved);
   window.aprCookies={get:get,ok:function(k){ var c=get(); return !!(c&&c[k]); },open:function(){ show(true); }};
   function hiddenRoute(){ var r=(location.hash||'#home').slice(1); return r==='admin'||r==='driver'; }
   function close(){ var b=document.getElementById('ckBar'); if(b) b.remove(); }
-  function show(opts){ close(); if(hiddenRoute()&&!opts) return; var c=get()||{};
+  function show(opts){ close(); if(hiddenRoute()&&!opts) return; /* the Apricota app has no analytics or ad cookies: only the necessary ones, no banner (Armen 2026-12-13) */ try{ var CN=window.Capacitor; if(!opts&&CN&&CN.isNativePlatform&&CN.isNativePlatform()){ if(!get()) set(false,false); return; } }catch(x){} var c=get()||{};
     var b=document.createElement('div'); b.id='ckBar'; b.className='ck'; b.setAttribute('role','dialog'); b.setAttribute('aria-label','Cookies');
     b.innerHTML='<h2>🍪 <span>We use cookies</span></h2><p><span>We use necessary cookies to keep you signed in and remember your settings. With your OK, we also use analytics and advertising cookies to improve the site and show you relevant offers.</span></p>'+
       (opts?'<div class="ck-opt"><label class="ck-row off"><input type="checkbox" checked disabled><span><b><span>Necessary</span></b><span>Sign-in, language, your cart. Always on.</span></span></label>'+
@@ -7938,6 +7938,21 @@ setLang(saved);
       .then(function(){ if(!want.length) return; return LN.checkPermissions().then(function(s){ return s.display==='granted'?s:LN.requestPermissions(); }).then(function(s){ if(s&&s.display==='granted') return LN.schedule({notifications:want}); }); })
       .then(done,done); }
   window.APRI_NATIVE_RESYNC=function(){ clearTimeout(tmr); tmr=setTimeout(resync,1200); };
+  /* welcome screen for a visitor who is not signed in (Armen 2026-12-13: «I want to sign up only as a free app user but can't find where») */
+  function welcome(){ var a=app(), mb=a&&a.MB(); if(!mb||mb.user||mb.busy) return; try{ if(sessionStorage.getItem('apri-welc')) return; }catch(e){}
+    if(document.getElementById('apWelc')) return;
+    var L=lang(), T={en:['Your free daily health companion','Water, steps, weight, reminders and our healthy meal plans, all in one place.','Create free account','Sign in','Look around first'],
+      hy:['Ձեր անվճար առողջ օրվա օգնականը','Ջուր, քայլեր, քաշ, հիշեցումներ և մեր առողջ սննդի ծրագրերը՝ մեկ տեղում։','Ստեղծել անվճար հաշիվ','Մուտք գործել','Նախ նայել'],
+      ru:['Ваш бесплатный помощник для здоровья','Вода, шаги, вес, напоминания и наши программы питания — в одном месте.','Создать бесплатный аккаунт','Войти','Сначала посмотреть'],
+      es:['Su asistente de salud diario y gratuito','Agua, pasos, peso, recordatorios y nuestros planes de comidas, en un solo lugar.','Crear cuenta gratis','Iniciar sesión','Ver primero']}[L]||null;
+    T=T||['Your free daily health companion','Water, steps, weight, reminders and our healthy meal plans, all in one place.','Create free account','Sign in','Look around first'];
+    var d=document.createElement('div'); d.id='apWelc'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','apWelcH');
+    d.innerHTML='<div class="apw-in"><img src="/icon-192.png" alt="Apricota" width="96" height="96"><h1 id="apWelcH">'+T[0]+'</h1><p>'+T[1]+'</p>'+
+      '<button type="button" class="btn btn-green" data-mbjoin="1" data-apw="1">'+T[2]+'</button><button type="button" class="btn btn-line" data-mbm="in2" data-apw="1">'+T[3]+'</button><button type="button" class="lnk" data-apw="1">'+T[4]+'</button></div>';
+    var st=document.createElement('style'); st.textContent='#apWelc{position:fixed;inset:0;z-index:99990;background:#FFF6EE;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom))}#apWelc .apw-in{max-width:420px;width:100%;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}#apWelc img{border-radius:24px}#apWelc h1{margin:6px 0 0;font-size:26px;color:#1D4D48;line-height:1.2}#apWelc p{margin:0 0 8px;color:#3F5652;font-size:16px;line-height:1.5}#apWelc .btn{width:100%;min-height:54px;font-size:17px}#apWelc .lnk{min-height:44px;font-size:16px;color:#1F6F66;text-decoration:underline}';
+    document.head.appendChild(st); document.body.appendChild(d); var f=d.querySelector('[data-mbjoin]'); if(f) f.focus();
+    d.addEventListener('click',function(e){ if(e.target.closest('[data-apw]')){ try{ sessionStorage.setItem('apri-welc','1'); }catch(x){} setTimeout(function(){ d.remove(); },0); } }); }
+  setTimeout(welcome,1800);
   /* start: after the page has loaded the account, and every time the app comes back to the front */
   setTimeout(function(){ readSteps(); window.APRI_NATIVE_RESYNC(); },2500);
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ readSteps(); window.APRI_NATIVE_RESYNC(); } });
