@@ -962,6 +962,17 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .w-st{background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 0 0 1px #EDE6DC}.w-st span{font-size:12px;color:#4F5D59;font-weight:700}.w-st b{font-size:16px;color:var(--ink)}
 .w-st.dn b{color:#17675E}.w-st.up b{color:#B4401C}
 .w-svg{width:100%;height:170px}
+.w-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.w-cal{display:flex;flex-direction:column;gap:8px}.wc-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.wc-ti{font-size:16px;color:var(--ink);text-transform:capitalize}
+.wc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wc-wd{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:2px 0;text-transform:capitalize}
+.wc,.wc-e{min-height:52px;border-radius:10px;position:relative}
+.wc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:rgba(255,255,255,.55);color:var(--muted);font:inherit;padding:4px 0;cursor:pointer}
+.wc-f{cursor:default;background:transparent;color:#5F6B67;font-weight:400}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.wc .wc-n{font-size:12px;font-weight:700;line-height:1}
+.wc-has{background:#fff;box-shadow:inset 0 0 0 1.5px #CFE5E1;color:var(--ink)}.wc-has b{font-size:12px;line-height:1.1}
+.wc-has i{font-style:normal;font-size:9px;line-height:1}.wc-has.dn i{color:#1F8075}.wc-has.up i{color:#B23A22}
+.wc-t{box-shadow:inset 0 0 0 2px #1F8075}.wc:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
 .w-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .w-row{display:grid;grid-template-columns:70px 1fr auto 44px;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:4px 4px 4px 12px;box-shadow:inset 0 0 0 1px #EDE6DC}
 .w-d{font-size:13px;color:#4F5D59;font-weight:700}.w-row b{font-size:16px;color:var(--ink)}
@@ -4505,7 +4516,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function wCommit(){ var L=((typeof MB!=='undefined'&&MB.user)?MB.wlog:A.wl)||[]; L.sort(function(a,b){ return a.d<b.d?-1:a.d>b.d?1:0; }); if(L.length){ var ws=L.map(function(x){ return x.w; }).slice(-16); A.w=ws.length>1?ws:[ws[0],ws[0]]; } try{ if(typeof MB!=='undefined'&&MB.user) mbSave(true); }catch(x){} renderApp(); }
   function wGoal(){ var R=myReal(); if(R&&R.tgt) return R.tgt; return (typeof MB!=='undefined'&&MB.user)?0:160; }
   function wFmtD(iso){ var d=new Date(iso+'T12:00:00'), l='en'; try{ l=localStorage.getItem('myapri-lang')||'en'; }catch(x){} try{ return d.toLocaleDateString({hy:'hy-AM',ru:'ru-RU',es:'es-US'}[l]||'en-US',{month:'short',day:'numeric'}); }catch(x){ return (d.getMonth()+1)+'/'+d.getDate(); } }
-  function weightCard(){ var L=wList(), kg=U.wt==='kg';
+  function weightCard(){ var L=wList(), kg=U.wt==='kg', wv=A.wView||(function(){ try{ return localStorage.getItem('myapri-wview'); }catch(x){ return null; } })()||'list';
     if(!L.length) return '<div class="prow wcard" data-wcard="1"><div class="w-top"><b class="hh">Weight history</b><button type="button" class="btn btn-green w-add" data-wadd="1">+ <span>Add weight</span></button></div><p class="tsub">Weigh yourself once a week, on the same day, in the morning. Your history will appear here.</p></div>';
     var first=L[0], last=L[L.length-1], ch=last.w-first.w, g=wGoal(), R=myReal(), wk=Math.max(1,(new Date(last.d)-new Date(first.d))/(7*864e5)), avg=L.length>1?ch/wk:0;
     var bmi=R&&R.inch?703*last.w/(R.inch*R.inch):0, nxt=Math.ceil((new Date(last.d+'T12:00:00').getTime()+7*864e5-Date.now())/864e5);
@@ -4521,12 +4532,35 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     return '<div class="prow wcard" data-wcard="1"><div class="w-top"><b class="hh">Weight history</b><button type="button" class="btn btn-green w-add" data-wadd="1">+ <span>Add weight</span></button></div>'+
       '<p class="w-next">⏰ '+(nxt>0?'<span>Next weigh-in in</span> <b class="num">'+nxt+'</b> <span>days</span>':'<span>Time for this week’s weigh-in</span>')+'</p>'+stats+svg+
       '<p class="tsub" style="margin:0"><span>Weigh yourself once a week, on the same day, in the morning before breakfast.</span> <span>Small ups and downs (water, salt, cycle) are normal — look at the line over weeks.</span></p>'+
-      '<b class="hh" style="font-size:16px">History</b><ul class="w-list">'+rows+'</ul></div>'; }
-  function wDialog(iso){ var L=wList(), e=iso?L.filter(function(x){ return x.d===iso; })[0]:null, kg=U.wt==='kg', d=document.getElementById('wDlg');
+      '<div class="w-hh"><b class="hh" style="font-size:16px">History</b><div class="tabs" role="group" aria-label="History view"><button type="button" class="chip'+(wv==='list'?' on':'')+'" data-wview="list" aria-pressed="'+(wv==='list')+'"><span>List</span></button><button type="button" class="chip'+(wv==='cal'?' on':'')+'" data-wview="cal" aria-pressed="'+(wv==='cal')+'"><span>Calendar</span></button></div></div>'+
+      (wv==='cal'? wCal(L) : '<ul class="w-list">'+rows+'</ul>')+'</div>'; }
+  /* weight history as a month calendar (Armen 2026-12-13): tap a day with a weight to edit it, an empty past day to add one */
+  function wLang(){ try{ return localStorage.getItem('myapri-lang')||'en'; }catch(x){ return 'en'; } }
+  function wCal(L){ var lg=wLang(), loc={hy:'hy-AM',ru:'ru-RU',es:'es-US'}[lg]||'en-US', last=L[L.length-1], today=wIso(new Date());
+    if(!A.wMon) A.wMon=(last?last.d:today).slice(0,7);
+    var y=+A.wMon.slice(0,4), m=+A.wMon.slice(5,7)-1, first=new Date(y,m,1,12), dim=new Date(y,m+1,0).getDate(), sun=lg==='en', off=sun?first.getDay():(first.getDay()+6)%7;
+    var byD={}; L.forEach(function(x,i){ byD[x.d]={w:x.w,p:i?L[i-1].w:null}; });
+    var MN={hy:['Հունվար','Փետրվար','Մարտ','Ապրիլ','Մայիս','Հունիս','Հուլիս','Օգոստոս','Սեպտեմբեր','Հոկտեմբեր','Նոյեմբեր','Դեկտեմբեր'],ru:['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],es:['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],en:['January','February','March','April','May','June','July','August','September','October','November','December']}, title=(MN[lg]||MN.en)[m]+' '+y;
+    var wd=[]; for(var i=0;i<7;i++){ var dd=new Date(2024,0,(sun?7:1)+i,12); try{ wd.push(dd.toLocaleDateString(loc,{weekday:'short'})); }catch(x){ wd.push(''); } }
+    var minM=(L.length?L[0].d:today).slice(0,7), maxM=today.slice(0,7);
+    var cells=''; for(var k=0;k<off;k++) cells+='<span class="wc-e" aria-hidden="true"></span>';
+    for(var d=1;d<=dim;d++){ var iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'), e=byD[iso], fut=iso>today, cls='wc'+(iso===today?' wc-t':'');
+      if(e){ var ch=e.p==null?0:e.w-e.p, dir=ch>0.05?'up':ch<-0.05?'dn':'eq';
+        cells+='<button type="button" class="'+cls+' wc-has '+dir+'" data-wed="'+iso+'"><span class="wc-n">'+d+'</span><span class="vh"> '+wFmtD(iso)+'</span><b class="num">'+wtNum(e.w)+'</b><span class="vh">'+(U.wt==='kg'?' kg':' lbs')+'</span><i aria-hidden="true">'+(dir==='up'?'▲':dir==='dn'?'▼':'')+'</i></button>'; }
+      else if(fut) cells+='<span class="'+cls+' wc-f"><span class="wc-n">'+d+'</span></span>';
+      else cells+='<button type="button" class="'+cls+'" data-wnew="'+iso+'"><span class="wc-n">'+d+'</span><span class="vh"> '+wFmtD(iso)+'</span></button>'; }
+    return '<div class="w-cal"><div class="wc-h"><button type="button" class="calnav" data-wmon="-1" aria-label="Previous month"'+(A.wMon<=minM?' disabled':'')+'>‹</button><b class="wc-ti">'+title+'</b><button type="button" class="calnav" data-wmon="1" aria-label="Next month"'+(A.wMon>=maxM?' disabled':'')+'>›</button></div>'+
+      '<div class="wc-g">'+wd.map(function(x){ return '<span class="wc-wd" aria-hidden="true">'+x+'</span>'; }).join('')+cells+'</div>'+
+      '<p class="tsub" style="margin:0"><span>Tap a day to add or change the weight.</span></p></div>'; }
+  document.addEventListener('click',function(ev){ var b=ev.target.closest&&ev.target.closest('[data-wview],[data-wmon],[data-wnew]'); if(!b) return; ev.preventDefault();
+    if(b.dataset.wview){ A.wView=b.dataset.wview; try{ localStorage.setItem('myapri-wview',A.wView); }catch(x){} renderApp(); return; }
+    if(b.dataset.wmon){ var y=+A.wMon.slice(0,4), m=+A.wMon.slice(5,7)-1+(+b.dataset.wmon), d=new Date(y,m,1,12); A.wMon=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); renderApp(); var c=document.querySelector('.w-cal'); if(c) c.scrollIntoView({block:'nearest'}); return; }
+    if(b.dataset.wnew) wDialog(null,b.dataset.wnew); });
+  function wDialog(iso,newD){ var L=wList(), e=iso?L.filter(function(x){ return x.d===iso; })[0]:null, kg=U.wt==='kg', d=document.getElementById('wDlg');
     if(!d){ d=document.createElement('dialog'); d.id='wDlg'; d.className='w-dlg'; d.setAttribute('aria-labelledby','wDlgH'); document.body.appendChild(d); }
     var today=wIso(new Date());
     d.innerHTML='<form method="dialog" id="wDlgF" novalidate><h2 id="wDlgH">'+(e?'Edit weight':'Add weight')+'</h2>'+
-      '<label class="f"><span>Date</span><input type="date" id="wDlgD" max="'+today+'" value="'+(e?e.d:today)+'" required></label>'+
+      '<label class="f"><span>Date</span><input type="date" id="wDlgD" max="'+today+'" value="'+(e?e.d:(newD||today))+'" required></label>'+
       '<label class="f"><span>'+(kg?'Weight (kg)':'Weight (lbs)')+'</span><input type="number" id="wDlgW" step="0.1" min="'+(kg?20:45)+'" max="'+(kg?320:700)+'" inputmode="decimal" value="'+(e?wtNum(e.w):'')+'" required></label>'+
       '<p class="qerr" id="wDlgE" role="alert" hidden></p><div class="w-db"><button type="submit" class="btn btn-green">Save</button><button type="button" class="btn btn-line" data-wclose="1">Cancel</button></div>'+
       (e&&L.length>1?'<button type="button" class="lnk w-del" data-wdel="1">Delete this entry</button>':'')+'</form>';
@@ -7071,6 +7105,10 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Saved only on this phone.":["Պահպանվում է միայն այս հեռախոսում։", "Сохраняется только на этом телефоне.", "Se guarda solo en este teléfono."],
 "Cleared":["Մաքրված է", "Очищено", "Borrado"],
 "Couldn’t save on this phone":["Չհաջողվեց պահպանել այս հեռախոսում", "Не удалось сохранить на этом телефоне", "No se pudo guardar en este teléfono"],
+"List":["Ցուցակ", "Список", "Lista"],
+"Calendar":["Օրացույց", "Календарь", "Calendario"],
+"History view":["Պատմության տեսք", "Вид истории", "Vista del historial"],
+"Tap a day to add or change the weight.":["Սեղմեք օրվա վրա՝ քաշն ավելացնելու կամ փոխելու համար։", "Нажмите на день, чтобы добавить или изменить вес.", "Toque un día para agregar o cambiar el peso."],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
