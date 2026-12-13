@@ -27,3 +27,9 @@ AddType "text/vcard; charset=utf-8" .vcf
 Header set Content-Disposition "inline; filename=\"Apricota.vcf\""
 </FilesMatch>
 </IfModule>
+
+# Apricota app: lets iPhone save and fill the apricota.am password inside the app (Password AutoFill, 2026-12-13)
+<Files "apple-app-site-association">
+  ForceType application/json
+  Header set Cache-Control "max-age=3600"
+</Files>
