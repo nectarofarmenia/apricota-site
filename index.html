@@ -226,6 +226,7 @@ body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #islan
 .bmi-sc span:nth-child(1){left:0;transform:none}.bmi-sc span:nth-child(2){left:14%}.bmi-sc span:nth-child(3){left:40%}.bmi-sc span:nth-child(4){left:60%}.bmi-sc span:nth-child(5){right:0;left:auto;transform:none}
 .bmi-note{margin:0;color:var(--muted)}
 .bmi-sw{display:flex;flex-wrap:wrap;gap:8px}
+.bmi-act{display:grid;grid-template-columns:2fr 1fr;gap:10px}.bmi-act .btn{min-height:48px;width:100%}
 .bmi-lv{display:flex;flex-direction:column;gap:6px}.bmi-lt{font-size:14px;font-weight:700;color:var(--ink)}.bmi-lvc{display:grid!important;grid-template-columns:1fr 1fr;border-radius:18px;width:100%;box-sizing:border-box}.bmi-lvc .chip{justify-content:center;text-align:center}
 .bmi-done{font-size:16px!important;color:#1F8075!important}
 .bmi-more{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:inset 0 0 0 1px #E3D8CC}
@@ -4750,7 +4751,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       /* BMI + ideal weight + body fat (muscle) calculator for anyone (Armen 2026-12-13). Nothing is saved.
          Ideal weight = average of Devine, Robinson, Miller, Hamwi. With neck/waist(/hips) the US Navy tape formula gives body fat %,
          and the goal weight keeps the person's lean (muscle) mass: lean / (1 − 18% men, 25% women; ACE fitness/average line). */
-      var CC=A.calc=A.calc||{m:U.wt==='kg',sex:(A.hl&&A.hl.sex)==='f'?'f':'m'}, L=CC.m?'cm':'in',
+      var CC=A.calc=A.calc||(function(){ try{ var o=JSON.parse(localStorage.getItem('myapri-calc')||'null'); if(o&&typeof o==='object') return o; }catch(x){} return {m:U.wt==='kg',sex:(A.hl&&A.hl.sex)==='f'?'f':'m'}; })(), L=CC.m?'cm':'in',
         inp=function(id,lab,v,mx){ return '<label class="bmi-f" for="'+id+'"><span>'+lab+'</span><input id="'+id+'" type="number" inputmode="decimal" min="0" max="'+mx+'" step="any" value="'+(v==null?'':v)+'"></label>'; };
       P.innerHTML='<div class="plist"><div class="prow bmi-box">'+
         '<b class="hh">BMI calculator</b><span class="tsub">Check the body mass index of anyone: you, family or friends.</span>'+
@@ -4765,6 +4766,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
           '<div class="bmi-in">'+inp('bmNeck',CC.m?'Neck, cm':'Neck, in',CC.neck,CC.m?80:31)+inp('bmWaist',CC.m?'Waist at the navel, cm':'Waist at the navel, in',CC.waist,CC.m?250:98)+
           (CC.sex==='f'?inp('bmHip',CC.m?'Hips, cm':'Hips, in',CC.hip,CC.m?250:98):'')+'</div></details>'+
         '<div id="bmiOut" class="bmi-out" aria-live="polite"></div>'+
+        '<div class="bmi-act"><button type="button" class="btn btn-green" id="bmSave">Save</button><button type="button" class="btn btn-line" id="bmClear">Clear</button></div>'+
+        '<p class="tiny" style="margin:0;color:var(--muted)">Saved only on this phone.</p>'+
         '<p class="tiny bmi-note">BMI is a general guide for adults 20 and older. It does not measure body fat and is not a diagnosis. For children, teens, pregnancy or athletes, ask a doctor.</p>'+
         '</div></div>';
       var bmiPaint=function(){
@@ -4809,6 +4812,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       $$('[data-bs]',P).forEach(function(b){ b.onclick=function(){ if(CC.sex===b.dataset.bs) return; CC.sex=b.dataset.bs; renderApp(); }; });
       var dm=$('.bmi-more',P); if(dm) dm.ontoggle=function(){ CC.open=dm.open; };
       [['bmCm','cm'],['bmKg','kg'],['bmFt','ft'],['bmIn','inch'],['bmLb','lb'],['bmNeck','neck'],['bmBf','bfs'],['bmWaist','waist'],['bmHip','hip']].forEach(function(x){ var e=$('#'+x[0]); if(e) e.oninput=function(){ CC[x[1]]=e.value; bmiPaint(); }; });
+      $('#bmSave').onclick=function(){ try{ localStorage.setItem('myapri-calc',JSON.stringify(CC)); toast('Saved'); }catch(x){ toast('Couldn’t save on this phone'); } };
+      $('#bmClear').onclick=function(){ try{ localStorage.removeItem('myapri-calc'); }catch(x){} A.calc={m:CC.m,sex:CC.sex}; renderApp(); toast('Cleared'); };
       bmiPaint();
     } else if(A.tab==='__q'&&!(A.qv&&A.qv.length)){
       /* new account: no questionnaire saved yet (found by the virtual testers 2026-12-11: the tab crashed) */
@@ -7061,6 +7066,11 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "For an exact result, add body fat from a scale or 2–3 tape measurements below.":["Ճշգրիտ արդյունքի համար ներքևում ավելացրեք ճարպի տոկոսը կշեռքից կամ 2–3 չափում։", "Для точного результата добавьте ниже % жира с весов или 2–3 замера.", "Para un resultado exacto, agregue abajo la grasa de una báscula o 2–3 medidas."],
 "With this much muscle, BMI can show more than you are. Check body fat to be sure.":["Այսքան մկանների դեպքում BMI-ը կարող է ցույց տալ ավելին, քան իրականում է։ Համոզվելու համար ստուգեք ճարպի տոկոսը։", "При таком количестве мышц BMI может завышать. Проверьте процент жира.", "Con tanto músculo, el IMC puede mostrar de más. Revise la grasa corporal para estar seguro."],
 "For an exact result: body fat or 2–3 measurements":["Ճշգրիտ արդյունքի համար՝ ճարպի % կամ 2–3 չափում", "Для точного результата: % жира или 2–3 замера", "Para un resultado exacto: grasa corporal o 2–3 medidas"],
+"Save":["Պահպանել", "Сохранить", "Guardar"],
+"Clear":["Մաքրել", "Очистить", "Borrar"],
+"Saved only on this phone.":["Պահպանվում է միայն այս հեռախոսում։", "Сохраняется только на этом телефоне.", "Se guarda solo en este teléfono."],
+"Cleared":["Մաքրված է", "Очищено", "Borrado"],
+"Couldn’t save on this phone":["Չհաջողվեց պահպանել այս հեռախոսում", "Не удалось сохранить на этом телефоне", "No se pudo guardar en este teléfono"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
