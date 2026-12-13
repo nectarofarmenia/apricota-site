@@ -974,6 +974,9 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ne-box #neQ{min-height:46px;border:1.5px solid #CFC3B6;border-radius:12px;padding:0 12px;font-size:16px;background:#fff}
 .ne-list{display:flex;flex-direction:column;gap:6px}.ne-list .fdcat{color:#17615A}
 .ex-c .ex-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #EFE6DC}.ex-g{margin-top:10px}.ex-g>b{font-size:15px}
+.pf-del{margin-top:18px;padding-top:12px;border-top:1px solid #EFE6DC;text-align:center}#meDel{color:#B23A22;font-weight:700}
+.del-box{display:flex;flex-direction:column;gap:12px}.del-l{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.del-yes{width:100%;background:#B23A22!important;color:#fff!important;border:0}
 .q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .q-edit{min-height:40px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap;margin-left:auto;font-weight:700;border-width:1.5px!important;box-shadow:none!important;background:#fff!important}
 .w-hh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -4348,11 +4351,31 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     $('#habT').textContent='My details'; var em=''; try{ em=(typeof MB!=='undefined'&&MB.user&&MB.user.email)||(JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}).email||''; }catch(e){}
     var ph0=avGet();
     $('#habBody').innerHTML='<div class="pf-ph"><span class="pf-pv" aria-hidden="true">'+(ph0?'<img class="av-img" src="'+ph0+'" alt="">':avLetter())+'</span><div class="pf-pb"><b>Profile photo</b><button type="button" class="btn btn-green" id="meAv">'+(ph0?'Change photo':'Add photo')+'</button>'+(ph0?'<button type="button" class="lnk" id="meAvX">Remove photo</button>':'')+'</div></div>'+'<form id="meF" class="qq" novalidate>'+'<p class="pf-who"><span>These are your own details. To add or change a family member, use Family at the top of the page.</span></p>'+(em?'<p class="tiny" style="margin:0"><span>Email (for logging in)</span>: <b>'+qzEsc(em)+'</b></p>':'')+pfFields('pfm')+'<button class="btn btn-green" style="width:100%">Save</button></form>'+
-      '<div class="pf-app"><div class="uplbl">The app</div>'+(QZ.app==='no'?'<p class="tiny" style="margin:0">You use Apricota only for orders and delivery.</p><button type="button" class="btn btn-green" data-pfapp="1" style="width:100%">📱 Start using the app</button>':'<p class="tiny" style="margin:0">Your answers help us plan your meals.</p><button type="button" class="btn btn-line" id="meQuiz" style="width:100%">Edit the questionnaire</button>')+'</div>';
+      '<div class="pf-app"><div class="uplbl">The app</div>'+(QZ.app==='no'?'<p class="tiny" style="margin:0">You use Apricota only for orders and delivery.</p><button type="button" class="btn btn-green" data-pfapp="1" style="width:100%">📱 Start using the app</button>':'<p class="tiny" style="margin:0">Your answers help us plan your meals.</p><button type="button" class="btn btn-line" id="meQuiz" style="width:100%">Edit the questionnaire</button>')+'</div>'+
+      (typeof MB!=='undefined'&&MB.user?'<div class="pf-del"><button type="button" class="lnk" id="meDel">Delete my account</button></div>':'');
     $('#meAv').onclick=function(){ A.meReopen=1; avPick(); }; if($('#meAvX')) $('#meAvX').onclick=function(){ avRemove(); meSheet(); };
     $('#meF').onsubmit=function(e){ e.preventDefault(); if(!pfSave('pfm')) return; toast('Saved ✓'); closeHab(); if(typeof renderApp==='function') renderApp(); };
     if($('#meQuiz')) $('#meQuiz').onclick=function(){ closeHab(); var lb=document.getElementById('aLogBtn'); if(lb) lb.click(); };
+    if($('#meDel')) $('#meDel').onclick=delSheet;
   }
+  /* Delete my account (Apple 5.1.1(v), Armen 2026-12-13): rpc apri_delete_me deletes the sign-in and the My Apricota page;
+     paid orders, receipts and messages stay as business records (Privacy Policy). Staff accounts are refused. */
+  function delSheet(){ $('#habT').textContent='Delete my account';
+    $('#habBody').innerHTML='<div class="del-box"><p style="margin:0"><b>This permanently deletes:</b></p><ul class="del-l"><li>your sign-in (email, phone and password)</li><li>your My Apricota page: questionnaire copy, weight, measurements, habits, photos, ratings and settings</li><li>family members you added</li></ul>'+
+      '<p class="tiny" style="margin:0">We keep only what the law requires: paid orders and receipts, delivery history and messages with our team. A running program is not cancelled by this; to stop deliveries, message us or call (515) 522-5555.</p>'+
+      '<label class="qchk"><input type="checkbox" id="delOk"> <span>I understand this cannot be undone.</span></label>'+
+      '<p class="tiny" id="delErr" role="alert" style="color:#B23A22;font-weight:800;margin:0" hidden></p>'+
+      '<button type="button" class="btn del-yes" id="delYes">Delete my account</button><button type="button" class="btn btn-line" id="delNo" style="width:100%">Cancel</button></div>';
+    $('#delNo').onclick=function(){ meSheet(); };
+    $('#delYes').onclick=function(){ var er=$('#delErr'), b=this; if(!$('#delOk').checked){ er.textContent='Please tick the box to confirm.'; er.hidden=false; $('#delOk').focus(); return; }
+      if(!(typeof MB!=='undefined'&&MB.user&&MB.sb)){ er.textContent='Please sign in again and try once more.'; er.hidden=false; return; }
+      b.disabled=true; b.textContent='Deleting…';
+      MB.sb.rpc('apri_delete_me').then(function(r){
+        if(r.error){ b.disabled=false; b.textContent='Delete my account'; er.textContent=/staff/.test(r.error.message||'')?'This is a staff account. It cannot be deleted here.':'Could not delete the account. Please try again or call (515) 522-5555.'; er.hidden=false; return; }
+        var fin=function(){ MB_LS.concat(['myapri-acct','myapri-calc','myapri-wview']).forEach(function(k){ try{ localStorage.removeItem(k); }catch(x){} }); try{ sessionStorage.setItem('myapri-deleted','1'); }catch(x){} location.hash='#home'; location.reload(); };
+        MB.sb.auth.signOut().then(fin,fin); },function(){ b.disabled=false; b.textContent='Delete my account'; er.textContent='No connection. Please try again.'; er.hidden=false; }); };
+  }
+  try{ if(sessionStorage.getItem('myapri-deleted')){ sessionStorage.removeItem('myapri-deleted'); setTimeout(function(){ try{ toast('Your account was deleted'); }catch(x){} },800); } }catch(x){}
   function openHab(k){ habTarget=null; habK=k; if(k==='rings') ringEditor(); else if(k==='settings') settingsSheet(); else if(k==='me') meSheet(); else habBody(); $('#habSheet').hidden=false; }
   function closeHab(){ $('#habSheet').hidden=true; habK=null; }
 
@@ -7287,6 +7310,19 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Approve":["Հաստատել", "Подтвердить", "Aprobar"],
 "Decline":["Մերժել", "Отклонить", "Rechazar"],
 "Mark what we should leave out of your meals. Our team checks it and adds it to your plan.":["Նշեք, թե ինչը պետք է չլինի ձեր սննդում։ Մեր թիմը կստուգի և կավելացնի ձեր ծրագրում։", "Отметьте, что убрать из вашего питания. Наша команда проверит и добавит в ваш план.", "Marque lo que debemos quitar de sus comidas. Nuestro equipo lo revisa y lo añade a su plan."],
+"Delete my account":["Ջնջել իմ հաշիվը", "Удалить мой аккаунт", "Eliminar mi cuenta"],
+"This permanently deletes:":["Սա ընդմիշտ ջնջում է՝", "Это навсегда удалит:", "Esto elimina para siempre:"],
+"your sign-in (email, phone and password)":["ձեր մուտքը (էլ. փոստ, հեռախոս և գաղտնաբառ)", "ваш вход (email, телефон и пароль)", "su acceso (correo, teléfono y contraseña)"],
+"your My Apricota page: questionnaire copy, weight, measurements, habits, photos, ratings and settings":["ձեր «Իմ Apricota» էջը՝ հարցաշարի պատճենը, քաշը, չափսերը, սովորությունները, նկարները, գնահատականները և կարգավորումները", "вашу страницу «Моя Apricota»: копию анкеты, вес, замеры, привычки, фото, оценки и настройки", "su página Mi Apricota: copia del cuestionario, peso, medidas, hábitos, fotos, valoraciones y ajustes"],
+"family members you added":["ձեր ավելացրած ընտանիքի անդամներին", "добавленных вами членов семьи", "los familiares que agregó"],
+"We keep only what the law requires: paid orders and receipts, delivery history and messages with our team. A running program is not cancelled by this; to stop deliveries, message us or call (515) 522-5555.":["Պահում ենք միայն այն, ինչ պահանջում է օրենքը՝ վճարված պատվերները և անդորրագրերը, առաքումների պատմությունը և մեր թիմի հետ նամակագրությունը։ Ընթացող ծրագիրը սրանով չի չեղարկվում. առաքումները դադարեցնելու համար գրեք մեզ կամ զանգեք (515) 522-5555։", "Мы храним только то, что требует закон: оплаченные заказы и чеки, историю доставок и переписку с нашей командой. Текущая программа этим не отменяется; чтобы остановить доставки, напишите нам или позвоните (515) 522-5555.", "Solo guardamos lo que exige la ley: pedidos pagados y recibos, historial de entregas y mensajes con nuestro equipo. Esto no cancela un programa en curso; para detener las entregas, escríbanos o llame al (515) 522-5555."],
+"I understand this cannot be undone.":["Հասկանում եմ, որ սա հնարավոր չէ հետ շրջել։", "Я понимаю, что это нельзя отменить.", "Entiendo que esto no se puede deshacer."],
+"Please tick the box to confirm.":["Հաստատելու համար նշեք վանդակը։", "Отметьте галочку для подтверждения.", "Marque la casilla para confirmar."],
+"Please sign in again and try once more.":["Խնդրում ենք նորից մուտք գործել և փորձել կրկին։", "Пожалуйста, войдите снова и повторите.", "Inicie sesión de nuevo e inténtelo otra vez."],
+"Deleting…":["Ջնջվում է…", "Удаляем…", "Eliminando…"],
+"This is a staff account. It cannot be deleted here.":["Սա աշխատակցի հաշիվ է։ Այն այստեղից չի ջնջվում։", "Это аккаунт сотрудника. Здесь его удалить нельзя.", "Es una cuenta de personal. No se puede eliminar aquí."],
+"Could not delete the account. Please try again or call (515) 522-5555.":["Չհաջողվեց ջնջել հաշիվը։ Փորձեք կրկին կամ զանգեք (515) 522-5555։", "Не удалось удалить аккаунт. Попробуйте снова или позвоните (515) 522-5555.", "No se pudo eliminar la cuenta. Inténtelo de nuevo o llame al (515) 522-5555."],
+"Your account was deleted":["Ձեր հաշիվը ջնջված է", "Ваш аккаунт удалён", "Su cuenta fue eliminada"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
