@@ -423,7 +423,7 @@ Storage.prototype.setItem=function(k,v){var r=orig.apply(this,arguments);
   else if(k==="myapri-acct"){var a=JSON.parse(v);if(a&&a.email&&!sent["a"+a.email]){mark("a"+a.email);post("signup",{name:a.name,email:a.email,phone:a.phone});}}
  }}catch(e){}return r;};
 })();</script>
-<style>#cardFields,.paywal,.paysep,#feeNote{display:none!important}</style>
+<style>#cardFields[hidden],#feeNote[hidden],.paywal,.paysep{display:none!important}#cardFields{display:block!important}</style>
 <style id="calmCss">
 /* 2026-12-08 calmer, more real look: flat buttons, light borders instead of heavy shadows, no floating decorations */
 html:root{--muted:#4B6460;--g3d:var(--green-btn);--g3d-sh:none;--card-sh:0 0 0 1px rgba(29,77,72,.09),0 2px 8px rgba(29,77,72,.05)}
@@ -1483,7 +1483,7 @@ body.ringdrag{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .wapple{background:#000;color:#fff}.wgoogle{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #c9c9c9}
 .paysep{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;font-weight:700}.paysep::before,.paysep::after{content:"";flex:1;height:1px;background:var(--line)}
 #placeBtn:disabled{opacity:.8;cursor:default}
-#cardFields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#cardFields{margin-top:4px}
 .qini{font:900 26px var(--display)!important;letter-spacing:.14em;text-transform:uppercase;max-width:170px;text-align:center}
 .ringedit.on{background:var(--green-btn);color:#fff}
 .fdlist{overflow:auto;display:flex;flex-direction:column;gap:4px;margin:0 -6px;padding:0 6px;overscroll-behavior:contain;min-height:200px}
