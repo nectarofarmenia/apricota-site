@@ -7768,7 +7768,7 @@ setLang(saved);
     fam:{en:'Family',hy:'Ընտանիք',ru:'Семья',es:'Familia'},
     meS:{en:'Me',hy:'Ես',ru:'Я',es:'Yo'},
     addF:{en:'Add a family member',hy:'Ավելացնել ընտանիքի անդամ',ru:'Добавить члена семьи',es:'Añadir a un familiar'},
-    addSub:{en:'Child, parent or another relative',hy:'Երեխա, ծնող կամ այլ հարազատ',ru:'Ребёнок, родитель или другой родственник',es:'Hijo, padre u otro familiar'},
+    addSub:{en:'Child, parent or another relative',hy:'Երեխա, ծնող կամ այլ հարազատ',ru:'Ребёнок, родитель или другой родственник',es:'Hijo, padre u otro familiar'},myDet:{en:'✎ Edit my details',hy:'✎ Խմբագրել իմ տվյալները',ru:'✎ Изменить мои данные',es:'✎ Editar mis datos'},
     addS:{en:'Add',hy:'Ավելացնել',ru:'Добавить',es:'Añadir'},
     rowL:{en:'My family: tap a person to see or change their details',hy:'Իմ ընտանիքը․ սեղմեք մարդու վրա՝ նրա տվյալները տեսնելու կամ փոխելու համար',ru:'Моя семья: нажмите на человека, чтобы увидеть или изменить его данные',es:'Mi familia: toca a una persona para ver o cambiar sus datos'},
     title:{en:'Family orders',hy:'Պատվեր ընտանիքի համար',ru:'Заказ для семьи',es:'Pedidos para la familia'},
@@ -7949,11 +7949,12 @@ setLang(saved);
     sw.innerHTML='<div class="fam-sw-h"><h2 id="famSwH">'+esc(t('fam'))+'</h2><button type="button" class="fam-x" data-swx="1" aria-label="'+esc(t('close'))+'">×</button></div><div class="fam-sw-l">'+
       '<button type="button" class="fam-sw-i on" data-fme="1" aria-current="true"><span class="fam-av"><i>'+esc(ini(nm||'A'))+'</i></span><span class="fam-sw-t"><b>'+esc(nm)+'</b><small>'+esc(t('meS'))+'</small></span><span class="fam-ck" aria-hidden="true">✓</span></button>'+
       (u?S.list:[]).map(function(r){ return '<button type="button" class="fam-sw-i'+(r.kind==='child'?' k':'')+'" data-fpe="'+esc(r.id)+'"><span class="fam-av"><i>'+esc(ini(r.name))+'</i></span><span class="fam-sw-t"><b>'+esc(r.name)+'</b><small>'+esc(r.rel||'')+'</small></span></button>'; }).join('')+
-      '<button type="button" class="fam-sw-i add" data-fadd="1"><span class="fam-av"><i aria-hidden="true">+</i></span><span class="fam-sw-t"><b>'+esc(t('addF'))+'</b><small>'+esc(t('addSub'))+'</small></span></button></div>';
+      '<button type="button" class="fam-sw-i add" data-fadd="1"><span class="fam-av"><i aria-hidden="true">+</i></span><span class="fam-sw-t"><b>'+esc(t('addF'))+'</b><small>'+esc(t('addSub'))+'</small></span></button></div><button type="button" class="lnk fam-sw-ed" data-fedit="1" style="display:block;margin:10px auto 2px;min-height:44px;font-weight:800">'+esc(t('myDet'))+'</button>';
     if(sw.showModal) sw.showModal(); else sw.setAttribute('open',''); try{ window.avPaint&&window.avPaint(); }catch(x){} var f=sw.querySelector('.fam-sw-i'); if(f) f.focus(); }
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('#aWho')){ e.preventDefault(); var u=me(); if(u) load(function(){ if(sw.open) openSw(); }); openSw(); } });
-  sw.addEventListener('click',function(e){ if(e.target===sw||e.target.closest('[data-swx]')){ sw.close(); return; } var b=e.target.closest('[data-fme],[data-fpe],[data-fadd]'); if(!b) return; sw.close();
-    if(b.dataset.fme){ var mb=document.getElementById('aMeBtn'); if(mb) mb.click(); return; }
+  sw.addEventListener('click',function(e){ if(e.target===sw||e.target.closest('[data-swx]')){ sw.close(); return; } var b=e.target.closest('[data-fme],[data-fpe],[data-fadd],[data-fedit]'); if(!b) return; sw.close();
+    if(b.dataset.fedit){ var mb=document.getElementById('aMeBtn'); if(mb) mb.click(); return; }
+    if(b.dataset.fme){ /* «Me» = back to my own page; it no longer opens «My details» by itself (Armen 2026-12-13) */ if(location.hash!=='#my-apri') location.hash='#my-apri'; window.scrollTo({top:0,behavior:'smooth'}); return; }
     if(b.dataset.fadd){ S.form=true; S.err=''; location.hash='family'; return; }
     S.focusId=b.dataset.fpe; location.hash='family'; setTimeout(function(){ var c=pg.querySelector('[data-frm="'+S.focusId+'"]'); var card=c&&(c.closest('.fam-card')||c); if(card){ card.scrollIntoView({block:'center'}); card.setAttribute('tabindex','-1'); card.focus(); card.classList.add('fam-hl'); } },700); });
   setInterval(drawRow,2000);
