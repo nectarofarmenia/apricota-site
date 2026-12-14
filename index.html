@@ -511,8 +511,8 @@ html:root .hero .stats>div:first-child{background:var(--green-btn)!important;box
 .plist>.prow .lnk{color:#17675E}
 .plist>.prow .sumrow>.num{color:#17675E!important}
 </style>
-<script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false,fab:false};</script>
-<script src="/a11y.js?v=1" defer></script>
+<script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false,fab:false,back:'#hbBtn'};</script>
+<script src="/a11y.js?v=2" defer></script>
 <style id="kb-css">
 /* On-screen keyboard open (phone/iPad): the floating menu, the questionnaire «Send» bar and the ↑ button step aside so they never jump up over the field being typed in (Armen 2026-12-13) */
 html.kb-open .island,html.kb-open .a-nav,html.kb-open .qbar,html.kb-open #toTop,html.kb-open .totop{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
@@ -1429,7 +1429,7 @@ dialog.dz figcaption{padding:14px 56px 16px 18px;font:800 17px var(--display,var
 .dbody h3{font:800 16px/1.25 var(--display);color:var(--ink)}
 .mnote{margin:0;font-size:13px;color:#4F5D59;text-align:center}
 .dmeta{font-size:12.5px;font-weight:700;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.dmeta span{white-space:nowrap;border-radius:999px;padding:3px 10px;line-height:1.3}
+.dmeta span{white-space:nowrap;border-radius:999px;padding:3px 10px;line-height:1.3;max-width:100%}@media (max-width:520px){.dmeta span{white-space:normal;overflow-wrap:break-word}}
 .dmeta .mt{background:#F7F2EB;color:#5B4A3A}
 .dmeta .pt{background:#E6F4EF;color:#17675E}
 
@@ -2213,7 +2213,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
       <div class="grid progs" id="progCards"></div>
       <div class="card group">
         <div style="flex:1 1 300px;min-width:0"><h3 style="font-size:22px">Ordering for 2 or more people at one address?</h3><p style="margin:6px 0 0;color:var(--muted)">Enter the number of people to see your group price.</p></div>
-        <div class="stepper" aria-label="Number of people"><button class="pm" data-p="-1" aria-label="Fewer people">−</button><span class="num"><b class="pN">1</b></span><button class="pm" data-p="1" aria-label="More people">+</button></div>
+        <div class="stepper" role="group" aria-label="Number of people"><button class="pm" data-p="-1" aria-label="Fewer people">−</button><span class="num"><b class="pN">1</b></span><button class="pm" data-p="1" aria-label="More people">+</button></div>
         <div class="gnote" style="flex:1 1 220px;min-width:0"><span>People:</span> <b class="pN">1</b><br><span class="gmsg">Choose 2 or more people to see the group price</span></div>
       </div>
       <div class="notsure"><span style="font-weight:800;color:var(--ink)">Not sure which one?</span> <span style="color:var(--muted)">Answer a few questions and we'll suggest a program.</span> <a class="btn btn-green" href="#quiz">Start questionnaire</a></div>
@@ -2322,7 +2322,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
         <h2>1 · Program</h2>
         <div style="display:flex;flex-wrap:wrap;gap:8px" id="oTypes"></div>
         <div class="len" id="oLen"></div>
-        <div class="sumrow" style="align-items:center;flex-wrap:wrap;gap:10px"><span style="font-weight:700">Number of people</span><div class="stepper" aria-label="Number of people"><button class="pm" data-p="-1" aria-label="Fewer people">−</button><span class="num"><b class="pN">1</b></span><button class="pm" data-p="1" aria-label="More people">+</button></div></div>
+        <div class="sumrow" style="align-items:center;flex-wrap:wrap;gap:10px"><span style="font-weight:700">Number of people</span><div class="stepper" role="group" aria-label="Number of people"><button class="pm" data-p="-1" aria-label="Fewer people">−</button><span class="num"><b class="pN">1</b></span><button class="pm" data-p="1" aria-label="More people">+</button></div></div>
         <p class="gmsg" style="margin:0;font-size:14px;color:var(--muted)">Choose 2 or more people to see the group price</p>
         <div class="f" style="display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px"><span>Start date</span>
           <div id="oStartReq" class="note-mint" style="font-weight:700;display:block;line-height:1.5"></div>
@@ -5471,7 +5471,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   var phOf=function(x){ var tr=window.APRI_TRD&&window.APRI_TRD(x[0]), ks=[dishK(x[0])].concat(tr?tr.map(dishK):[]); for(var i=0;i<ks.length;i++) if(DPH[ks[i]]) return DPH[ks[i]]; return x[6]&&DIMG[x[6]]||''; };
   setTimeout(function(){ try{ fetch('https://oddqwjvqqvoeqdrnasqc.supabase.co/rest/v1/apri_dish_photo?select=k,name,img,updated_at&order=updated_at.desc',{headers:{apikey:'sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0',Authorization:'Bearer sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0'}})
     .then(function(r){ return r.ok?r.json():[]; }).then(function(L){ if(!Array.isArray(L)||!L.length) return; L.forEach(function(x){ if(x&&x.k&&/^data:image\//.test(x.img)) DPH[x.k]=x.img; }); DPL=L.filter(function(x){ return x&&/^data:image\//.test(x.img); }).slice(0,10); try{ renderMenu(); }catch(e){} }).catch(function(){}); }catch(e){} },900);
-  function dCard(x){ var ph=phOf(x); return '<article class="dc"><div class="dph '+x[1]+'">'+(ph?'<button type="button" class="dzoom"><img class="dimg" src="'+ph+'" alt="'+x[0].replace(/"/g,'')+'" loading="lazy"></button>':'<svg aria-hidden="true"><use href="#apri"/></svg>')+(x[4]?'<span class="dbadge">Armenian classic</span>':'')+'</div><div class="dbody"><h3>'+x[0]+'</h3><div class="dmeta"><span class="mt">'+CATN[catOf(x)]+'</span><span class="pt">'+PROT[x[3]]+'</span></div></div></article>'; }
+  function dCard(x){ var ph=phOf(x); return '<article class="dc"><div class="dph '+x[1]+'">'+(ph?'<button type="button" class="dzoom"><img class="dimg" src="'+ph+'" alt="'+x[0].replace(/"/g,'')+'" loading="lazy"></button>':'<svg aria-hidden="true"><use href="#apri"/></svg>')+(x[4]?'<span class="dbadge">Armenian classic</span>':'')+'</div><div class="dbody"><h3>'+x[0]+'</h3><div class="dmeta"><span class="mt">'+CATN[catOf(x)]+'</span>'+(PROT[x[3]]&&PROT[x[3]]!==CATN[catOf(x)]?'<span class="pt">'+PROT[x[3]]+'</span>':'')+'</div></div></article>'; }
   /* tap a dish photo to see it large */
   (function(){ var dl;
     function open(img){ if(!dl){ dl=document.createElement('dialog'); dl.className='dz'; dl.innerHTML='<figure><img id="dzImg" alt=""><figcaption id="dzCap"></figcaption></figure><button type="button" class="dz-x" aria-label="Close">×</button>'; document.body.appendChild(dl);
@@ -5647,8 +5647,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     var need=r==='my-apri'&&((!MB.user&&(!guest||MB.offer||MB.force))||MB.need||MB.mode==='newpw');
     if(!need&&MB.welcome&&r==='my-apri'){ if(!g){ g=document.createElement('div'); g.id='mbGate'; g.className='mb-gate'; document.body.appendChild(g); }
       g.innerHTML='<div class="mb-card mb-wel"><div class="mb-confetti" aria-hidden="true">🎉</div><h1><span>Welcome to Apricota</span>'+(MB.welcome.trim()?', '+qzEsc(MB.welcome):'')+'!</h1><p class="tiny" style="font-size:16px;margin:0">Your personal page is ready.</p>'+igInvite()+
-        '<h2 class="pf-q">How do you want to use Apricota?</h2><button type="button" class="pf-opt pf-yes" data-mbw="quiz"><b>📱 I want to use the app</b><span>Weight, water, meals, reminders and a meal plan made for you. We will ask a few more questions.</span></button><button type="button" class="pf-opt" data-mbw="short"><b>🛍️ Only orders and delivery</b><span>Just your name, phone and address.</span></button><button type="button" class="lnk" data-mbw="page" style="align-self:center">Decide later · go to my page</button></div>'; mbTop(); return; }
-    if(!need){ if(g) g.remove(); if(r==='my-apri'&&MB.user) mbTop(); return; }
+        '<h2 class="pf-q">How do you want to use Apricota?</h2><button type="button" class="pf-opt pf-yes" data-mbw="quiz"><b>📱 I want to use the app</b><span>Weight, water, meals, reminders and a meal plan made for you. We will ask a few more questions.</span></button><button type="button" class="pf-opt" data-mbw="short"><b>🛍️ Only orders and delivery</b><span>Just your name, phone and address.</span></button><button type="button" class="lnk" data-mbw="page" style="align-self:center">Decide later · go to my page</button></div>'; mbDlg(g); mbTop(); return; }
+    if(!need){ if(g){ g.remove(); mbDlgEnd(); } if(r==='my-apri'&&MB.user) mbTop(); return; }
     if(!MB.sb&&mbHasSession()&&!MB.user){ mbClient(function(){}); }
     if(!g){ g=document.createElement('div'); g.id='mbGate'; g.className='mb-gate'; document.body.appendChild(g); }
     var h;
@@ -5660,7 +5660,20 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     else if(MB.offer&&MB.mode==='in'&&!MB.err&&!MB.msg) h='<svg class="mb-apri" aria-hidden="true"><use href="#apri"/></svg><h1>Apricota is free</h1><p class="tiny" style="font-size:16px;margin:0">You have tried the example page. To keep <b>your own</b> weight, water, meals and questionnaire, create a free account: your data is saved on your personal page and only the Apricota team can see it.</p><button type="button" class="btn btn-green" data-mbm="up">Create free account</button><button type="button" class="btn btn-line" data-mbm="in2">I already have an account</button><button type="button" class="lnk mb-sw" data-mbx="1">Keep exploring</button>';
     else h='<h1>Log in</h1><p class="tiny" style="font-size:15px">Your page: progress, meals, water and your questionnaire.</p><form id="mbInF" class="qq" novalidate><div class="qf" style="grid-template-columns:1fr">'+mbF('mbE','Email','email','username')+mbF('mbP','Password','password','current-password')+'</div><button class="btn btn-green">Log in</button></form><p class="tiny mb-sw"><button type="button" class="lnk" data-mbm="forgot">Forgot your password?</button></p><p class="tiny mb-sw"><span>New here?</span> <button type="button" class="lnk" data-mbm="up">Create your account</button></p>';
     var cl='en'; try{ cl=localStorage.getItem('myapri-lang')||'en'; }catch(x){}
-    g.innerHTML='<div class="mb-card'+(MB.offer&&MB.mode==='in'&&!MB.err&&!MB.msg?' mb-wel':'')+'">'+(guest&&r==='my-apri'?'<button type="button" class="mb-home" data-mbx="1" aria-label="Close">×</button>':'<a class="mb-home" href="#home" aria-label="Home">×</a>')+'<div class="langs mb-lang" role="group" aria-label="Language">'+[['en','EN'],['hy','ՀԱՅ'],['ru','РУС'],['es','ES']].map(function(l){ return '<button type="button" data-mblang="'+l[0]+'" class="'+(cl===l[0]?'on':'')+'">'+l[1]+'</button>'; }).join('')+'</div>'+h+'<p class="qerr" id="mbErr"'+(MB.err?'':' hidden')+'>'+qzEsc(MB.err)+'</p>'+(MB.err===MB_EXISTS?mbExistBtns():'')+(MB.msg?'<p class="mb-msg">'+qzEsc(MB.msg)+'</p>':'')+'</div>'; }
+    g.innerHTML='<div class="mb-card'+(MB.offer&&MB.mode==='in'&&!MB.err&&!MB.msg?' mb-wel':'')+'">'+(guest&&r==='my-apri'?'<button type="button" class="mb-home" data-mbx="1" aria-label="Close">×</button>':'<a class="mb-home" href="#home" aria-label="Home">×</a>')+'<div class="langs mb-lang" role="group" aria-label="Language">'+[['en','EN'],['hy','ՀԱՅ'],['ru','РУС'],['es','ES']].map(function(l){ return '<button type="button" data-mblang="'+l[0]+'" class="'+(cl===l[0]?'on':'')+'">'+l[1]+'</button>'; }).join('')+'</div>'+h+'<p class="qerr" id="mbErr"'+(MB.err?'':' hidden')+'>'+qzEsc(MB.err)+'</p>'+(MB.err===MB_EXISTS?mbExistBtns():'')+(MB.msg?'<p class="mb-msg">'+qzEsc(MB.msg)+'</p>':'')+'</div>'; mbDlg(g); }
+  /* the sign-in window is a modal dialog for keyboard and screen-reader users (WCAG 2.1.2/2.4.3/4.1.2, agent 2026-12-14):
+     focus moves into it, Tab stays inside, Escape = the × button, focus goes back where it was when it closes */
+  function mbDlg(g){ if(!g) return; g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true'); var h=g.querySelector('h1');
+    if(h){ h.id='mbGateH'; h.tabIndex=-1; g.setAttribute('aria-labelledby','mbGateH'); } else g.removeAttribute('aria-labelledby');
+    if(!MB.gOn){ MB.gOn=1; var a=document.activeElement; MB.gRet=(a&&a!==document.body&&!g.contains(a))?a:null; }
+    if(!g.contains(document.activeElement)&&h){ try{ h.focus({preventScroll:true}); }catch(x){ h.focus(); } } }
+  function mbDlgEnd(){ if(!MB.gOn) return; MB.gOn=0; var b=MB.gRet; MB.gRet=null; if(b&&document.contains(b)&&b.getClientRects().length){ try{ b.focus({preventScroll:true}); }catch(x){} } }
+  document.addEventListener('keydown',function(e){ var g=document.getElementById('mbGate'); if(!g||!g.getClientRects().length) return; if(e.target&&e.target.closest&&e.target.closest('#nofa-a11y-panel')) return;
+    if(e.key==='Escape'){ var x=g.querySelector('.mb-home'); if(x){ e.preventDefault(); x.click(); } return; }
+    if(e.key!=='Tab') return;
+    var f=[].filter.call(g.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])'),function(el){ return el.getClientRects().length; });
+    if(!f.length) return; var i=f.indexOf(document.activeElement);
+    if(e.shiftKey){ if(i<=0){ e.preventDefault(); f[f.length-1].focus(); } } else if(i<0||i===f.length-1){ e.preventDefault(); f[0].focus(); } });
   function mbOfferCheck(){ if(!MB.guest||MB.offer||MB.force||(location.hash||'')!=='#my-apri') return; if(!MB.t0) MB.t0=Date.now();
     if((MB.acts||0)>=5||Date.now()-MB.t0>=180000){ MB.offer=true; MB.mode='in'; MB.err=''; MB.msg=''; mbGate(); } }
   setInterval(mbOfferCheck,5000);
@@ -5831,6 +5844,26 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
 (function(){
 window.APRI_TRD=function(s){ return D[s]; };
 var D={
+"apricota home":["Apricota՝ գլխավոր էջ", "Apricota — главная", "Apricota — inicio"],
+"Today's meals clock":["Այսօրվա ուտեստների ժամացույց", "Часы блюд на сегодня", "Reloj de las comidas de hoy"],
+"Today's meals":["Այսօրվա ուտեստները", "Блюда на сегодня", "Comidas de hoy"],
+"Today’s meals":["Այսօրվա ուտեստները", "Блюда на сегодня", "Comidas de hoy"],
+"Program type":["Ծրագրի տեսակը", "Тип программы", "Tipo de programa"],
+"Menu categories":["Մենյուի բաժինները", "Разделы меню", "Categorías del menú"],
+"Less":["Պակաս", "Меньше", "Menos"],
+"More":["Ավելի", "Больше", "Más"],
+"Main":["Հիմնական բովանդակություն", "Основное содержимое", "Contenido principal"],
+"Cookies":["Cookie ֆայլեր", "Файлы cookie", "Cookies"],
+"Goal progress":["Առաջընթացը դեպի նպատակ", "Прогресс к цели", "Progreso hacia la meta"],
+"Add profile photo":["Ավելացնել պրոֆիլի նկար", "Добавить фото профиля", "Añadir foto de perfil"],
+"Open progress":["Բացել առաջընթացը", "Открыть прогресс", "Abrir progreso"],
+"Weight trend":["Քաշի փոփոխությունը", "Динамика веса", "Tendencia del peso"],
+"Switch profile: me or a family member":["Փոխել էջը՝ ես կամ ընտանիքի անդամ", "Сменить профиль: я или член семьи", "Cambiar perfil: yo o un familiar"],
+"Contact us: call or text":["Կապվեք մեզ հետ՝ զանգ կամ SMS", "Связаться с нами: звонок или SMS", "Contáctanos: llamada o mensaje"],
+"Daily habits":["Օրվա սովորություններ", "Ежедневные привычки", "Hábitos diarios"],
+"Sections":["Բաժիններ", "Разделы", "Secciones"],
+"Dish groups":["Ուտեստների խմբեր", "Группы блюд", "Grupos de platos"],
+"Quick messages":["Արագ հաղորդագրություններ", "Быстрые сообщения", "Mensajes rápidos"],
 "From our kitchen":["Մեր խոհանոցից", "С нашей кухни", "De nuestra cocina"],
 "Real photos of this week’s meals":["Այս շաբաթվա ուտեստների իրական նկարներ", "Настоящие фото блюд этой недели", "Fotos reales de las comidas de esta semana"],
 "Target weight (kg)":["Նպատակային քաշ (կգ)", "Целевой вес (кг)", "Peso objetivo (kg)"],
@@ -7536,6 +7569,8 @@ function look(t){
   var mm=t.match(/^(Neck|Chest|Upper arm|Waist|Hips|Thigh|Calf) \((in|cm)\)$/); if(mm) return tw(mm[1])+' ('+(mm[2]==='cm'?['սմ','см','cm'][li]:['դյմ','дюйм','in'][li])+')';
   var mi=t.match(/^(Breakfast|Fruit snack|Lunch|Snack|Dinner) in (\d+) minutes (.+)$/); if(mi&&D[mi[1]]){ var mn=D[mi[1]][li]; return [mn+'՝ '+mi[2]+' րոպեից ',mn+' через '+mi[2]+' мин ',mn+' en '+mi[2]+' min '][li]+mi[3]; }
   var im=t.match(/^In (\d+) min$/); if(im) return [im[1]+' րոպեից','Через '+im[1]+' мин','En '+im[1]+' min'][li];
+  var pf=t.match(/^(Photo|Favorite): (.+)$/); if(pf) return (pf[1]==='Photo'?['Նկար՝ ','Фото: ','Foto: ']:['Սիրելի՝ ','Избранное: ','Favorito: '])[li]+(D[pf[2]]?D[pf[2]][li]:pf[2]); /* screen-reader labels of dish photos/hearts (agent 2026-12-14) */
+  var gl=t.match(/^Glass (\d+)$/); if(gl) return ['Բաժակ ','Стакан ','Vaso '][li]+gl[1];
   var sv=t.match(/^Saved: (.+)$/); if(sv) return ['Պահպանված է՝ ','Сохранено: ','Guardado: '][li]+uconv(sv[1]);
   if(/^[\d.,\s·−+\-–″<>≈↘\/]*(lbs|kg|cm|kcal)[\d.,\s·−+\-–″<>≈↘\/a-z]*$/.test(t)) return uconv(t);
   return null;
@@ -7678,7 +7713,8 @@ setLang(saved);
   m.addEventListener('click',function(e){ var g=e.target.closest('[data-hblang]'); if(g){ e.stopPropagation(); if(window.apSetLang) window.apSetLang(g.dataset.hblang); mark(); return; } });
   m.addEventListener('click',function(e){ var a=e.target.closest('a'); if(!a) return; if(a.dataset.hbtop){ e.preventDefault(); if(location.hash&&location.hash!=='#home') location.hash='home'; window.scrollTo({top:0,behavior:'smooth'}); } set(false); });
   document.addEventListener('click',function(e){ if(!e.target.closest('#hb')) set(false); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') set(false); });
+  document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; var inM=!m.hidden&&m.contains(document.activeElement); set(false); if(inM) b.focus(); });
+  document.getElementById('hb').addEventListener('focusout',function(e){ var t=e.relatedTarget; if(!m.hidden&&t&&!t.closest('#hb')&&!t.closest('#nofa-a11y-panel')) set(false); });
   var lb=document.getElementById('lpBtn'); if(lb) lb.addEventListener('click',function(){ set(false); });
 })();
 </script>

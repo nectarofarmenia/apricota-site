@@ -116,7 +116,7 @@
     render(); panel.hidden = false; if (fab) { fab.setAttribute("aria-expanded", "true"); }
     var first = panel.querySelector("button"); if (first) { first.focus(); }
   }
-  function closeP() { if (panel) { panel.hidden = true; } if (fab) { fab.setAttribute("aria-expanded", "false"); } if (lastFocus && lastFocus.focus && D.contains(lastFocus)) { lastFocus.focus(); } }
+  function closeP() { if (panel) { panel.hidden = true; } if (fab) { fab.setAttribute("aria-expanded", "false"); } var bk = lastFocus; if (!bk || !bk.focus || !D.contains(bk) || !bk.getClientRects().length) { bk = (CFG.back && D.querySelector(CFG.back)) || (fab && D.contains(fab) ? fab : null); } if (bk && bk.focus) { bk.focus(); } }
   D.addEventListener("click", function (e) {
     if (panel && !panel.hidden && !panel.contains(e.target) && !e.target.closest("#nofa-a11y-fab,.nofa-a11y-mi")) { closeP(); }
     var mi = e.target.closest(".nofa-a11y-mi"); if (mi) { e.preventDefault(); var inHm = mi.closest(".hMenu"), inHb = mi.closest(".hb-menu"); if (inHb) { inHb.hidden = true; var hbb = D.getElementById("hbBtn"); if (hbb) { hbb.setAttribute("aria-expanded", "false"); } } openP(); if (inHm) { var mb = D.getElementById("hMenuBtn"); if (mb) { setTimeout(function () { if (D.querySelector(".hMenu")) { mb.click(); } var f = panel && panel.querySelector("button"); if (f) { f.focus(); } }, 0); } } }
