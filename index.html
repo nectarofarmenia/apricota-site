@@ -7584,7 +7584,7 @@ function trNode(n){
   if(n.nodeValue!==out) n.nodeValue=out;
 }
 function trEl(el){
-  ['placeholder','aria-label'].forEach(function(a){ if(!el.hasAttribute||!el.hasAttribute(a)) return; var k='__en_'+a; if(el[k]===undefined) el[k]=el.getAttribute(a); var v=el[k], r=li>=0?look(v.trim()):null; el.setAttribute(a, r!=null?r:v); });
+  ['placeholder','aria-label'].forEach(function(a){ if(!el.hasAttribute||!el.hasAttribute(a)) return; var k='__en_'+a, ks='__set_'+a, cur=el.getAttribute(a); if(el[k]===undefined||cur!==el[ks]) el[k]=cur; /* code changed the label since we translated it → translate the new one */ var v=el[k], r=li>=0?look(v.trim()):null; el[ks]=r!=null?r:v; if(cur!==el[ks]) el.setAttribute(a, el[ks]); });
 }
 function walk(root){
   if(root.nodeType===3){ if(!root.parentNode||!SKIP[root.parentNode.nodeName]) trNode(root); return; }
@@ -7594,11 +7594,12 @@ function walk(root){
   var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:function(n){ if(n.nodeType===1){ if(SKIP[n.nodeName]||n.classList.contains('langs')) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT;} return NodeFilter.FILTER_ACCEPT; }});
   var n; while((n=w.nextNode())){ if(n.nodeType===3) trNode(n); else trEl(n); }
 }
-var obs=new MutationObserver(function(ms){ obs.disconnect(); ms.forEach(function(m){ m.addedNodes.forEach(walk); }); obs.observe(document.body,{childList:true,subtree:true}); });
+var OBS_OPT={childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','placeholder']}; /* labels set by code later are translated too (agent 2026-12-14) */
+var obs=new MutationObserver(function(ms){ obs.disconnect(); ms.forEach(function(m){ if(m.type==='attributes'){ if(m.target.nodeType===1&&!(m.target.closest&&m.target.closest('.langs'))) trEl(m.target); return; } m.addedNodes.forEach(walk); }); obs.observe(document.body,OBS_OPT); });
 function setLang(l){
   if(LANGS.indexOf(l)<0) l='en'; L=l; li=LANGS.indexOf(l)-1;
   document.documentElement.lang=l;
-  obs.disconnect(); walk(document.body); obs.observe(document.body,{childList:true,subtree:true});
+  obs.disconnect(); walk(document.body); obs.observe(document.body,OBS_OPT);
   document.querySelectorAll('[data-lang]').forEach(function(b){ b.hidden = b.dataset.lang===l; });
   var cur=document.getElementById('lpCur'); if(cur) cur.textContent={en:'EN',hy:'ՀԱՅ',ru:'РУС',es:'ES'}[l];
   var menu=document.getElementById('lpMenu'); if(menu) menu.hidden=true;
