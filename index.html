@@ -400,7 +400,7 @@ function load(first){sb.rpc("apri_role").then(function(r){role=r.data||null;
       while(k<upto){var y=Math.floor(k/100),m=k%100+1;if(m>12){y++;m=1;}k=y*100+m;if(!have[k])H.months.push({y:y,m:m,inc:0});}
       H.months.sort(function(a,b){return (a.y*100+a.m)-(b.y*100+b.m);});}
     var hfJs=JSON.stringify(H),changed=false;
-    (kv.data||[]).forEach(function(r){var cur=null;try{cur=LS.getItem(r.key);}catch(e){}var nv=JSON.stringify(r.value);if(cur!==nv){put(r.key,r.value);changed=true;}else srv[r.key]=nv;});
+    (kv.data||[]).filter(function(r){ return String(r.key).indexOf("myapri-")===0; /* sys-* = server state (Edge Function), not admin data */ }).forEach(function(r){var cur=null;try{cur=LS.getItem(r.key);}catch(e){}var nv=JSON.stringify(r.value);if(cur!==nv){put(r.key,r.value);changed=true;}else srv[r.key]=nv;});
     if(first){Object.keys(LS).forEach(function(k){if(k.indexOf("myapri-")===0&&!LOCAL[k]&&!(kv.data||[]).some(function(r){return r.key===k;}))put(k,null);});}
     var oldHf=null;try{oldHf=LS.getItem("apri-hf-cache");}catch(e){}
     try{setI.call(LS,"apri-hf-cache",hfJs);SS.setItem("apri-role",role);}catch(e){}
