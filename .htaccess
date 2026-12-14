@@ -33,3 +33,11 @@ Header set Content-Disposition "inline; filename=\"Apricota.vcf\""
   ForceType application/json
   Header set Cache-Control "max-age=3600"
 </Files>
+
+# Pages always come fresh (the Apricota iPhone/iPad app kept showing an old copy after a fix — Armen 2026-12-13):
+# the app and browsers must re-check index.html / terms.html on every open (a quick 304 when nothing changed).
+<IfModule mod_headers.c>
+<FilesMatch "\.(html)$">
+  Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
+</IfModule>
