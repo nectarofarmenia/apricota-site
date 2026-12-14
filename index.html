@@ -519,6 +519,9 @@ html.kb-open .island,html.kb-open .a-nav,html.kb-open .qbar,html.kb-open #toTop,
 html.kb-open .qbar{position:static!important}
 /* iPhone/iPad draw time/date boxes wider than their column — keep them inside the card */
 .tpick{display:flex;align-items:center;gap:6px;min-width:0}.tpick select{flex:1 1 0;min-width:0;min-height:48px;font-size:17px;text-align:center}.tpick b{font-weight:900}
+/* footer columns take the width of their text: phone numbers and «Save our number» stay on one line when there is room (Armen 2026-12-13) */
+footer .cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),max-content))!important;column-gap:clamp(28px,6vw,72px)!important;justify-content:start}
+footer .col a .nw,footer .col a{overflow-wrap:normal}footer .col .nw{white-space:nowrap}
 input[type="time"],input[type="date"]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
 </style>
 </head><body>
@@ -2633,7 +2636,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
       <p style="margin:12px 0 0;font:700 11px var(--body);letter-spacing:.25em;color:#D3ECE5">HEALTHY MEALS · DELIVERED DAILY</p>
     </div>
     <div class="col"><b>Explore</b><a href="#home" data-go="menu">Menu</a><a href="#home" data-go="programs">Programs</a><a href="#home" data-go="free">Free tracker</a></div>
-    <div class="col"><b>Contact</b><a href="tel:+15155225555"><span>Office</span> · (515) 522-5555</a><a href="tel:+18885281312"><span>Delivery</span> · (888) 528-1312</a><a href="/apricota-en.vcf" data-vcf="en"><span aria-hidden="true">📇 </span><span>Save our number</span></a><a href="/apricota-hy.vcf" data-vcf="hy" lang="hy"><span aria-hidden="true">📇 </span>Պահպանել մեր համարը</a><a href="mailto:hello@apricota.am">hello@apricota.am</a><a href="https://www.instagram.com/healthyfood.usa/" target="_blank" rel="noopener">Instagram · @healthyfood.usa</a></div>
+    <div class="col"><b>Contact</b><a href="tel:+15155225555"><span>Office</span> · <span class="nw">(515) 522-5555</span></a><a href="tel:+18885281312"><span>Delivery</span> · <span class="nw">(888) 528-1312</span></a><a href="/apricota-en.vcf" data-vcf="en"><span aria-hidden="true">📇 </span><span>Save our number</span></a><a href="/apricota-hy.vcf" data-vcf="hy" lang="hy"><span aria-hidden="true">📇 </span>Պահպանել մեր համարը</a><a href="mailto:hello@apricota.am">hello@apricota.am</a><a href="https://www.instagram.com/healthyfood.usa/" target="_blank" rel="noopener">Instagram · @healthyfood.usa</a></div>
     
   </div>
   <div class="wrap base"><span>© 2026 Apricota. All rights reserved.</span><a href="/terms.html" style="color:inherit"><span>Terms &amp; Privacy</span></a><a href="/accessibility.html" style="color:inherit"><span>Accessibility</span> (ADA)</a><button type="button" class="ck-foot" data-ckopen="1"><span>Cookie settings</span></button></div>
@@ -2840,7 +2843,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     {id:'foods',q:'Foods you don’t eat',note:'Open the list and mark what we should leave out.',k:'foods',multi:1,ch:[],xk:['foodsAll'],f:[Fd('foodother','Anything else?')]},
     {id:'diet',q:'Have you tried a diet before?',k:'diet',ch:YN,sub:{v:'Yes',f:[Fd('dietwhat','Which one, and what was the result?','area')]}},
     {sec:'Final questions'},
-    {id:'startd',q:'When would you like to start?',show:function(){ return QZ.app!=='yes'; } /* app users don't order yet → no start date (Armen 2026-12-13) */,req:['startd'],note:'Our team will confirm the start day.',f:[Fd('startd','','date')]},
+    {id:'startd',q:'When would you like to start?',show:function(){ return qzOrderFlow(); } /* only when ordering → no start date for people who only use the app (Armen 2026-12-13) */,req:['startd'],note:'Our team will confirm the start day.',f:[Fd('startd','','date')]},
     {id:'addr',q:'Delivery address',req:['street','city','zip'],f:[Fd('street','Street address','text','747 E Green St'),Fd('apt','Apt / unit','text','Apt 400'),Fd('city','City'),Fd('state','State','text','CA'),Fd('zip','ZIP code','text','91101'),Fd('code','Building entry code','text','Optional')]},
     {id:'hear',q:'How did you hear about us?',k:'hear',ch:['Instagram','From the web','A friend recommended','Advertising','I’m already a customer','Other']},
     {id:'sign',q:'Confirm and sign',req:['cert','sign'],sign:1}
@@ -2871,6 +2874,9 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   },true);
   window.addEventListener('input',function(e){ if(e.target&&e.target.id==='fdQ') fdFilter(); },true);
   window.addEventListener('keydown',function(e){ if(e.key==='Escape'){ var sh=document.getElementById('fdSheet'); if(sh) sh.remove(); } });
+  /* who is filling in: someone ordering (came from #order/#start, or a guest) vs a signed-in person who only wants the app (Armen 2026-12-13: «I only want to register, but at the end it pushes me to the program») */
+  window.addEventListener('hashchange',function(e){ if((location.hash||'')!=='#quiz') return; var from=String(e.oldURL||'').split('#')[1]||''; try{ sessionStorage.setItem('apri-qflow',(from==='order'||from==='start')?'order':'app'); }catch(x){} [30,600,2500].forEach(function(ms){ setTimeout(function(){ try{ qzApply(); var eb=document.querySelector('#qPage .qp-head .eyebrow'); if(eb) eb.hidden=!qzOrderFlow(); }catch(y){} },ms); }); });
+  function qzOrderFlow(){ var f=''; try{ f=sessionStorage.getItem('apri-qflow')||''; }catch(x){} var signed=typeof MB!=='undefined'&&MB.user; if(!signed) return true; if(QZ.app==='yes') return false; return f==='order'; }
   function qzReq(c){ return typeof c.req==='function'? c.req() : c.req; }
   function qzStartOk(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return false; var d=new Date(+m[1],+m[2]-1,+m[3]); if(d.getMonth()!==+m[2]-1) return false; var t=new Date(); t.setHours(0,0,0,0); var lo=new Date(t.getTime()+2*864e5), hi=new Date(t.getTime()+365*864e5); return d>=lo&&d<=hi; }
   function qzOk(k){ return qzHas(QZ[k]) && (k!=='startd'||qzDateOk(QZ[k])); }
@@ -2929,7 +2935,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     var pg=$('#qPage'); if(!pg) return;
     if(!QZ.who&&(QZ.sent||QZ.goal||QZ.weight)) QZ.who='me';
     if(!QZ.who){ pg.innerHTML='<div class="qp-head"><a href="#home" style="font-weight:800;text-decoration:none">← Back to home</a><h1>Questionnaire</h1></div>'+whoBox(''); return; }
-    pg.innerHTML='<div class="qp-head"><a href="#home" style="font-weight:800;text-decoration:none">← Back to home</a>'+(QZ.app==='yes'?'':'<p class="eyebrow">Step 2 of 3 · Questionnaire</p>')+'<h1>Questionnaire</h1><p>Answer in any order. Your answers are saved as you go.</p></div>'+
+    pg.innerHTML='<div class="qp-head"><a href="#home" style="font-weight:800;text-decoration:none">← Back to home</a>'+(qzOrderFlow()?'<p class="eyebrow">Step 2 of 3 · Questionnaire</p>':'')+'<h1>Questionnaire</h1><p>Answer in any order. Your answers are saved as you go.</p></div>'+
       whoBox(QZ.who||'me')+QS.map(qzCard).join('')+
       '<div class="qbar"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><span class="qcnt" id="qCnt"></span><div class="bar"><i id="qBar2" style="width:0"></i></div></div><button type="button" class="btn btn-green" id="qSend">Send questionnaire</button></div>';
     var sd=pg.querySelector('[data-f="startd"]'); if(sd){ var m=new Date(Date.now()+2*864e5); sd.min=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0'); var x=new Date(Date.now()+365*864e5); sd.max=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
@@ -2980,7 +2986,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     fo('oAddr',QZ.street); fo('oApt',QZ.apt); fo('oCity',QZ.city); fo('oZip',QZ.zip); fo('oCode',QZ.code); fo('oPhone',QZ.phone);
     try{ renderOrder(); }catch(x){}
     S.type = QZ.goal==='Lose weight' ? 0 : 1; try{ renderTabs(); renderOrder(); renderOQ(); }catch(x){} startReqPaint();
-    if(QZ.app==='yes'&&typeof MB!=='undefined'&&MB.user){ /* app user: straight to the personal page, no program offer (Armen 2026-12-13) */ A.tab='home'; A.focus=null; location.hash='my-apri'; try{ renderApp(); }catch(x){} toast('Questionnaire saved ✓'); window.scrollTo(0,0); return; }
+    if(!qzOrderFlow()){ /* app user: straight to the personal page, no program offer (Armen 2026-12-13) */ A.tab='home'; A.focus=null; location.hash='my-apri'; try{ renderApp(); }catch(x){} toast('Questionnaire saved ✓'); window.scrollTo(0,0); return; }
     location.hash='order';
   }
   (function(){ var pg=$('#qPage'); if(!pg) return;
