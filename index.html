@@ -513,6 +513,13 @@ html:root .hero .stats>div:first-child{background:var(--green-btn)!important;box
 </style>
 <script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false,fab:false};</script>
 <script src="/a11y.js?v=1" defer></script>
+<style id="kb-css">
+/* On-screen keyboard open (phone/iPad): the floating menu, the questionnaire «Send» bar and the ↑ button step aside so they never jump up over the field being typed in (Armen 2026-12-13) */
+html.kb-open .island,html.kb-open .a-nav,html.kb-open .qbar,html.kb-open #toTop,html.kb-open .totop{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html.kb-open .qbar{position:static!important}
+/* iPhone/iPad draw time/date boxes wider than their column — keep them inside the card */
+input[type="time"],input[type="date"]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
+</style>
 </head><body>
 <script>
 /* The site adapts to every screen: phone, foldable, tablet and computer (no phone frame on wide screens). */
@@ -8059,5 +8066,14 @@ setLang(saved);
     fetch('/index.html?fresh='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){ busy=false; var lm=Date.parse(r.headers.get('last-modified')||'')||0;
       if(lm&&lm-mine>60000){ var k='apri-fresh-'+lm; try{ if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1'); }catch(e){} location.reload(); } }).catch(function(){ busy=false; }); }
   setTimeout(check,2500); document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); }); setInterval(check,30*60000); })();
+</script>
+<script>
+/* keyboard watch: html.kb-open while a text field has focus on a touch screen (or the visible area shrinks by a keyboard) */
+(function(){ var root=document.documentElement, touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches, t;
+  function typing(el){ if(!el||!el.tagName) return false; var n=el.tagName, ty=(el.type||'').toLowerCase(); return n==='TEXTAREA'||el.isContentEditable||(n==='INPUT'&&!/^(checkbox|radio|button|submit|reset|range|color|file|image|hidden)$/.test(ty)); }
+  function upd(){ var vv=window.visualViewport, kb=vv?(window.innerHeight-vv.height>120):false; root.classList.toggle('kb-open',(touch&&typing(document.activeElement))||(kb&&typing(document.activeElement))); }
+  document.addEventListener('focusin',function(){ clearTimeout(t); upd(); });
+  document.addEventListener('focusout',function(){ clearTimeout(t); t=setTimeout(upd,150); });
+  if(window.visualViewport) visualViewport.addEventListener('resize',upd); })();
 </script>
 </body></html>
