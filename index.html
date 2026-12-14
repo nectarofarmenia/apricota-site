@@ -518,6 +518,7 @@ html:root .hero .stats>div:first-child{background:var(--green-btn)!important;box
 html.kb-open .island,html.kb-open .a-nav,html.kb-open .qbar,html.kb-open #toTop,html.kb-open .totop{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html.kb-open .qbar{position:static!important}
 /* iPhone/iPad draw time/date boxes wider than their column — keep them inside the card */
+.tpick{display:flex;align-items:center;gap:6px;min-width:0}.tpick select{flex:1 1 0;min-width:0;min-height:48px;font-size:17px;text-align:center}.tpick b{font-weight:900}
 input[type="time"],input[type="date"]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
 </style>
 </head><body>
@@ -2888,7 +2889,20 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     QZ.units=u; qzSave();
     ['weight','hft','hin','target','wkg','hcm','tkg'].forEach(function(k){ var el=document.querySelector('#qPage [data-f="'+k+'"]'); if(el) el.value = QZ[k]==null?'':QZ[k]; });
     qzApply(); }
+  /* time answers: the customer picks the clock style — 24-hour (22:30) or AM/PM (10:30 PM); the answer is always saved as HH:MM (Armen 2026-12-13) */
+  function qzTfmt(){ if(QZ.tfmt==='12'||QZ.tfmt==='24') return QZ.tfmt; var lg='hy'; try{ lg=localStorage.getItem('myapri-lang')||'hy'; }catch(e){} return (lg==='en'||lg==='es')?'12':'24'; }
+  function qzTime(f){ var v=String(QZ[f.k]||''), m=/^(\d{1,2}):(\d{2})/.exec(v), H=m?+m[1]:null, M=m?+m[2]:null, t12=qzTfmt()==='12', o=function(val,txt,sel){ return '<option value="'+val+'"'+(sel?' selected':'')+'>'+txt+'</option>'; }, hs='', ms='', i;
+    hs+=o('','––',H===null); if(t12){ for(i=1;i<=12;i++) hs+=o(i,i,H!==null&&((H%12)||12)===i); } else { for(i=0;i<24;i++) hs+=o(i,String(i).padStart(2,'0'),H===i); }
+    ms+=o('','––',M===null); for(i=0;i<60;i+=5) ms+=o(i,String(i).padStart(2,'0'),M!==null&&Math.floor(M/5)*5===i);
+    var ap=t12?'<select class="tp-ap" aria-label="AM / PM">'+o('am','AM',H!==null&&H<12)+o('pm','PM',H!==null&&H>=12)+'</select>':'';
+    return '<label class="f"><span>'+f.l+'</span><span class="tpick" data-tk="'+f.k+'"><select class="tp-h" aria-label="'+qzEsc(f.l)+' · hour">'+hs+'</select><b aria-hidden="true">:</b><select class="tp-m" aria-label="'+qzEsc(f.l)+' · minutes">'+ms+'</select>'+ap+'<input type="hidden" data-f="'+f.k+'" value="'+qzEsc(v)+'"></span></label>'; }
+  document.addEventListener('change',function(e){ var tp=e.target.closest&&e.target.closest('.tpick'); if(!tp) return; var h=tp.querySelector('.tp-h').value, m=tp.querySelector('.tp-m').value, ap=tp.querySelector('.tp-ap'), inp=tp.querySelector('input[data-f]');
+    if(h===''){ inp.value=''; } else { var H=+h; if(ap){ H=H%12+(ap.value==='pm'?12:0); } if(m==='') { m='0'; tp.querySelector('.tp-m').value='0'; } inp.value=String(H).padStart(2,'0')+':'+String(+m).padStart(2,'0'); }
+    inp.dispatchEvent(new Event('input',{bubbles:true})); },true);
+  document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-tf]'); if(!b) return; QZ.tfmt=b.dataset.tf; qzSave(); var card=b.closest('.qq'); if(!card) return; card.querySelectorAll('[data-tf]').forEach(function(x){ var on=x.dataset.tf===QZ.tfmt; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
+    card.querySelectorAll('.tpick').forEach(function(tp){ var k=tp.dataset.tk, lab=tp.closest('label.f'), nl=document.createElement('div'); nl.innerHTML=qzTime({k:k,l:(lab.querySelector('span')||{}).textContent||''}); lab.replaceWith(nl.firstChild); }); });
   function qzFld(f){
+    if(f.t==='time') return qzTime(f);
     var v=QZ[f.k]==null?'':QZ[f.k], lab=f.l?'<span>'+f.l+'</span>':'', ph=(f.ph?' placeholder="'+f.ph+'"':'')+(!f.l&&f.al?' aria-label="'+qzEsc(f.al)+'"':'');
     if(f.t==='area') return '<label class="f">'+lab+'<textarea data-f="'+f.k+'"'+ph+'>'+qzEsc(v)+'</textarea></label>';
     return '<label class="f">'+lab+'<input data-f="'+f.k+'" type="'+f.t+'"'+(f.t==='number'?' inputmode="decimal" min="0"':'')+ph+' value="'+qzEsc(v)+'"></label>';
@@ -2902,7 +2916,8 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     if(c.units) h+='<div class="seg" style="grid-template-columns:repeat(2,1fr)"><button type="button" data-qu="imp">lbs · ft</button><button type="button" data-qu="met">kg · cm</button></div>'+
       '<div class="qf" data-u="imp"'+(c.units.imp.length>1?' style="grid-template-columns:1fr 1fr"':'')+'>'+c.units.imp.map(function(f,i){ return i===0&&c.units.imp.length>1? qzFld(f).replace('<label class="f">','<label class="f" style="grid-column:1/-1">') : qzFld(f); }).join('')+'</div>'+
       '<div class="qf" data-u="met">'+c.units.met.map(qzFld).join('')+'</div>';
-    else if(c.f) h+='<div class="qf">'+c.f.map(function(f){ return qzFld(f.l?f:Object.assign({al:c.q.replace(/<[^>]*>/g,'')},f)); }).join('')+'</div>';
+    if(c.f&&c.f.some(function(f){ return f.t==='time'; })){ var tf=qzTfmt(); h+='<div class="seg tfmt" role="group" aria-label="Clock" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px"><button type="button" data-tf="24" class="'+(tf==='24'?'on':'')+'" aria-pressed="'+(tf==='24')+'">24 h · 22:30</button><button type="button" data-tf="12" class="'+(tf==='12'?'on':'')+'" aria-pressed="'+(tf==='12')+'">AM/PM · 10:30 PM</button></div>'; }
+    if(!c.units&&c.f) h+='<div class="qf">'+c.f.map(function(f){ return qzFld(f.l?f:Object.assign({al:c.q.replace(/<[^>]*>/g,'')},f)); }).join('')+'</div>';
     if(c.bmi) h+='<div class="qbmi"><b id="qzBmi" class="num">–</b><span>Your BMI. We use it to set your daily calories.</span></div>';
     if(c.sub) h+='<div class="qsub" data-k="'+c.k+'" data-v="'+c.sub.v+'">'+c.sub.f.map(qzFld).join('')+'</div>';
     if(c.sign){ var d=new Date(); h+='<label class="qchk"><input type="checkbox" data-f="cert"'+(QZ.cert?' checked':'')+'><span>I confirm that my answers are true.</span></label>'+'<label class="qchk mb-sms" style="display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px;font-weight:500;font-size:14px;line-height:1.45"><input type="checkbox" data-f="smsok"'+(QZ.smsok?' checked':'')+'><span><span>'+'Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, renewal reminders and pauses. Up to 35 messages a month. Apricota does not charge for these texts; message and data rates from your carrier may apply. Reply STOP to opt out, HELP for help. Not required to order.'+'</span> <a href="/terms.html#sms" target="_blank" rel="noopener">SMS terms</a></span></label>'+(function(){ var ini=((QZ.first||'').charAt(0)+(QZ.last||'').charAt(0)).toUpperCase()||'AS'; return '<label class="f"><span>Your initials</span><input data-f="sign" class="qini" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="'+qzEsc(ini)+'" value="'+qzEsc(QZ.sign||'')+'"></label><p class="tiny" style="margin:-4px 0 0;font-size:13px">Type the first letters of your first and last name</p>'; })()+'<p class="tiny" style="font-size:14px"><span>Date</span> <b class="num">'+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+'</b></p>'; }
