@@ -237,7 +237,7 @@ body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #islan
 .bmi-row{background:#fff;grid-template-columns:1fr auto}.bmi-goal{box-shadow:inset 0 0 0 2px #1F8075;display:flex!important;flex-direction:column;align-items:flex-start;gap:4px}.bmi-goal>b{font-size:26px;color:var(--ink);line-height:1.2}.bmi-goal .tsub{display:block;margin-top:2px}.bmi-goal br{display:none}
 .bmi-tip{margin:0;color:#1F5E57;font-weight:700}
 .pr-soon{flex-direction:column;align-items:flex-start!important;gap:8px}.pr-sb{background:#FFE3D3;color:#8A3B1E;font-weight:800;font-size:12px;border-radius:99px;padding:4px 10px;letter-spacing:.03em}
-</style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
+.resnote{margin:10px 2px 0;font-size:13px;line-height:1.45;color:var(--muted)}</style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
 <link rel="icon" href="/favicon.ico?v=4" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=4">
@@ -2227,6 +2227,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
         <div class="tabs" role="tablist" aria-label="Program type" id="progTabs"></div>
       </div>
       <div class="grid progs" id="progCards"></div>
+      <p class="resnote" id="resNote">* Average weight change of our customers on this program, from the weights they log in My Apricota (our customer results monitoring). It is not a promise: everyone's result is different and depends on the person, activity and health.</p>
       <div class="card group">
         <div style="flex:1 1 300px;min-width:0"><h3 style="font-size:22px">Ordering for 2 or more people at one address?</h3><p style="margin:6px 0 0;color:var(--muted)">Enter the number of people to see your group price.</p></div>
         <div class="stepper" role="group" aria-label="Number of people"><button class="pm" data-p="-1" aria-label="Fewer people">−</button><span class="num"><b class="pN">1</b></span><button class="pm" data-p="1" aria-label="More people">+</button></div>
@@ -2679,7 +2680,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   var TYPES=['Lose weight','Eat healthy'];
   var PLANS=[{w:1,label:'1 week',price:350,group:350,days:7},{w:2,label:'2 weeks',price:700,group:650,days:14},{w:4,label:'4 weeks',price:1300,group:1200,days:28}];
   function unit(p,n){ return n===2 ? (p.pair?p.pair/2:p.group) : n>=3 ? p.group : p.price; }
-  var RES=[['A good way to start','Typical result: lose 5–10 lbs','Typical result: lose 10–20 lbs'],['Balanced meals, no counting','Balanced meals, no counting','Balanced meals, no counting']];
+  var RES=[['A good way to start','Our customers: −5–10 lbs on average*','Our customers: −10–20 lbs on average*'],['Balanced meals, no counting','Balanced meals, no counting','Balanced meals, no counting']];
   var money=function(n){return '$'+n.toLocaleString('en-US');};
   function renderProgCards(){
     var box=$('#progCards'); if(!box) return; var n=S.people;
@@ -2864,7 +2865,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     {id:'startd',q:'When would you like to start?',show:function(){ return qzOrderFlow(); } /* only when ordering → no start date for people who only use the app (Armen 2026-12-13) */,req:['startd'],note:'Our team will confirm the start day.',f:[Fd('startd','','date')]},
     {id:'addr',q:'Delivery address',req:['street','city','zip'],f:[Fd('street','Street address','text','747 E Green St'),Fd('apt','Apt / unit','text','Apt 400'),Fd('city','City'),Fd('state','State','text','CA'),Fd('zip','ZIP code','text','91101'),Fd('code','Building entry code','text','Optional')]},
     {id:'hear',q:'How did you hear about us?',k:'hear',ch:['Instagram','From the web','A friend recommended','Advertising','I’m already a customer','Other']},
-    {id:'sign',q:'Confirm and sign',req:['cert','sign'],sign:1}
+    {id:'sign',q:'Confirm and sign',req:['cert','hcons','sign'],sign:1}
   ];
   QS.forEach(function(c,i){ if(!c.id) c.id='s'+i; if(c.units) c.f=c.units.imp.concat(c.units.met); });
   /* Food list for the questionnaire. Placeholder: later this list is loaded from the Menu section (each item can get a real photo in img). */
@@ -2946,7 +2947,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     if(!c.units&&c.f) h+='<div class="qf">'+c.f.map(function(f){ return qzFld(f.l?f:Object.assign({al:c.q.replace(/<[^>]*>/g,'')},f)); }).join('')+'</div>';
     if(c.bmi) h+='<div class="qbmi"><b id="qzBmi" class="num">–</b><span>Your BMI. We use it to set your daily calories.</span></div>';
     if(c.sub) h+='<div class="qsub" data-k="'+c.k+'" data-v="'+c.sub.v+'">'+c.sub.f.map(qzFld).join('')+'</div>';
-    if(c.sign){ var d=new Date(); h+='<label class="qchk"><input type="checkbox" data-f="cert"'+(QZ.cert?' checked':'')+'><span>I confirm that my answers are true.</span></label>'+'<label class="qchk mb-sms" style="display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px;font-weight:500;font-size:14px;line-height:1.45"><input type="checkbox" data-f="smsok"'+(QZ.smsok?' checked':'')+'><span><span>'+'Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, renewal reminders and pauses. Up to 35 messages a month. Apricota does not charge for these texts; message and data rates from your carrier may apply. Reply STOP to opt out, HELP for help. Not required to order.'+'</span> <a href="/terms.html#sms" target="_blank" rel="noopener">SMS terms</a></span></label>'+(function(){ var ini=((QZ.first||'').charAt(0)+(QZ.last||'').charAt(0)).toUpperCase()||'AS'; return '<label class="f"><span>Your initials</span><input data-f="sign" class="qini" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="'+qzEsc(ini)+'" value="'+qzEsc(QZ.sign||'')+'"></label><p class="tiny" style="margin:-4px 0 0;font-size:13px">Type the first letters of your first and last name</p>'; })()+'<p class="tiny" style="font-size:14px"><span>Date</span> <b class="num">'+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+'</b></p>'; }
+    if(c.sign){ var d=new Date(); h+='<label class="qchk"><input type="checkbox" data-f="cert"'+(QZ.cert?' checked':'')+'><span>I confirm that my answers are true.</span></label>'+'<label class="qchk"><input type="checkbox" data-f="hcons"'+(QZ.hcons?' checked':'')+'><span>I agree that Apricota may use the health information in this questionnaire (weight, height, health conditions, allergies, foods I don\'t eat, medicines) only to plan, cook and deliver my meals and to show my progress in My Apricota. It is not shared or sold for advertising. I can delete it at any time with «Delete account». <a href="/terms.html#privacy" target="_blank" rel="noopener">Privacy</a></span></label>'+'<label class="qchk mb-sms" style="display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px;font-weight:500;font-size:14px;line-height:1.45"><input type="checkbox" data-f="smsok"'+(QZ.smsok?' checked':'')+'><span><span>'+'Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, renewal reminders and pauses. Up to 35 messages a month. Apricota does not charge for these texts; message and data rates from your carrier may apply. Reply STOP to opt out, HELP for help. Not required to order.'+'</span> <a href="/terms.html#sms" target="_blank" rel="noopener">SMS terms</a></span></label>'+(function(){ var ini=((QZ.first||'').charAt(0)+(QZ.last||'').charAt(0)).toUpperCase()||'AS'; return '<label class="f"><span>Your initials</span><input data-f="sign" class="qini" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="'+qzEsc(ini)+'" value="'+qzEsc(QZ.sign||'')+'"></label><p class="tiny" style="margin:-4px 0 0;font-size:13px">Type the first letters of your first and last name</p>'; })()+'<p class="tiny" style="font-size:14px"><span>Date</span> <b class="num">'+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+'</b></p>'; }
     return h+'<p class="qerr" hidden>Please answer this question</p></div>';
   }
   /* opening the questionnaire after «who is it for» was answered elsewhere (sign-up window): build the real form, not the chooser (virtual testers 2026-12-12) */
@@ -2981,7 +2982,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
   function qzApply(){
     var pg=$('#qPage'); if(!pg||!pg.querySelector('.qq')) return; var tot=0, ans=0, a=qzAge();
     QS.forEach(function(c){ var el=pg.querySelector('[data-q="'+c.id+'"]'); if(!el) return; var vis=!c.show||c.show(); el.hidden=!vis; if(c.sec||!vis) return;
-      var keys=(c.k?[c.k]:[]).concat((c.f||[]).map(function(f){return f.k;})).concat(c.xk||[]), ok=c.sign? (qzHas(QZ.cert)&&qzHas(QZ.sign)) : keys.some(function(k){return qzHas(QZ[k]);});
+      var keys=(c.k?[c.k]:[]).concat((c.f||[]).map(function(f){return f.k;})).concat(c.xk||[]), ok=c.sign? (qzHas(QZ.cert)&&qzHas(QZ.hcons)&&qzHas(QZ.sign)) : keys.some(function(k){return qzHas(QZ[k]);});
       tot++; if(ok) ans++; el.classList.toggle('done',ok);
       if(el.classList.contains('miss')&&c.req&&qzReq(c).every(function(k){return qzOk(k);})){ el.classList.remove('miss'); el.querySelector('.qerr').hidden=true; }
     });
@@ -3000,7 +3001,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     var pg=$('#qPage'), first=null;
     QS.forEach(function(c){ if(!c.req) return; var el=pg.querySelector('[data-q="'+c.id+'"]'); if(!el||el.hidden) return; var ok=qzReq(c).every(function(k){return qzOk(k);}); el.classList.toggle('miss',!ok); el.querySelector('.qerr').hidden=ok; if(!ok&&!first) first=el; });
     if(first){ first.scrollIntoView({behavior:'smooth',block:'center'}); return; }
-    QZ.sent=new Date().toISOString(); if(QZ.smsok&&!QZ.sms_at) QZ.sms_at=QZ.sent; if(!QZ.smsok) delete QZ.sms_at; qzSave();
+    QZ.sent=new Date().toISOString(); if(QZ.smsok&&!QZ.sms_at) QZ.sms_at=QZ.sent; if(QZ.hcons&&!QZ.hcons_at) QZ.hcons_at=QZ.sent; /* health-data consent time (legal, Armen 2026-12-15) */ if(!QZ.smsok) delete QZ.sms_at; qzSave();
     S.goal=Math.max(0,['Lose weight','Keep my weight','Eat healthier'].indexOf(QZ.goal));
     var fo=function(id,v){ var el=document.getElementById(id); if(el&&v&&!el.value) el.value=v; };
     fo('oAddr',QZ.street); fo('oApt',QZ.apt); fo('oCity',QZ.city); fo('oZip',QZ.zip); fo('oCode',QZ.code); fo('oPhone',QZ.phone);
@@ -6180,6 +6181,9 @@ var D={
 'Diet':['Դիետիկ','Диета','Dieta'],'Vegan':['Վեգան','Веган','Vegano'],'Detox':['Դետոքս','Детокс','Detox'],'Fasting':['Ծոմ','Голодание','Ayuno'],
 '· Program 1':['· Ծրագիր 1','· Программа 1','· Programa 1'],'· Program 2':['· Ծրագիր 2','· Программа 2','· Programa 2'],
 'Typical result: lose 10–20 lbs':['Սովորական արդյունք՝ −10–20 ֆունտ','Обычный результат: −10–20 фунтов','Resultado típico: −10 a 20 lb'],
+'Our customers: −5–10 lbs on average*':['Մեր հաճախորդները՝ միջինում −5–10 ֆունտ*','Наши клиенты: в среднем −5–10 фунтов*','Nuestros clientes: −5 a 10 lb en promedio*'],
+'Our customers: −10–20 lbs on average*':['Մեր հաճախորդները՝ միջինում −10–20 ֆունտ*','Наши клиенты: в среднем −10–20 фунтов*','Nuestros clientes: −10 a 20 lb en promedio*'],
+"* Average weight change of our customers on this program, from the weights they log in My Apricota (our customer results monitoring). It is not a promise: everyone's result is different and depends on the person, activity and health.":["* Մեր հաճախորդների քաշի միջին փոփոխությունը այս ծրագրով՝ ըստ այն քաշի, որ նրանք գրանցում են «Իմ Ապրիկոտա»-ում (հաճախորդների արդյունքների մոնիտորինգ)։ Սա խոստում չէ. յուրաքանչյուրի արդյունքը տարբեր է և կախված է անձից, ակտիվությունից և առողջությունից։","* Среднее изменение веса наших клиентов на этой программе по весу, который они отмечают в «Моя Apricota» (мониторинг результатов клиентов). Это не обещание: у каждого результат свой и зависит от человека, активности и здоровья.","* Cambio de peso promedio de nuestros clientes en este programa, según el peso que registran en Mi Apricota (seguimiento de resultados). No es una promesa: el resultado de cada persona es distinto y depende de la persona, su actividad y su salud."],
 'Typical result: lose 5–10 lbs':['Սովորական արդյունք՝ −5–10 ֆունտ','Обычный результат: −5–10 фунтов','Resultado típico: −5 a 10 lb'],
 'Typical result: −10 to 20 lbs':['Սովորական արդյունք՝ −10–20 ֆունտ','Обычный результат: −10–20 фунтов','Resultado típico: −10 a 20 lb'],
 'Typical result: −5 to 10 lbs':['Սովորական արդյունք՝ −5–10 ֆունտ','Обычный результат: −5–10 фунтов','Resultado típico: −5 a 10 lb'],
@@ -6975,6 +6979,7 @@ Object.assign(D,{
 "I’m already a customer":["Արդեն ձեր հաճախորդն եմ","Я уже ваш клиент","Ya soy cliente"],
 "Other":["Այլ","Другое","Otro"],
 "Confirm and sign":["Հաստատեք և ստորագրեք","Подтвердите и подпишите","Confirma y firma"],
+"I agree that Apricota may use the health information in this questionnaire (weight, height, health conditions, allergies, foods I don't eat, medicines) only to plan, cook and deliver my meals and to show my progress in My Apricota. It is not shared or sold for advertising. I can delete it at any time with «Delete account».":["Համաձայն եմ, որ Ապրիկոտան այս հարցաթերթիկի առողջական տվյալները (քաշ, հասակ, առողջական վիճակ, ալերգիաներ, չուտվող մթերքներ, դեղեր) օգտագործի միայն իմ սնունդը պլանավորելու, պատրաստելու և առաքելու, ինչպես նաև «Իմ Ապրիկոտա»-ում իմ առաջընթացը ցույց տալու համար։ Դրանք չեն փոխանցվում և չեն վաճառվում գովազդի համար։ Կարող եմ դրանք ջնջել ցանկացած պահի «Ջնջել հաշիվը» կոճակով։", "Я согласен(на), что Apricota использует данные о здоровье из этой анкеты (вес, рост, состояние здоровья, аллергии, продукты, которые я не ем, лекарства) только для планирования, приготовления и доставки моего питания и для показа моего прогресса в «Моя Apricota». Они не передаются и не продаются для рекламы. Я могу удалить их в любое время кнопкой «Удалить аккаунт».", "Acepto que Apricota use la información de salud de este cuestionario (peso, estatura, condiciones de salud, alergias, alimentos que no como, medicamentos) solo para planear, cocinar y entregar mis comidas y mostrar mi progreso en Mi Apricota. No se comparte ni se vende para publicidad. Puedo borrarla en cualquier momento con «Eliminar cuenta»."],
 "I confirm that my answers are true.":["Հաստատում եմ, որ պատասխաններս ճիշտ են։","Подтверждаю, что мои ответы верны.","Confirmo que mis respuestas son verdaderas."],
 "Signature (type your full name)":["Ստորագրություն (գրեք անուն-ազգանունը)","Подпись (введите имя и фамилию)","Firma (escribe tu nombre completo)"],
 "Date":["Ամսաթիվ","Дата","Fecha"],
