@@ -1025,6 +1025,16 @@ html.in-app .top .navarrows{display:none!important}
 dialog.w-dlg{border:0;border-radius:24px;padding:20px;width:min(92vw,400px);background:#FFFCF8;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}dialog.w-dlg::backdrop{background:rgba(20,30,28,.5)}
 .w-dlg form{display:flex;flex-direction:column;gap:12px}.w-dlg h2{margin:0;font-size:20px}.w-db{display:grid;grid-template-columns:1fr 1fr;gap:8px}.w-del{color:#B4401C!important;align-self:center}
 .a-namerow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+/* notifications (Armen 2026-12-14): bell next to the name, red count of unread, list grouped Today / Earlier */
+.a-bell{margin-left:auto;position:relative;width:44px;height:44px;border-radius:50%;border:1.5px solid #CFE3D8;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+.a-bell-n{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#C2410C;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;box-sizing:border-box}
+.a-bell+.a-call{margin-left:4px}
+.ntf-list{list-style:none;margin:0;padding:0 12px;max-height:62vh;overflow:auto}.ntf-g{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5E6762;padding:12px 8px 4px}
+.ntf-i{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:10px 8px;border-radius:14px;cursor:pointer;font:inherit;color:var(--ink)}.ntf-i:hover,.ntf-i:focus-visible{background:#F1F7F4}
+.ntf-i.new{background:#FFF4EC}.ntf-ic{flex:0 0 36px;height:36px;border-radius:50%;background:#E3F6F3;display:flex;align-items:center;justify-content:center;font-size:18px}
+.ntf-t{display:flex;flex-direction:column;gap:2px;min-width:0}.ntf-t b{font-size:15px}.ntf-t small{font-size:13px;color:#5E6762;overflow-wrap:anywhere}.ntf-t time{font-size:12px;color:#5E6762}
+.ntf-empty{padding:18px 20px;color:#5E6762;font-size:14px}
+.ntf-bar{display:flex;justify-content:flex-end;padding:0 20px 4px}.ntf-bar .ntf-all{min-height:40px;padding:0 14px;font-size:14px}.ntf-bar .ntf-all[hidden]{display:none}
 .a-call{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:#1F8075;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(31,128,117,.35);flex:0 0 auto}
 .a-call:focus-visible{outline:3px solid #1F8075;outline-offset:3px}
 dialog.call-dlg{border:0;padding:0 0 16px;border-radius:24px;width:min(94vw,420px);background:#FFFCF8;box-shadow:0 30px 80px -20px rgba(0,0,0,.55)}
@@ -2421,7 +2431,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     </div>
 
     <div class="a-bio">
-      <div class="a-namerow" style="font-weight:800;font-size:17px;color:var(--ink)"><button type="button" class="a-who" id="aWho" aria-haspopup="dialog" aria-label="Switch profile: me or a family member"><span id="aName">Anna Petrosyan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button> <span class="badge b-act" style="font-size:11px;padding:3px 8px;vertical-align:2px">Member</span><button type="button" class="a-call" id="aContactBtn" aria-haspopup="dialog" aria-label="Contact us: call or text"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button></div>
+      <div class="a-namerow" style="font-weight:800;font-size:17px;color:var(--ink)"><button type="button" class="a-who" id="aWho" aria-haspopup="dialog" aria-label="Switch profile: me or a family member"><span id="aName">Anna Petrosyan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button> <span class="badge b-act" style="font-size:11px;padding:3px 8px;vertical-align:2px">Member</span><button type="button" class="a-bell" id="aBell" aria-haspopup="dialog" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><span class="a-bell-n num" id="aBellN" hidden></span></button><button type="button" class="a-call" id="aContactBtn" aria-haspopup="dialog" aria-label="Contact us: call or text"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button></div>
       <div style="color:var(--muted);font-size:14px" id="aBio"><span>Lose weight · 4 weeks · Day 16 · 1,700 kcal/day</span></div>
     </div>
 
@@ -5415,6 +5425,43 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         row('🚚','<span>My driver</span>','<span>Today’s delivery</span> · <span class="num">(888) 528-1312</span>','+18885281312');
       document.body.appendChild(d); d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('.call-x')) d.close(); }); }
     if(d.showModal) d.showModal(); else d.setAttribute('open',''); var f=d.querySelector('a'); if(f) f.focus(); };
+  /* ---- notifications: our texts (apri_my_chat), today's delivery (apri_my_delivery), today's water and steps ---- */
+  var NTF={msgs:null,at:0}, ntfSeen=function(){ try{ return +localStorage.getItem('myapri-ntf-seen')||0; }catch(e){ return 0; } };
+  /* read state: «Mark all as read» moves the seen time; tapping one notification marks only that one (Armen 2026-12-14) */
+  var ntfRead=function(){ try{ return JSON.parse(localStorage.getItem('myapri-ntf-read')||'[]'); }catch(e){ return []; } }, ntfIsNew=function(x){ return !x.live&&x.t>ntfSeen()&&ntfRead().indexOf(x.k)<0; };
+  function ntfLoad(force){ if(typeof MB==='undefined'||!MB.user) return; if(!force&&Date.now()-NTF.at<60000) return; NTF.at=Date.now();
+    try{ mbClient(function(sb){ sb.rpc('apri_my_chat').then(function(x){ var d=x&&x.data||{}; NTF.msgs=(d.ok&&d.msgs)||[]; ntfPaint(); });
+      sb.rpc('apri_my_delivery').then(function(x){ if(!x.error&&x.data){ window.APRI_TRK=x.data; ntfPaint(); } }); }); }catch(e){} }
+  function ntfItems(){ var L=[], now=Date.now(), T=window.APRI_TRK, st=T&&T.linked&&T.stop;
+    if(st&&st.today){ if(st.status==='delivered') L.push({t:st.done_at?Date.parse(st.done_at):now,ic:'✅',h:'Your meals were delivered',b:'',go:'delivery',k:'d'+(st.done_at||'')});
+      else if(st.status==='assigned') L.push({t:now,ic:'🚚',h:'Delivery today',b:st.eta?'<span>Arriving around</span> <span class="num">'+qzEsc(st.eta)+'</span>':'',go:'delivery',live:1}); }
+    (NTF.msgs||[]).forEach(function(m){ if(m&&!m.me&&m.body) L.push({t:Date.parse(m.at)||0,ic:'💬',h:'Message from Apricota',b:qzEsc(String(m.body).slice(0,160)),go:'messages',k:'m'+m.id}); });
+    var w=+A.water||0, s=+A.steps||0, hr=new Date().getHours();
+    if(hr>=11&&w<8) L.push({t:now,ic:'💧',h:'Water today',b:'<span class="num">'+w+' / 8</span> <span>glasses</span>',go:'today',live:1});
+    if(hr>=15&&s<8000) L.push({t:now,ic:'👟',h:'Steps today',b:'<span class="num">'+s.toLocaleString('en-US')+' / 8,000</span>',go:'health',live:1});
+    return L.sort(function(a,b){ return b.t-a.t; }); }
+  function ntfUnread(L){ return L.filter(ntfIsNew).length; }
+  function ntfPaint(){ var n=document.getElementById('aBellN'), b=document.getElementById('aBell'); if(!n||!b) return; var c=ntfUnread(ntfItems());
+    n.hidden=!c; n.textContent=c>9?'9+':String(c||''); b.setAttribute('aria-label',c?'Notifications, '+c+' new':'Notifications');
+    var d=document.getElementById('ntfDlg'); if(d&&d.open) ntfFill(d); }
+  function ntfFill(d){ var L=ntfItems(), day=new Date(); day.setHours(0,0,0,0); var mk=d.querySelector('.ntf-all'); if(mk) mk.hidden=!ntfUnread(L);
+    var hm=function(t){ var z=new Date(t); return z.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }, dm=function(t){ var z=new Date(t); return z.toLocaleDateString([], {month:'short',day:'numeric'})+', '+hm(t); };
+    var row=function(x){ return '<li><button type="button" class="ntf-i'+(ntfIsNew(x)?' new':'')+'" data-ntf="'+x.go+'" data-k="'+qzEsc(x.k||'')+'">'+(ntfIsNew(x)?'<span class="vh">New: </span>':'')+'<span class="ntf-ic" aria-hidden="true">'+x.ic+'</span><span class="ntf-t"><b>'+x.h+'</b>'+(x.b?'<small>'+x.b+'</small>':'')+(x.live?'':'<time class="num">'+(x.t>=day.getTime()?hm(x.t):dm(x.t))+'</time>')+'</span></button></li>'; };
+    var td=L.filter(function(x){ return x.live||x.t>=day.getTime(); }), old=L.filter(function(x){ return !x.live&&x.t<day.getTime(); }).slice(0,30);
+    d.querySelector('.ntf-list').innerHTML=(L.length?'':'<li class="ntf-empty">No notifications yet. Delivery updates and our messages will appear here.</li>')+
+      (td.length?'<li class="ntf-g">Today</li>'+td.map(row).join(''):'')+(old.length?'<li class="ntf-g">Earlier</li>'+old.map(row).join(''):''); }
+  $('#aBell').onclick=function(){ var d=document.getElementById('ntfDlg'); if(!d){ d=document.createElement('dialog'); d.id='ntfDlg'; d.className='call-dlg'; d.setAttribute('aria-labelledby','ntfH');
+      d.innerHTML='<div class="call-top"><h2 id="ntfH">Notifications</h2><button type="button" class="call-x" aria-label="Close">×</button></div><div class="ntf-bar"><button type="button" class="btn btn-line ntf-all">✓ <span>Mark all as read</span></button></div><ul class="ntf-list"></ul>';
+      document.body.appendChild(d);
+      d.addEventListener('click',function(e){ if(e.target===d||e.target.closest('.call-x')){ d.close(); return; }
+        if(e.target.closest('.ntf-all')){ try{ localStorage.setItem('myapri-ntf-seen',String(Date.now())); localStorage.removeItem('myapri-ntf-read'); }catch(x){} ntfFill(d); ntfPaint(); var lst=d.querySelector('.ntf-list'); if(lst){ lst.setAttribute('tabindex','-1'); lst.focus(); } try{ toast('All marked as read'); }catch(x){} return; }
+        var it=e.target.closest('[data-ntf]'); if(!it) return; var g=it.dataset.ntf; if(it.dataset.k){ var R=ntfRead(); if(R.indexOf(it.dataset.k)<0){ R.push(it.dataset.k); try{ localStorage.setItem('myapri-ntf-read',JSON.stringify(R.slice(-200))); }catch(x){} } } d.close();
+        if(g==='messages'){ location.hash='messages'; return; } var o=A.tab; A.tab=g; A.focus=null; if(o!==g) navPush(); renderApp(); try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(x){} });
+      d.addEventListener('close',function(){ ntfPaint(); $('#aBell').focus(); }); }
+    ntfFill(d);
+    if(d.showModal) d.showModal(); else d.setAttribute('open',''); var f=d.querySelector('.call-x'); if(f) f.focus(); ntfLoad(true); };
+  setTimeout(function(){ ntfPaint(); ntfLoad(true); },1500); setInterval(function(){ if(document.visibilityState==='visible') ntfLoad(); },120000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') ntfLoad(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!$('#aSheet').hidden) closeSheet(); });
 
   paintUnits();
@@ -6013,6 +6060,20 @@ var D={
 "You pay and keep the receipts, so first you need your own account. Next you fill in the details and the questionnaire for your family member.":["Վճարում եք դուք և անդորրագրերը մնում են ձեզ մոտ, դրա համար նախ պետք է ձեր հաշիվը։ Հետո կլրացնեք ընտանիքի անդամի տվյալները և հարցաշարը։", "Платите вы, и чеки остаются у вас, поэтому сначала нужен ваш аккаунт. Затем вы заполните данные и анкету члена семьи.", "Tú pagas y guardas los recibos, así que primero necesitas tu propia cuenta. Luego llenas los datos y el cuestionario de tu familiar."],
 "👨‍👩‍👧 Family":["👨‍👩‍👧 Ընտանիք", "👨‍👩‍👧 Семья", "👨‍👩‍👧 Familia"],
 "Office":["Գրասենյակ", "Офис", "Oficina"],
+"Notifications":["Ծանուցումներ", "Уведомления", "Notificaciones"],
+"Your meals were delivered":["Ձեր սնունդը առաքված է", "Ваша еда доставлена", "Tu comida fue entregada"],
+"Delivery today":["Առաքում այսօր", "Доставка сегодня", "Entrega hoy"],
+"Arriving around":["Կհասնի մոտավորապես", "Прибудет примерно в", "Llega alrededor de las"],
+"Message from Apricota":["Հաղորդագրություն Apricota-ից", "Сообщение от Apricota", "Mensaje de Apricota"],
+"Water today":["Ջուր այսօր", "Вода сегодня", "Agua hoy"],
+"glasses":["բաժակ", "стаканов", "vasos"],
+"Steps today":["Քայլեր այսօր", "Шаги сегодня", "Pasos hoy"],
+"Today":["Այսօր", "Сегодня", "Hoy"],
+"Mark all as read":["Նշել բոլորը կարդացած", "Отметить все как прочитанные", "Marcar todo como leído"],
+"All marked as read":["Բոլորը նշված են կարդացած", "Все отмечены как прочитанные", "Todo marcado como leído"],
+"New: ":["Նոր՝ ", "Новое: ", "Nuevo: "],
+"Earlier":["Ավելի վաղ", "Ранее", "Antes"],
+"No notifications yet. Delivery updates and our messages will appear here.":["Ծանուցումներ դեռ չկան։ Այստեղ կերևան առաքման տեղեկություններն ու մեր հաղորդագրությունները։", "Уведомлений пока нет. Здесь появятся новости о доставке и наши сообщения.", "Aún no hay notificaciones. Aquí aparecerán las novedades de entrega y nuestros mensajes."],
 "Orders, payments, your plan":["Պատվերներ, վճարումներ, ձեր ծրագիրը", "Заказы, оплата, ваш план", "Pedidos, pagos, tu plan"],
 "My driver":["Իմ վարորդը", "Мой водитель", "Mi repartidor"],
 "Today’s delivery":["Այսօրվա առաքումը", "Сегодняшняя доставка", "La entrega de hoy"],
