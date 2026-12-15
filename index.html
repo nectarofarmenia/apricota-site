@@ -4505,6 +4505,9 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function phLoad(){ if(A.ph) return A.ph; var x=null; try{ x=JSON.parse(localStorage.getItem('myapri-photos')||'null'); }catch(e){} A.ph=x||{front:[],side:[],back:[]}; return A.ph; }
   function bodyCard(){
     var bm=bmLoad(), sex=(A.hl&&A.hl.sex)==='f'?'f':'m', cm=U.len==='cm', R=FIGR[sex], tab=A.bmTab||'m';
+    /* signed-in, nothing measured yet: same figure as the example page, but «—» instead of the example numbers (Armen 2026-12-14) */
+    var EMP=(typeof MB!=='undefined'&&MB.user)&&!(bm.hist&&bm.hist.length), RRb=EMP||(typeof MB!=='undefined'&&MB.user)?myReal():null, HIN=RRb&&RRb.inch>=48&&RRb.inch<=96?Math.round(RRb.inch):((typeof MB!=='undefined'&&MB.user)?0:66);
+    var vTxt=function(v){ return EMP?'—':(cm?f1(v*2.54)+' cm':f1(v)+'″'); }, hTxt=function(){ return !HIN?'—':(cm?Math.round(HIN*2.54)+' cm':Math.floor(HIN/12)+'′ '+(HIN%12)+'″'); };
     function dl(k){ return Math.round((bm.cur[k]-bm.start[k])*10)/10; }
     var h='<div class="prow bmc" data-demo="body"><div class="sumrow" style="align-items:center"><b class="hh">Body measurements</b><span class="tsub">since day 1</span></div>'+
       '<div class="seg bm-seg" role="tablist"><button type="button" role="tab" data-bmt="m" aria-selected="'+(tab==='m')+'" class="'+(tab==='m'?'on':'')+'">📏 <span>Measurements</span></button><button type="button" role="tab" data-bmt="p" aria-selected="'+(tab==='p')+'" class="'+(tab==='p'?'on':'')+'">📷 <span>Photos</span></button></div>';
@@ -4525,15 +4528,15 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
           '<circle cx="'+(x-rx)+'" cy="'+y+'" r="9" fill="#fff" stroke="'+col+'" stroke-width="5"/><circle cx="'+ex+'" cy="'+y+'" r="9" fill="#fff" stroke="'+col+'" stroke-width="5"/>'+
           '<line x1="'+ex+'" y1="'+y+'" x2="800" y2="'+y+'" stroke="#fff" stroke-width="3" opacity=".9"/>'+
           '<rect x="800" y="'+(y-38)+'" width="214" height="76" rx="20" fill="#fff" opacity=".94" stroke="'+(sel?'#E4572E':'rgba(31,128,117,.25)')+'" stroke-width="3"/>'+
-          '<text x="907" y="'+(y-7)+'" text-anchor="middle" class="bm-pn">'+m.k+'</text><text x="907" y="'+(y+28)+'" text-anchor="middle" class="bm-pv">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</text></g>'; });
-      svg+='<line x1="80" y1="30" x2="80" y2="1505" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="30" x2="102" y2="30" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="1505" x2="102" y2="1505" stroke="#1F8075" stroke-width="5"/><rect x="22" y="726" width="116" height="88" rx="18" fill="#fff" opacity=".94"/><text x="80" y="760" text-anchor="middle" class="bm-pn">'+(document.documentElement.lang==='hy'?'Հասակ':'Height')+'</text><text x="80" y="796" text-anchor="middle" class="bm-pv" style="font-size:30px">'+(cm?Math.round(66*2.54):'5′6″')+'</text></svg></div>';
+          '<text x="907" y="'+(y-7)+'" text-anchor="middle" class="bm-pn">'+m.k+'</text><text x="907" y="'+(y+28)+'" text-anchor="middle" class="bm-pv">'+vTxt(v)+'</text></g>'; });
+      svg+='<line x1="80" y1="30" x2="80" y2="1505" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="30" x2="102" y2="30" stroke="#1F8075" stroke-width="5"/><line x1="58" y1="1505" x2="102" y2="1505" stroke="#1F8075" stroke-width="5"/><rect x="22" y="726" width="116" height="88" rx="18" fill="#fff" opacity=".94"/><text x="80" y="760" text-anchor="middle" class="bm-pn">'+(document.documentElement.lang==='hy'?'Հասակ':'Height')+'</text><text x="80" y="796" text-anchor="middle" class="bm-pv" style="font-size:30px">'+(!HIN?'—':(cm?Math.round(HIN*2.54):Math.floor(HIN/12)+'′'+(HIN%12)+'″'))+'</text></svg></div>';
       var GUIDE=[['Neck',1],['Chest',2],['Waist',3],['Hips',4],['Thigh',5],['Height',6],['Upper arm',7],['Calf',8]];
       var GD='<details class="bm-guide"'+(A.bmGuide?' open':'')+'><summary><span>How to measure</span></summary><ol>'+GUIDE.map(function(g){ return '<li data-bmk="'+(g[0]==='Height'?'':g[0])+'"><span class="bm-n">'+g[1]+'</span><span><b>'+g[0]+'</b><small>'+(g[0]==='Height'?'Without shoes, standing straight against a wall':(HINTS[g[0]]||''))+'</small></span></li>'; }).join('')+'</ol></details>';
       h+='<div class="bm-split"><div class="bm-fig">'+svg+'</div><div class="bm-side">';
       h+='<div class="sumrow" style="align-items:center;margin-top:4px"><b class="hh" style="font-size:17px">My measurements</b>'+(last?'<span class="tsub">📅 <span>Last:</span> <span class="num">'+last+'</span></span>':'')+'</div>'+
         '<div class="bm-rows">'+BODY.map(function(m){ var v=bm.cur[m.k], d=dl(m.k);
-          return '<button type="button" class="bm-r'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'">'+bmThumb(m.k)+'<b class="bm-rn">'+m.k+'</b><span class="bm-rv"><b class="num">'+(cm?f1(v*2.54)+' cm':f1(v)+'″')+'</b><em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+(cm?f1(d*2.54)+' cm':f1(d)+'″')+'</em></span></button>'; }).join('')+
-          '<div class="bm-r">'+bmThumb('Height')+'<b class="bm-rn">Height</b><span class="bm-rv"><b class="num">'+(cm?Math.round(H_IN*2.54)+' cm':Math.floor(H_IN/12)+'′ '+(H_IN%12)+'″')+'</b></span></div></div>'+
+          return '<button type="button" class="bm-r'+(A.bmSel===m.k?' sel':'')+'" data-bmrow="'+m.k+'">'+bmThumb(m.k)+'<b class="bm-rn">'+m.k+'</b><span class="bm-rv"><b class="num">'+vTxt(v)+'</b>'+(EMP?'':'<em class="num bm-d'+(d<0?' down':d>0?' up':'')+'">'+(d>0?'+':'')+(cm?f1(d*2.54)+' cm':f1(d)+'″')+'</em>')+'</span></button>'; }).join('')+
+          '<div class="bm-r">'+bmThumb('Height')+'<b class="bm-rn">Height</b><span class="bm-rv"><b class="num">'+hTxt()+'</b></span></div></div>'+
         '</div></div>'+GD+
         '<div class="seg bm-u" role="group" aria-label="Units"><button type="button" data-bmu="in" class="'+(cm?'':'on')+'">in (″)</button><button type="button" data-bmu="cm" class="'+(cm?'on':'')+'">cm</button></div>';
       if(A.bmEdit){
@@ -4561,7 +4564,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function bodyBind(P){
     $$('[data-bmt]',P).forEach(function(b){ b.onclick=function(){ A.bmTab=b.dataset.bmt; renderApp(); }; });
     $$('[data-bmx]',P).forEach(function(b){ b.onclick=function(){ A.hl.sex=b.dataset.bmx; saveHL(); renderApp(); }; });
-    var ad=$('#bmAdd'); if(ad) ad.onclick=function(){ A.bmEdit=true; renderApp(); var l=document.querySelector('.bm-list'); if(l) l.scrollIntoView({block:'center'}); };
+    var ad=$('#bmAdd'); if(ad) ad.onclick=function(){ try{ var bx0=JSON.parse(localStorage.getItem('myapri-body')||'null'); if(typeof MB!=='undefined'&&MB.user&&!(bx0&&bx0.hist&&bx0.hist.length)){ openMeas(); return; } }catch(x){} A.bmEdit=true; renderApp(); var l=document.querySelector('.bm-list'); if(l) l.scrollIntoView({block:'center'}); };
     $$('.bm-guide',P).forEach(function(d){ d.addEventListener('toggle',function(){ A.bmGuide=d.open; }); });
     $$('[data-bmu]',P).forEach(function(b){ b.onclick=function(){ setUnits('all',b.dataset.bmu==='cm'?'met':'imp'); renderApp(); }; });
     $$('[data-bms]',P).forEach(function(b){ b.onclick=function(){ var bm=bmLoad(), k=b.dataset.k, st=U.len==='cm'?0.5/2.54:0.25; bm.cur[k]=Math.max(1,Math.round((bm.cur[k]+st*(+b.dataset.bms))*100)/100); A.bmSel=k; renderApp(); }; });
@@ -4828,7 +4831,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function aMD(d){ return (d.getMonth()+1)+'/'+d.getDate(); }
   function PROGCLEAN(P){ /* signed-in customer: example charts stay hidden until we build them from the customer's own data (virtual testers 2026-12-11) */
     if(!(typeof MB!=='undefined'&&MB.user)) return; var RRp=myReal(), hasBody=false; try{ var bx=JSON.parse(localStorage.getItem('myapri-body')||'null'); hasBody=!!(bx&&bx.hist&&bx.hist.length); }catch(x){}
-    P.querySelectorAll('[data-demo]').forEach(function(el){ var k=el.dataset.demo; if(k==='cal'||(k==='tgt'&&!(RRp&&RRp.inch))||(k==='wt'&&!(RRp&&(A.w||[]).length>2))||(k==='body'&&!hasBody)) el.hidden=true; });
+    P.querySelectorAll('[data-demo]').forEach(function(el){ var k=el.dataset.demo; if(k==='cal'||(k==='tgt'&&!(RRp&&RRp.inch))||(k==='wt'&&!(RRp&&(A.w||[]).length>2))) el.hidden=true; });
     /* real cards built from the customer's own data */ var pl0=P.querySelector('.plist'), add=function(html){ var d=document.createElement('div'); d.className='prow'; d.style.cssText='flex-direction:column;align-items:stretch;gap:10px'; d.innerHTML=html; if(pl0) pl0.appendChild(d); return d; };
     var PLk=window.APRI_PLAN&&window.APRI_PLAN_UID===MB.user.id&&+window.APRI_PLAN.kcal; if(PLk>0) add('<b class="hh">🔥 <span>Your daily calories</span></b><b class="num" style="font-size:28px;color:var(--ink)">'+PLk.toLocaleString('en-US')+' <span style="font-size:16px">kcal</span></b><span class="tsub">Approved for you by our team. Your meals are planned around this number.</span>');
     var WL=(MB.wlog||[]).filter(function(x){ return x&&x.w>0; }).slice(-30);
