@@ -827,6 +827,8 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .seg button.on{background:var(--green-btn);color:#fff}
 .mfields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-height:46vh;overflow:auto}
 .mfields label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}
+/* each measurement shows where to measure (Armen 2026-12-14: «the body pictures are missing») */
+.mfields .mfi{display:block;height:72px;border-radius:12px;background:var(--mint);overflow:hidden}.mfields .mfi svg{width:100%;height:100%;display:block}.mfields .mfh{font-weight:500;font-size:12px;line-height:1.3;color:var(--muted)}
 @media (max-width:420px){.top .wrap{gap:6px}.navb{width:36px;height:36px}.lp-cur{padding:0 10px}}
 .bodygrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;align-items:center}
 .bodysvg{width:100%;height:auto;max-height:330px}
@@ -5389,7 +5391,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     A.meds.push({name:nm,mg:mg,form:$('#medForm2').value,q:Math.max(1,+$('#medQ').value||1),n:+$('#medN').value,food:$('#medFood').value,stock:Math.max(0,+$('#medStock').value||0),days:+$('#medDays').value||0,photo:medPhoto,at:$$('#medTimes input').map(function(i){ return i.value; }).filter(Boolean)});
     saveMeds(); $('#medSheet').hidden=true; A.tab='health'; renderApp(); toast('Medicine added'); });
   $('#sSave').onclick=function(){ A.w.push(A.draft); if(A.w.length>16) A.w.shift(); closeSheet(); renderApp(); toast('Saved: '+fWt(A.draft)); };
-  function openMeas(){ var cm=U.len==='cm', EMPTYM=false; try{ var bx=JSON.parse(localStorage.getItem('myapri-body')||'null'); EMPTYM=(typeof MB!=='undefined'&&MB.user)&&!(bx&&bx.hist&&bx.hist.length); }catch(x){} $('#mFields').innerHTML=BODY.map(function(m,i){ return '<label>'+m.k+' ('+(cm?'cm':'in')+')<input type="number" step="0.1" inputmode="decimal" data-mi="'+i+'" value="'+(EMPTYM?'':(cm?f1(m.v*2.54):f1(m.v)))+'"></label>'; }).join(''); $('#mSheet').hidden=false; }
+  function openMeas(){ var cm=U.len==='cm', EMPTYM=false; try{ var bx=JSON.parse(localStorage.getItem('myapri-body')||'null'); EMPTYM=(typeof MB!=='undefined'&&MB.user)&&!(bx&&bx.hist&&bx.hist.length); }catch(x){} $('#mFields').innerHTML=BODY.map(function(m,i){ return '<label><span class="mfi" aria-hidden="true">'+(ICONS[m.k]||'').replace(/id="([^"]+)"/g,'id="$1f"').replace(/url\(#([^)]+)\)/g,'url(#$1f)')+'</span><span>'+m.k+' ('+(cm?'cm':'in')+')</span>'+(HINTS[m.k]?'<span class="mfh">'+HINTS[m.k]+'</span>':'')+'<input type="number" step="0.1" inputmode="decimal" data-mi="'+i+'" value="'+(EMPTYM?'':(cm?f1(m.v*2.54):f1(m.v)))+'"></label>'; }).join(''); $('#mSheet').hidden=false; }
   $('#mCancel').onclick=function(){ $('#mSheet').hidden=true; };
   $('#stopCancel').onclick=function(){ $('#stopSheet').hidden=true; };
   $('#stopSheet').onclick=function(e){ if(e.target===this) this.hidden=true; };
