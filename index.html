@@ -5457,7 +5457,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     n.hidden=!c; n.textContent=c>9?'9+':String(c||''); b.setAttribute('aria-label',c?'Notifications, '+c+' new':'Notifications');
     var d=document.getElementById('ntfDlg'); if(d&&d.open) ntfFill(d); }
   function ntfFill(d){ var L=ntfItems(), day=new Date(); day.setHours(0,0,0,0); var mk=d.querySelector('.ntf-all'); if(mk) mk.hidden=!ntfUnread(L);
-    var hm=function(t){ var z=new Date(t); return z.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }, dm=function(t){ var z=new Date(t); return z.toLocaleDateString([], {month:'short',day:'numeric'})+', '+hm(t); };
+    var hm=function(t){ var z=new Date(t); return z.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }, dm=function(t){ var z=new Date(t), lg=document.documentElement.lang; return (lg==='hy'?['հնվ','փետ','մարտ','ապր','մայ','հուն','հուլ','օգս','սեպ','հոկ','նոյ','դեկ'][z.getMonth()]+' '+z.getDate():z.toLocaleDateString({ru:'ru-RU',es:'es-US'}[lg]||'en-US',{month:'short',day:'numeric'}))+', '+hm(t); };
     var row=function(x){ return '<li><button type="button" class="ntf-i'+(ntfIsNew(x)?' new':'')+'" data-ntf="'+x.go+'" data-k="'+qzEsc(x.k||'')+'">'+(ntfIsNew(x)?'<span class="vh">New: </span>':'')+'<span class="ntf-ic" aria-hidden="true">'+x.ic+'</span><span class="ntf-t"><b>'+x.h+'</b>'+(x.b?'<small>'+x.b+'</small>':'')+(x.live?'':'<time class="num">'+(x.t>=day.getTime()?hm(x.t):dm(x.t))+'</time>')+'</span></button></li>'; };
     var td=L.filter(function(x){ return x.live||x.t>=day.getTime(); }), old=L.filter(function(x){ return !x.live&&x.t<day.getTime(); }).slice(0,30);
     d.querySelector('.ntf-list').innerHTML=(L.length?'':'<li class="ntf-empty">No notifications yet. Delivery updates and our messages will appear here.</li>')+
@@ -6083,7 +6083,7 @@ var D={
 "Today":["Այսօր", "Сегодня", "Hoy"],
 "Mark all as read":["Նշել բոլորը կարդացած", "Отметить все как прочитанные", "Marcar todo como leído"],
 "All marked as read":["Բոլորը նշված են կարդացած", "Все отмечены как прочитанные", "Todo marcado como leído"],
-"New: ":["Նոր՝ ", "Новое: ", "Nuevo: "],
+"New:":["Նոր՝", "Новое:", "Nuevo:"],
 "Earlier":["Ավելի վաղ", "Ранее", "Antes"],
 "No notifications yet. Delivery updates and our messages will appear here.":["Ծանուցումներ դեռ չկան։ Այստեղ կերևան առաքման տեղեկություններն ու մեր հաղորդագրությունները։", "Уведомлений пока нет. Здесь появятся новости о доставке и наши сообщения.", "Aún no hay notificaciones. Aquí aparecerán las novedades de entrega y nuestros mensajes."],
 "Orders, payments, your plan":["Պատվերներ, վճարումներ, ձեր ծրագիրը", "Заказы, оплата, ваш план", "Pedidos, pagos, tu plan"],
@@ -7649,6 +7649,7 @@ function look(t){
   var mi=t.match(/^(Breakfast|Fruit snack|Lunch|Snack|Dinner) in (\d+) minutes (.+)$/); if(mi&&D[mi[1]]){ var mn=D[mi[1]][li]; return [mn+'՝ '+mi[2]+' րոպեից ',mn+' через '+mi[2]+' мин ',mn+' en '+mi[2]+' min '][li]+mi[3]; }
   var im=t.match(/^In (\d+) min$/); if(im) return [im[1]+' րոպեից','Через '+im[1]+' мин','En '+im[1]+' min'][li];
   var pf=t.match(/^(Photo|Favorite): (.+)$/); if(pf) return (pf[1]==='Photo'?['Նկար՝ ','Фото: ','Foto: ']:['Սիրելի՝ ','Избранное: ','Favorito: '])[li]+(D[pf[2]]?D[pf[2]][li]:pf[2]); /* screen-reader labels of dish photos/hearts (agent 2026-12-14) */
+  var nf=t.match(/^Notifications, (\d+) new$/); if(nf) return ['Ծանուցումներ, '+nf[1]+' նոր','Уведомления, новых: '+nf[1],'Notificaciones, nuevas: '+nf[1]][li]; /* bell count for screen readers (agent 2026-12-15) */
   var gl=t.match(/^Glass (\d+)$/); if(gl) return ['Բաժակ ','Стакан ','Vaso '][li]+gl[1];
   var sv=t.match(/^Saved: (.+)$/); if(sv) return ['Պահպանված է՝ ','Сохранено: ','Guardado: '][li]+uconv(sv[1]);
   if(/^[\d.,\s·−+\-–″<>≈↘\/]*(lbs|kg|cm|kcal)[\d.,\s·−+\-–″<>≈↘\/a-z]*$/.test(t)) return uconv(t);
@@ -7663,7 +7664,7 @@ function trNode(n){
   if(n.nodeValue!==out) n.nodeValue=out;
 }
 function trEl(el){
-  ['placeholder','aria-label'].forEach(function(a){ if(!el.hasAttribute||!el.hasAttribute(a)) return; var k='__en_'+a, ks='__set_'+a, cur=el.getAttribute(a); if(el[k]===undefined||cur!==el[ks]) el[k]=cur; /* code changed the label since we translated it → translate the new one */ var v=el[k], r=li>=0?look(v.trim()):null; el[ks]=r!=null?r:v; if(cur!==el[ks]) el.setAttribute(a, el[ks]); });
+  ['placeholder','aria-label','alt'].forEach(function(a){ if(!el.hasAttribute||!el.hasAttribute(a)) return; var k='__en_'+a, ks='__set_'+a, cur=el.getAttribute(a); if(el[k]===undefined||cur!==el[ks]) el[k]=cur; /* code changed the label since we translated it → translate the new one */ var v=el[k], r=li>=0?look(v.trim()):null; el[ks]=r!=null?r:v; if(cur!==el[ks]) el.setAttribute(a, el[ks]); });
 }
 function walk(root){
   if(root.nodeType===3){ if(!root.parentNode||!SKIP[root.parentNode.nodeName]) trNode(root); return; }
@@ -7673,7 +7674,7 @@ function walk(root){
   var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:function(n){ if(n.nodeType===1){ if(SKIP[n.nodeName]||n.classList.contains('langs')) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT;} return NodeFilter.FILTER_ACCEPT; }});
   var n; while((n=w.nextNode())){ if(n.nodeType===3) trNode(n); else trEl(n); }
 }
-var OBS_OPT={childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','placeholder']}; /* labels set by code later are translated too (agent 2026-12-14) */
+var OBS_OPT={childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','placeholder','alt']}; /* labels set by code later are translated too (agent 2026-12-14) */
 var obs=new MutationObserver(function(ms){ obs.disconnect(); ms.forEach(function(m){ if(m.type==='attributes'){ if(m.target.nodeType===1&&!(m.target.closest&&m.target.closest('.langs'))) trEl(m.target); return; } m.addedNodes.forEach(walk); }); obs.observe(document.body,OBS_OPT); });
 function setLang(l){
   if(LANGS.indexOf(l)<0) l='en'; L=l; li=LANGS.indexOf(l)-1;
@@ -7809,7 +7810,9 @@ setLang(saved);
   function set(a,m){ var c={v:V,analytics:!!a,marketing:!!m,ts:new Date().toISOString()}; try{ localStorage.setItem(KEY,JSON.stringify(c)); }catch(x){} close(); try{ window.dispatchEvent(new CustomEvent('apr-cookies',{detail:c})); }catch(x){} }
   window.aprCookies={get:get,ok:function(k){ var c=get(); return !!(c&&c[k]); },open:function(){ show(true); }};
   function hiddenRoute(){ var r=(location.hash||'#home').slice(1); return r==='admin'||r==='driver'; }
-  function close(){ var b=document.getElementById('ckBar'); if(b) b.remove(); }
+  /* while the cookie bar is open the page gets extra room at the bottom, so it never covers the footer links (WCAG 2.4.11, agent 2026-12-15) */
+  var ro=null; function room(b){ var f=document.querySelector('footer'); if(!f) return; f.style.removeProperty('padding-bottom'); if(b) f.style.setProperty('padding-bottom',(parseFloat(getComputedStyle(f).paddingBottom)||0)+b.offsetHeight+16+'px','important'); }
+  function close(){ var b=document.getElementById('ckBar'); if(b) b.remove(); if(ro){ ro.disconnect(); ro=null; } room(null); }
   function show(opts){ close(); if(hiddenRoute()&&!opts) return; /* the Apricota app has no analytics or ad cookies: only the necessary ones, no banner (Armen 2026-12-13) */ try{ var CN=window.Capacitor; if(!opts&&CN&&CN.isNativePlatform&&CN.isNativePlatform()){ if(!get()) set(false,false); return; } }catch(x){} var c=get()||{};
     var b=document.createElement('div'); b.id='ckBar'; b.className='ck'; b.setAttribute('role','dialog'); b.setAttribute('aria-label','Cookies');
     b.innerHTML='<h2>🍪 <span>We use cookies</span></h2><p><span>We use necessary cookies to keep you signed in and remember your settings. With your OK, we also use analytics and advertising cookies to improve the site and show you relevant offers.</span></p>'+
@@ -7818,7 +7821,7 @@ setLang(saved);
         '<label class="ck-row"><input type="checkbox" id="ckM"'+(c.marketing?' checked':'')+'><span><b><span>Advertising</span></b><span>Instagram and Facebook ads that match your interests.</span></span></label></div>'+
         '<div class="ck-b"><button type="button" class="btn btn-line" data-ck="save"><span>Save my choice</span></button><button type="button" class="btn btn-green" data-ck="all"><span>Accept all</span></button></div>'
       :'<div class="ck-b"><button type="button" class="btn btn-line" data-ck="min"><span>Only necessary</span></button><button type="button" class="btn btn-green" data-ck="all"><span>Accept all</span></button></div><button type="button" class="ck-lnk" data-ck="opts"><span>Settings</span></button>');
-    document.body.appendChild(b); }
+    document.body.appendChild(b); room(b); if(window.ResizeObserver){ ro=new ResizeObserver(function(){ room(b); }); ro.observe(b); } }
   document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-ck],[data-ckopen]'); if(!t) return;
     if(t.dataset.ckopen){ e.preventDefault(); show(true); return; }
     var a=t.dataset.ck; if(a==='all') set(true,true); else if(a==='min') set(false,false); else if(a==='opts') show(true);
