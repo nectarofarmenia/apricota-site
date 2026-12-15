@@ -5734,7 +5734,11 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.getElementById('hdrMenu')){ hdrMenu(true); var b=document.getElementById('hdrAcct'); if(b) b.focus(); } });
   window.addEventListener('scroll',function(){ if(document.getElementById('hdrMenu')) hdrMenu(true); },{passive:true});
   setInterval(hdrAcct,1500); setTimeout(hdrAcct,300);
-  window.APRI_APP={A:function(){ return A; },MB:function(){ return MB; },meals:function(){ return MEALS; },medDef:function(){ return MED_DEF; },setSteps:function(n){ if(n>=0&&n!==A.steps){ A.steps=n; renderApp(); } },toast:function(t){ try{ toast(t); }catch(e){} }};
+  window.APRI_APP={A:function(){ return A; },MB:function(){ return MB; },meals:function(){ return MEALS; },medDef:function(){ return MED_DEF; },setSteps:function(n){ if(n>=0&&n!==A.steps){ A.steps=n; renderApp(); } },
+    /* past days from Apple Health / Health Connect (Armen 2026-12-14: a day the app was not opened must still be filled in).
+       {'YYYY-MM-DD': steps} — only days before today, never lowers a number already saved */
+    setStepsDays:function(D){ var t=mbToday(), ch=false; MB.log=MB.log||{}; Object.keys(D||{}).forEach(function(d){ var n=Math.round(+D[d]||0); if(!(d<t)||!(n>0)||n>100000) return;
+      var e=MB.log[d]||(MB.log[d]={water:0,steps:0,sleep:0,meals:0,kcal:0}); if(n>(+e.steps||0)){ e.steps=n; ch=true; } }); if(ch){ try{ mbSave(); }catch(x){} } return ch; },toast:function(t){ try{ toast(t); }catch(e){} }};
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') mbSave(true); else if(MB.ready&&MB.day&&MB.day!==mbToday()){ mbNewDay(); renderApp(); } MB.day=mbToday(); });
   MB.day=mbToday();
   if(/access_token=/.test(MB.hash)||mbHasSession()) mbClient(function(){});
@@ -8092,8 +8096,12 @@ setLang(saved);
   try{ window.APRI_HC_ON=localStorage.getItem('myapri-hc')==='1'; }catch(e){}
   function readSteps(){ if(!H||!window.APRI_HC_ON||!app()) return Promise.resolve();
     var d=new Date(); d.setHours(0,0,0,0);
-    return H.queryAggregated({dataType:'steps',startDate:d.toISOString(),endDate:new Date().toISOString(),bucket:'day',aggregation:'sum'}).then(function(r){
-      var t=0; ((r&&r.samples)||[]).forEach(function(x){ t+=+(x.value||0); }); app().setSteps(Math.round(t)); }).catch(function(){}); }
+    var d7=new Date(d.getTime()); d7.setDate(d7.getDate()-7);
+    var day=function(x){ var z=new Date(x); return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0'); };
+    /* the last 7 days + today in one read, by day: today goes to «Steps today», the days before fill the history */
+    return H.queryAggregated({dataType:'steps',startDate:d7.toISOString(),endDate:new Date().toISOString(),bucket:'day',aggregation:'sum'}).then(function(r){
+      var by={}, today=day(d); ((r&&(r.samples||r.aggregatedData))||[]).forEach(function(x){ var k=day(x.startDate||x.date||x.start||d); by[k]=(by[k]||0)+(+(x.value||0)); });
+      app().setSteps(Math.round(by[today]||0)); delete by[today]; if(app().setStepsDays&&signed()) app().setStepsDays(by); }).catch(function(){}); }
   window.APRI_HC_CONNECT=function(){ if(!H) return Promise.resolve();
     return H.isAvailable().then(function(a){ if(a&&a.available===false){ app()&&app().toast(window.APRI_NATIVE==='ios'?'Apple Health is not available on this device':'Please install Health Connect from Google Play'); throw 0; }
       return H.requestAuthorization({read:['steps'],write:[]}); }).then(function(){ window.APRI_HC_ON=true; try{ localStorage.setItem('myapri-hc','1'); }catch(e){} return readSteps(); }).then(function(){ app()&&app().toast('Steps connected ✓'); }).catch(function(){}); };
