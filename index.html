@@ -2734,9 +2734,10 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
     if(r==='messages'&&window.msgOpen) msgOpen(); else if(window.msgClose) msgClose();
     var ho=document.querySelector('.hdr-order'); if(ho) ho.classList.toggle('cur', r==='order');
     $$('#island [data-i]').forEach(function(a){ a.classList.toggle('cur', a.dataset.i===(r==='home'?'home':r)); });
-    var li=$('#island .login'); li.classList.toggle('loggedin', r==='my-apri');
-    $('#isAv').__av=null; $('#isAv').innerHTML = r==='my-apri' ? 'A' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
-    $('#island .lt').textContent = r==='my-apri' ? 'my Apricota' : 'Log in';
+    /* signed in: the profile photo shows in the bottom bar on every page, not only on my Apricota (Armen 2026-12-15) */ var meIn=r==='my-apri'; try{ meIn=meIn||!!localStorage.getItem('apri-member-auth'); }catch(x){}
+    var li=$('#island .login'); li.classList.toggle('loggedin', meIn);
+    $('#isAv').__av=null; $('#isAv').innerHTML = meIn ? 'A' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+    $('#island .lt').textContent = meIn ? 'my Apricota' : 'Log in'; if(meIn) setTimeout(function(){ try{ window.avPaint&&window.avPaint(); }catch(x){} },0);
     if(!pendingScroll) window.scrollTo(0,0);
     if(!navJump){ if(HS[HI]) HS[HI].y=lastY; HS=HS.slice(0,HI+1); if(!HS[HI]||HS[HI].r!==r){ HS.push({r:r,tab:(typeof A!=='undefined'&&A)?A.tab:'today',y:0}); HI++; } }
     navJump=false; paintArrows();
@@ -5690,7 +5691,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   /* profile photo (Armen 2026-12-12): add / change / remove; shown on every avatar of the customer */
   function avGet(){ try{ return JSON.parse(localStorage.getItem('myapri-photo')||'null'); }catch(e){ return null; } }
   function avLetter(){ var n=(typeof QZ!=='undefined'&&QZ.first)||''; if(!n){ try{ n=((JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}).name||''); }catch(e){} } if(!n){ var an=document.getElementById('aName'); n=an?an.textContent:''; } return (String(n).trim().charAt(0)||'A').toUpperCase(); }
-  function avPaint(){ var ph=avGet(), L=avLetter(), html=ph?'<img class="av-img" src="'+ph+'" alt="">':L, onMy=(location.hash||'')==='#my-apri';
+  function avPaint(){ var ph=avGet(), L=avLetter(), html=ph?'<img class="av-img" src="'+ph+'" alt="">':L, onMy=(location.hash||'')==='#my-apri'; try{ onMy=onMy||!!localStorage.getItem('apri-member-auth'); }catch(x){}
     var T=[].slice.call(document.querySelectorAll('#v-my-apri .a-avatar .face, .a-nav .me span, .fam-sw-i[data-fme] .fam-av i')); var isA=document.getElementById('isAv'); if(isA&&onMy) T.push(isA);
     T.forEach(function(el){ if(el.__av!==html){ el.__av=html; el.innerHTML=html; } });
     var cam=document.getElementById('aAvCam'); if(cam) cam.setAttribute('aria-label',ph?'Change profile photo':'Add profile photo'); }
