@@ -5380,7 +5380,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     }
     if(A.focus){
       var f=FOC[A.focus], list=P.querySelector('.plist');
-      if(f&&f.length>1&&list){ var rows=[].filter.call(list.children,function(e){ return e.classList.contains('prow'); }); if(A.focus==='weight'){ var wcd=list.querySelector('[data-wcard]'); if(wcd) rows=[wcd]; f=[f[0],0]; } [].slice.call(list.children).forEach(function(e){ if(e!==rows[f[1]]) e.remove(); }); }
+      if(f&&f.length>1&&list){ var rows=[].filter.call(list.children,function(e){ return e.classList.contains('prow'); }); if(A.focus==='weight'){ var wcd=list.querySelector('[data-wcard]'); if(wcd) rows=[wcd]; f=[f[0],0]; } if(A.focus==='measure'){ var bcd=list.querySelector('[data-demo="body"]'); if(bcd){ bcd.hidden=false; rows=[bcd]; f=[f[0],0]; } } /* «Body» always shows the body card, also for a new account (Armen 2026-12-14) */ [].slice.call(list.children).forEach(function(e){ if(e!==rows[f[1]]) e.remove(); }); }
       var nm=A.focus==='quest'?{n:'Questionnaire'}:(A.ringAll||[]).filter(function(x){ return x.k===A.focus; })[0];
       var hd=document.createElement('div'); hd.className='focushead'; hd.innerHTML='<b>'+(nm?nm.n:'')+'</b><button class="a-icon" id="focX" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
       P.insertBefore(hd,P.firstChild); $('#focX').onclick=function(){ A.focus=null; renderApp(); };
