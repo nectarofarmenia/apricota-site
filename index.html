@@ -1005,6 +1005,8 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .hdr-acct.on{padding:0 6px}.hdr-acct.on #hdrAcctT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.hdr-acct.on .ha-ic{width:30px;height:30px;background:#FFC4A8;color:#5A2A14}
 .hdr-acct:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
 @media (max-width:340px){.hdr-acct:not(.on){padding:0 6px}.hdr-acct:not(.on) #hdrAcctT{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+/* Armenian «Մուտք» + «Պատվեր» on narrow phones (iPhone SE/mini): no person icon, so the ☰ button stays on the screen */
+@media (min-width:341px) and (max-width:399px){html[lang="hy"] .top .hdr-acct:not(.on){padding:0 12px}html[lang="hy"] .top .hdr-acct:not(.on) .ha-ic{display:none}}
 html.in-app .top .navarrows{display:none!important}
 .q-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .q-edit{min-height:40px!important;padding:0 12px!important;font-size:13px!important;white-space:nowrap;margin-left:auto;font-weight:700;border-width:1.5px!important;box-shadow:none!important;background:#fff!important}
@@ -1096,7 +1098,7 @@ dialog.call-dlg::backdrop{background:rgba(20,30,28,.5)}
 .sheet-bg{position:fixed;inset:0;z-index:20;background:rgba(30,74,67,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:min(460px,100%);background:#fff;border-radius:28px 28px 0 0;padding:14px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto}
-.wt-in{width:4.6ch;max-width:52vw;text-align:center;font:900 52px/1.1 var(--display);color:var(--ink);background:#fff;border:2px solid #6B7F78;border-radius:16px;padding:6px 8px;-webkit-appearance:none;appearance:none}.wt-in:focus{border-color:var(--green,#1D5545);outline:3px solid rgba(29,85,69,.25);outline-offset:2px}
+.wt-in{box-sizing:border-box;width:calc(4.9ch + 22px);max-width:52vw;text-align:center;font:900 52px/1.1 var(--display);color:var(--ink);background:#fff;border:2px solid #6B7F78;border-radius:16px;padding:6px 8px;-webkit-appearance:none;appearance:none}@media (max-width:374px){.wt-in{font-size:44px}}.wt-in:focus{border-color:var(--green,#1D5545);outline:3px solid rgba(29,85,69,.25);outline-offset:2px}
 .a-round{width:56px;height:56px;border-radius:50%;border:0;background:var(--peach-soft);color:var(--ink);font:800 26px var(--body);cursor:pointer}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:21;background:var(--ink);color:#fff;font-weight:700;padding:12px 18px;border-radius:99px;max-width:calc(100% - 32px)}
 
@@ -2147,6 +2149,8 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
 <section class="view" id="v-home">
   <div class="band-green hero-band">
     <span class="orb o1" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span><span class="orb o3" aria-hidden="true"></span>
+    <script>/* slow phones: keep the hero invisible until all of it has arrived, so it appears once in its final place (the clock comes later in the page but is shown first) */
+    document.documentElement.classList.add('hero-wait');</script><style>.hero-wait .wrap.hero{visibility:hidden}</style>
     <div class="wrap hero">
       <div>
         <h1>Five healthy meals a day, cooked fresh for you.</h1>
@@ -2183,6 +2187,7 @@ footer .cols a[aria-current]{background-size:100% 1.5px}
 <script>
 /* runs right after the hero markup, before the first paint (no jump while the page loads) */
 /* phone: the "Today's menu" times card sits under the headline, buttons and stats (the clock is on top); on wider screens it goes back beside the clock */
+document.documentElement.classList.remove('hero-wait');
 (function(){ var card=document.querySelector('#heroStage .menu-card'), stage=document.getElementById('heroStage'), txt=document.querySelector('.hero>div:not(.hero-art)'); if(!card||!stage||!txt) return;
   var mq=window.matchMedia('(max-width:699px)');
   var tag=stage.querySelector('.kcal-tag');
@@ -6169,7 +6174,7 @@ var D={
 'Menu':['Մենյու','Меню','Menú'],
 'Free tracker':['Անվճար թրեքեր','Бесплатный трекер','Seguimiento gratis'],
 'Delivery':['Առաքում','Доставка','Entrega'],
-'Log in':['Մուտք','Войти','Iniciar sesión'],
+'Log in':['Մուտք','Войти','Entrar'],
 'Start my plan':['Սկսել իմ ծրագիրը','Начать мой план','Empezar mi plan'],
 'Since 2019 · Pasadena · Glendale · Los Angeles':['2019-ից · Պասադենա · Գլենդել · Լոս Անջելես','С 2019 · Пасадина · Глендейл · Лос-Анджелес','Desde 2019 · Pasadena · Glendale · Los Ángeles'],
 'Five healthy meals a day, cooked fresh for you.':['Օրական հինգ առողջ ուտեստ՝ թարմ պատրաստված քեզ համար։','Пять полезных блюд в день, приготовленных свежими для вас.','Cinco comidas saludables al día, preparadas frescas para ti.'],
@@ -6688,6 +6693,9 @@ Object.assign(D,{
 "of 8h":["8 ժ-ից", "из 8 ч", "de 8 h"],
 "Show more":["Ցույց տալ ավելին", "Показать ещё", "Ver más"],
 "Show less":["Ցույց տալ քիչ", "Свернуть", "Ver menos"],
+"Decrease":["Պակասեցնել", "Уменьшить", "Disminuir"],
+"Increase":["Ավելացնել", "Увеличить", "Aumentar"],
+"Language":["Լեզու", "Язык", "Idioma"],
 "Touch and hold a circle, then drag it to a new place.":["Հպեք և պահեք շրջանակը, ապա քաշեք նոր տեղ։", "Нажмите и удерживайте круг, затем перетащите его.", "Mantén pulsado un círculo y arrástralo a otro lugar."],
 "Order saved":["Դասավորությունը պահպանվեց", "Порядок сохранён", "Orden guardado"],
 "Calories":["Կալորիա", "Калории", "Calorías"],
@@ -7720,12 +7728,14 @@ function trNode(n){
 function trEl(el){
   ['placeholder','aria-label','alt'].forEach(function(a){ if(!el.hasAttribute||!el.hasAttribute(a)) return; var k='__en_'+a, ks='__set_'+a, cur=el.getAttribute(a); if(el[k]===undefined||cur!==el[ks]) el[k]=cur; /* code changed the label since we translated it → translate the new one */ var v=el[k], r=li>=0?look(v.trim()):null; el[ks]=r!=null?r:v; if(cur!==el[ks]) el.setAttribute(a, el[ks]); });
 }
+/* language pickers: the language names stay as they are, only their labels (aria-label) are translated */
+function trLangs(b){ trEl(b); b.querySelectorAll('[aria-label]').forEach(trEl); }
 function walk(root){
   if(root.nodeType===3){ if(!root.parentNode||!SKIP[root.parentNode.nodeName]) trNode(root); return; }
   if(root.nodeType!==1||SKIP[root.nodeName]) return;
   if(root.closest&&root.closest('.langs')) return;
   trEl(root);
-  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:function(n){ if(n.nodeType===1){ if(SKIP[n.nodeName]||n.classList.contains('langs')) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT;} return NodeFilter.FILTER_ACCEPT; }});
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:function(n){ if(n.nodeType===1){ if(SKIP[n.nodeName]) return NodeFilter.FILTER_REJECT; if(n.classList.contains('langs')){ trLangs(n); return NodeFilter.FILTER_REJECT; } return NodeFilter.FILTER_ACCEPT;} return NodeFilter.FILTER_ACCEPT; }});
   var n; while((n=w.nextNode())){ if(n.nodeType===3) trNode(n); else trEl(n); }
 }
 var OBS_OPT={childList:true,subtree:true,attributes:true,attributeFilter:['aria-label','placeholder','alt']}; /* labels set by code later are translated too (agent 2026-12-14) */
