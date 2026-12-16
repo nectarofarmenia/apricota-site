@@ -4271,7 +4271,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var pct=Math.max(0,Math.min(100,Math.round(lost/goalLoss*100)));
     $('#goalPct').textContent=pct+'%'; $('#goalBar').style.width=pct+'%'; $('#goalTxt').textContent=lost.toFixed(1)+' of '+goalLoss+' lbs lost';
     $('#bmiTxt').textContent=(now/(66*66)*703).toFixed(1);
-    var min=158,max=182, pts=w.map(function(v,i){ return [Math.round(i/(w.length-1)*300)+10, Math.round(8+(max-v)/(max-min)*92)]; });
+    var min=158,max=182, pts=w.map(function(v,i){ return [Math.round(i/Math.max(1,w.length-1)*300)+10, Math.round(8+(max-v)/(max-min)*92)]; });
     var gy=Math.round(8+(max-160)/(max-min)*92);
     $('#wChart').innerHTML='<line x1="10" x2="310" y1="'+gy+'" y2="'+gy+'" stroke="#FFC4A8" stroke-width="2" stroke-dasharray="6 6"/><polyline fill="none" stroke="#2E9E91" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(function(p){return p.join(',');}).join(' ')+'"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="6" fill="#2E9E91"/>';
     var g=$('#glasses'); g.innerHTML='';
@@ -4954,7 +4954,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     wt2('#aDelta',wtK()?sgn(-lost*0.4536)+' kg':sgn(-lost)+' lbs',wtOther(-lost,true));
     $('#aLost').textContent=wtNum(Math.max(0,now-160)); lostL(now-160); $('#aStreak').textContent=aMD(new Date(Date.now()+864e5)); $('#aBmi').textContent=aMD(new Date(Date.now()+12*864e5));
     wt2('#aGoal','goal '+wtNum(160),wtOther(160)); $('#aWeek').textContent='↘ '+fWtD(-1.8); 
-    var mx=182,mn=158, pts=w.map(function(v,i){return [Math.round(i/(w.length-1)*192)+4, Math.round(4+(mx-v)/(mx-mn)*52)];}), gy=Math.round(4+(mx-160)/(mx-mn)*52);
+    var mx=182,mn=158, pts=w.map(function(v,i){return [Math.round(i/Math.max(1,w.length-1)*192)+4, Math.round(4+(mx-v)/(mx-mn)*52)];}), gy=Math.round(4+(mx-160)/(mx-mn)*52);
     $('#aSpark').innerHTML='<line x1="4" x2="196" y1="'+gy+'" y2="'+gy+'" stroke="#FFC4A8" stroke-width="2" stroke-dasharray="5 5"/><polyline fill="none" stroke="#2E9E91" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+pts.map(function(p){return p.join(',');}).join(' ')+'"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="4.5" fill="#2E9E91"/>';
     myPersonal();
     var eatenN=A.eaten.slice(0,5).filter(Boolean).length;
@@ -5023,7 +5023,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       P.innerHTML=''; /* the 5 meal tiles were replaced by posters of all our dishes (Armen 2026-12-12) */
       P.insertAdjacentHTML('beforeend',rtCards(TD)); rtBind(P); rtSync();
     } else if(A.tab==='progress'){
-      var big=w.map(function(v,i){return [Math.round(i/(w.length-1)*300)+10, Math.round(10+(mx-v)/(mx-mn)*120)];}), gy2=Math.round(10+(mx-160)/(mx-mn)*120);
+      var big=w.map(function(v,i){return [Math.round(i/Math.max(1,w.length-1)*300)+10, Math.round(10+(mx-v)/(mx-mn)*120)];}), gy2=Math.round(10+(mx-160)/(mx-mn)*120);
       var M=BODY, H_IN=66, waist=M[3].v, hips=M[4].v, whr=waist/hips, whtrMax=H_IN/2;
       var lo=Math.round(18.5*H_IN*H_IN/703), hi=Math.round(24.9*H_IN*H_IN/703);
       function chk(ok){ return ok?'<span class="badge b-act">✓</span>':'<span class="badge b-end">→</span>'; }
@@ -5280,7 +5280,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       }).join('');
       var w=A.w, n7=w.slice(-7), p7=w.slice(-14,-7), avg=function(a){ return a.reduce(function(s,x){return s+x;},0)/a.length; };
       var a7=avg(n7), ap=p7.length?avg(p7):a7, ch=a7-ap;
-      var tsv=w.map(function(v,i){ var lo=Math.min.apply(0,w)-1, hi=Math.max.apply(0,w)+1; return [10+i*(280/(w.length-1)), 8+(hi-v)/(hi-lo)*84]; });
+      var tsv=w.map(function(v,i){ var lo=Math.min.apply(0,w)-1, hi=Math.max.apply(0,w)+1; return [10+i*(280/Math.max(1,w.length-1)), 8+(hi-v)/(hi-lo)*84]; });
       var ma=w.map(function(v,i){ var s=w.slice(Math.max(0,i-6),i+1); return [tsv[i][0], 8+((Math.max.apply(0,w)+1)-avg(s))/((Math.max.apply(0,w)+1)-(Math.min.apply(0,w)-1))*84]; });
       var dots=tsv.map(function(p){ return '<circle cx="'+p[0]+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="#FFC4A8"/>'; }).join('');
       var bm=function(k){ for(var i=0;i<BODY.length;i++) if(BODY[i].k===k) return BODY[i].v; return 0; };
