@@ -5554,7 +5554,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     function send(txt){ txt=String(txt||'').trim(); if(!txt) return; var b=document.getElementById('msgSend'); b.disabled=true;
       mbClient(function(sb){ sb.rpc('apri_my_send',{p_body:txt}).then(function(x){ b.disabled=false; var d=x.data||{};
         if(x.error||!d.ok){ if(window.toast) toast(d.why==='limit'?'Too many messages. Try again later.':d.why==='phone'?'Add your phone number in Settings first.':'Couldn’t send. Please try again.'); return; }
-        T.value=''; T.style.height=''; (state.msgs=state.msgs||[]).push({me:true,body:txt,at:new Date().toISOString()}); paint(); setTimeout(load,1500); }); }); }
+        try{ sb.functions.invoke('apri-contact',{body:{action:'webping'}}).catch(function(){}); }catch(e){} /* the manager gets an SMS right away (Armen 2026-12-15) */ T.value=''; T.style.height=''; (state.msgs=state.msgs||[]).push({me:true,body:txt,at:new Date().toISOString()}); paint(); setTimeout(load,1500); }); }); }
     F.addEventListener('submit',function(e){ e.preventDefault(); send(T.value); });
     T.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(T.value); } });
     T.addEventListener('input',function(){ T.style.height=''; T.style.height=Math.min(T.scrollHeight,140)+'px'; });
