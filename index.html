@@ -527,6 +527,14 @@ footer .col a .nw,footer .col a{overflow-wrap:normal}footer .col .nw{white-space
 .wcalc{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:14px;border-radius:18px;background:#EEF8F6;border:1px solid #D3ECE5}.wcalc .wc-row{display:flex;flex-direction:column;gap:6px}.wc-out{font-size:16px;line-height:1.5}.wc-big{font:900 26px var(--display);color:#1F8075}
 input[type="time"],input[type="date"]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}
 </style>
+<style id="isl-side">/* Armen 2026-12-17: phone/foldable sideways (wide but short screen) — the bottom bar covered the main buttons, so it stands on the right side as a vertical rail */
+@media (orientation:landscape) and (max-height:760px) and (min-width:640px) and (pointer:coarse){
+html body .island,html body.isl-min .island{left:auto!important;right:calc(10px + env(safe-area-inset-right,0px))!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:auto!important;max-width:none!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:6px!important;border-radius:32px!important}
+html body .island a,html body .island button,html body.isl-min .island a,html body.isl-min .island button{flex:0 0 auto!important;width:50px!important;height:46px!important;max-width:none!important}
+html body .island .plus,html body.isl-min .island .plus{flex:0 0 auto!important;width:46px!important;height:46px!important}
+html body .island svg{transform:none!important}
+html body{padding-right:calc(72px + env(safe-area-inset-right,0px))!important}
+}</style>
 </head><body>
 <script>
 /* The site adapts to every screen: phone, foldable, tablet and computer (no phone frame on wide screens). */
@@ -5628,7 +5636,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     fr.innerHTML=DISHES.filter(function(x){return x[5];}).map(dCard).join('');
     /* the newest real photos from our kitchen (taken in Chef Apri), with their names as written in the menu */
     var kp=document.getElementById('kitchenPh'); if(!kp){ kp=document.createElement('div'); kp.id='kitchenPh'; kp.className='kph'; fr.parentNode.insertBefore(kp,fr); }
-    kp.hidden=!DPL.length; kp.innerHTML=DPL.length?'<div class="kph-h"><b>📷 <span>From our kitchen</span></b><small><span>Real photos of this week’s meals</span></small></div><div class="kph-row">'+DPL.map(function(x){ var e=document.createElement('i'); e.textContent=x.name||''; return '<figure><img tabindex="0" role="button" class="dz-k" src="'+String(x.img).replace(/"/g,'%22')+'" alt="'+e.innerHTML.replace(/"/g,'&quot;')+'" loading="lazy"><figcaption>'+e.innerHTML+'</figcaption></figure>'; }).join('')+'</div>':'';
+    kp.hidden=!DPL.length; kp.innerHTML=DPL.length?'<div class="kph-h"><b>📷 <span>From our kitchen</span></b><small><span>Real photos of this week’s meals</span></small></div><div class="kph-row">'+DPL.map(function(x){ var e=document.createElement('i'); e.textContent=(window.APRI_DISHKEY&&window.APRI_DISHKEY(x.name))||x.name||''; return '<figure><img tabindex="0" role="button" class="dz-k" src="'+String(x.img).replace(/"/g,'%22')+'" alt="'+e.innerHTML.replace(/"/g,'&quot;')+'" loading="lazy"><figcaption>'+e.innerHTML+'</figcaption></figure>'; }).join('')+'</div>':'';
     document.getElementById('mFilters').innerHTML=MF.map(function(f){ return '<button class="chip'+(f[0]===mSel?' on':'')+'" role="tab" aria-selected="'+(f[0]===mSel)+'" data-mf="'+f[0]+'">'+f[1]+'</button>'; }).join('');
     var list=DISHES.filter(function(x){ return mSel==='all'||catOf(x)===mSel||(mSel==='hy'&&x[4])||(CATX[x[0]]||[]).indexOf(mSel)>=0||(mSel==='meat'&&x[1]!=='b'&&x[1]!=='s'&&/^(ch|bf|tu)$/.test(x[3])); }); /* Meat dishes = every lunch/dinner with chicken, beef or turkey, wherever its main group is */
     list=list.filter(phOf).concat(list.filter(function(x){ return !phOf(x); })); /* dishes with a photo first */
@@ -5972,6 +5980,11 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
 /* Languages: English source text is translated in place; [hy, ru, es] */
 (function(){
 window.APRI_TRD=function(s){ return D[s]; };
+/* Chef Apri writes kitchen-photo names in Armenian («Ցեզար»): find the menu dish whose Armenian name is that (or starts with it), so the
+   caption shows in the page language in each language's usual form (Caesar salad / Салат «Цезарь» / Ensalada César) — Armen 2026-12-17 */
+window.APRI_DISHKEY=function(hy){ hy=String(hy||'').trim().toLowerCase(); if(!hy) return ''; var best='';
+  for(var k in D){ var v=D[k]; if(!v||!v[0]) continue; var h=String(v[0]).toLowerCase(); if(h===hy) return k; if(!best&&h.indexOf(hy+' ')===0&&/[a-z]/i.test(k)&&k.length>3) best=k; }
+  return best; };
 var D={
 "apricota home":["Apricota՝ գլխավոր էջ", "Apricota — главная", "Apricota — inicio"],
 "Today's meals clock":["Այսօրվա ուտեստների ժամացույց", "Часы блюд на сегодня", "Reloj de las comidas de hoy"],
