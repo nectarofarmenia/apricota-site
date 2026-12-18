@@ -1538,7 +1538,7 @@ body.ringdrag{cursor:grabbing;-webkit-user-select:none;user-select:none}
 .ordl{display:flex;flex-direction:column;gap:2px;color:var(--ink)}.ordr{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:var(--ink)}
 .obar{height:8px;border-radius:99px;background:var(--mint);overflow:hidden}.obar i{display:block;height:100%;background:var(--green-btn)}
 .orows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.orows div{background:var(--cream);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;font-size:12px;color:var(--muted);font-weight:700}.orows b{font-size:14px;color:var(--ink)}
-.qlist{display:flex;flex-direction:column;gap:6px}.qrow{display:flex;justify-content:space-between;gap:12px;background:#fff;border-radius:12px;padding:9px 12px;font-size:14px;color:var(--muted)}.qrow b{color:var(--ink);text-align:right}
+.qlist{display:flex;flex-direction:column;gap:6px}.qrow{display:flex;justify-content:space-between;gap:12px;background:#fff;border-radius:12px;padding:9px 12px;font-size:14px;color:var(--muted)}.qrow b{color:var(--ink);text-align:right}.qrow>span{flex:0 1 42%;min-width:0}.qrow>b{flex:1 1 58%;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .qform{grid-template-columns:repeat(2,minmax(0,1fr))}
 .signbox{background:#fff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;border:1.5px dashed var(--peach)}
 .signbox #qIni{font:900 26px var(--display);letter-spacing:.08em;text-transform:uppercase}
@@ -5197,7 +5197,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         if(c.multi){ var a=Array.isArray(QZ[c.k])?QZ[c.k]:[], t=a.map(function(x){ return '<span>'+qzEsc(x)+'</span>'; }); if(V('foodother')) t.push('<span>'+qzEsc(V('foodother'))+'</span>'); return t.length?'<span class="qtags">'+t.join('')+'</span>':''; }
         var out=[]; if(c.k&&V(c.k)) out.push(qe(chL(c,V(c.k))));
         var F=(c.f||[]).slice(); if(c.sub&&QZ[c.k]===c.sub.v) F=F.concat(c.sub.f);
-        F.forEach(function(f){ var v=V(f.k); if(!v) return; out.push(f.l&&(c.f||[]).length>1||(c.sub&&c.sub.f.indexOf(f)>=0&&f.l)?'<span class="tsub"><span>'+qzEsc(f.l)+'</span>'+(/[?:]$/.test(f.l)?'':':')+'</span> '+qe(v):qe(v)); });
+        F.forEach(function(f){ var v=V(f.k); if(!v) return; if(f.k==='phone'){ var d=String(v).replace(/\D/g,'').slice(-10); if(d.length===10) v='('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6); } out.push(f.l&&(c.f||[]).length>1||(c.sub&&c.sub.f.indexOf(f)>=0&&f.l)?'<span class="tsub"><span>'+qzEsc(f.l)+'</span>'+(/[?:]$/.test(f.l)?'':':')+'</span> '+qe(v):qe(v)); });
         return out.join('<br>'); };
       var qBody='', qOpen=false;
       QZQS.forEach(function(c){ if(c.sign) return; if(c.show&&!c.show()) return;
@@ -6333,7 +6333,7 @@ var D={
 '© 2026 Apricota. All rights reserved.':['© 2026 Apricota։ Բոլոր իրավունքները պաշտպանված են։','© 2026 Apricota. Все права защищены.','© 2026 Apricota. Todos los derechos reservados.'],
 'Preview · prices and photos are placeholders':['Նախադիտում · գներն ու լուսանկարները օրինակային են','Предпросмотр · цены и фото — заглушки','Vista previa · precios y fotos de ejemplo'],
 'About 3 minutes':['Մոտ 3 րոպե','Около 3 минут','Unos 3 minutos'],'Done':['Պատրաստ է','Готово','Listo'],
-'What is your goal?':['Ո՞րն է քո նպատակը','Какая у вас цель?','¿Cuál es tu meta?'],
+'What is your goal?':['Ո՞րն է ձեր նպատակը','Какая у вас цель?','¿Cuál es tu meta?'],
 'Lose weight':['Նիհարել','Похудеть','Bajar de peso'],'Steady, healthy weight loss':['Կայուն, առողջ նիհարում','Стабильное здоровое снижение веса','Bajar de forma sana y constante'],
 'Keep my weight':['Պահել քաշս','Сохранить вес','Mantener mi peso'],'Eat well without counting':['Ճիշտ սնվել առանց հաշվելու','Правильно питаться без подсчётов','Comer bien sin contar'],
 'Eat healthier':['Ավելի առողջ սնվել','Питаться полезнее','Comer más sano'],'More vegetables, less sugar':['Ավելի շատ բանջարեղեն, քիչ շաքար','Больше овощей, меньше сахара','Más verduras, menos azúcar'],
