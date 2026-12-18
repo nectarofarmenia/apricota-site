@@ -34,8 +34,10 @@ var T={en:'Terms of Sale, SMS & Privacy · Apricota',hy:'Վաճառքի պայմ
 function show(){[].forEach.call(document.querySelectorAll('.tl'),function(d){d.hidden=d.getAttribute('data-tl')!==lg});
 [].forEach.call(document.querySelectorAll('.lgsw a'),function(a){if(a.getAttribute('data-lg')===lg)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
 document.documentElement.lang=lg;document.title=T[lg];
-var h=location.hash.slice(1);if(h&&lg!=='en'&&!/-(hy|ru|es)$/.test(h)){var el=document.getElementById(h+'-'+lg);if(el)setTimeout(function(){el.scrollIntoView()},0)}}
-document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(document.querySelectorAll('.lgsw a'),function(a){a.addEventListener('click',function(e){e.preventDefault();lg=a.getAttribute('data-lg');try{localStorage.setItem('myapri-lang',lg)}catch(x){}history.replaceState(null,'','?lang='+lg+location.hash);show()})})});})();
+var F={en:'Accessibility Statement',hy:'Հասանելիության հայտարարություն',ru:'Заявление о доступности',es:'Declaración de accesibilidad'},fa=document.getElementById('ftA11y');if(fa){fa.textContent=F[lg];fa.href='/accessibility.html'+(lg==='en'?'':'#'+lg)}
+/* agent 2026-12-18: the same section opens after a language switch (also back to English, and from a translated anchor) */
+var h=location.hash.slice(1).replace(/-(hy|ru|es)$/,'');if(h){var el=document.getElementById(lg==='en'?h:h+'-'+lg)||document.getElementById(h);if(el)setTimeout(function(){el.scrollIntoView()},0)}}
+document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(document.querySelectorAll('.lgsw a'),function(a){a.addEventListener('click',function(e){e.preventDefault();lg=a.getAttribute('data-lg');try{localStorage.setItem('myapri-lang',lg)}catch(x){}var hb=location.hash.replace(/-(hy|ru|es)$/,'');history.replaceState(null,'','?lang='+lg+(hb&&lg!=='en'&&document.getElementById(hb.slice(1)+'-'+lg)?hb+'-'+lg:hb));show()})})});})();
 </script>
 </head>
 <body>
@@ -479,6 +481,6 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Teléfono: (515) 522-5555<br>Correo electrónico: <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Sitio web: <a href="https://apricota.am">apricota.am</a></p>
 </div>
 </main>
-<footer style="max-width:760px;margin:0 auto;padding:0 20px 40px;font-size:15px"><a href="/">apricota.am</a> · <a href="/accessibility.html">Accessibility Statement</a> · <a href="tel:+15155225555">(515) 522-5555</a> (TTY: 711)</footer>
+<footer style="max-width:760px;margin:0 auto;padding:0 20px 40px;font-size:15px"><a href="/">apricota.am</a> · <a href="/accessibility.html" id="ftA11y">Accessibility Statement</a> · <a href="tel:+15155225555">(515) 522-5555</a> (TTY: 711)</footer>
 </body>
 </html>
