@@ -533,7 +533,8 @@ html body .island,html body.isl-min .island{left:auto!important;right:calc(10px 
 html body .island a,html body .island button,html body.isl-min .island a,html body.isl-min .island button{flex:0 0 auto!important;width:50px!important;height:46px!important;max-width:none!important}
 html body .island .plus,html body.isl-min .island .plus{flex:0 0 auto!important;width:46px!important;height:46px!important}
 html body .island svg{transform:none!important}
-html body{padding-right:calc(72px + env(safe-area-inset-right,0px))!important}
+/* agent 2026-12-18 (Armen Ա): padding moved from body to the content boxes, so coloured sections run full width under the rail (no beige strip) */
+html body .wrap{padding-right:calc(72px + env(safe-area-inset-right,0px))!important}
 /* agent 2026-12-18: «To top» was hidden under the rail; the hero title ran into the clock at 860×670; the messages box covered «Log in» at 844×390 */
 html body .totop{right:calc(82px + env(safe-area-inset-right,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 html body .hero h1{font-size:clamp(28px,4.7vw,44px)!important;overflow-wrap:break-word}
@@ -2295,7 +2296,7 @@ document.documentElement.classList.remove('hero-wait');
           <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="chip on" data-sex="f">Female</button><button type="button" class="chip" data-sex="m">Male</button><span class="cu-sw" role="group" aria-label="Units"><button type="button" data-cu="us" class="on">lb · in</button><button type="button" data-cu="met">kg · cm</button><button type="button" data-cu="both">both</button></span></div>
           <label class="f">Age<input id="cAge" type="number" value="34" min="16" max="90"></label>
           <label class="f"><span id="cHl">Height (inches)</span><input id="cH" type="number" value="66" min="50" max="90" step="any"><small class="cu-alt num" id="cHAlt" hidden></small></label>
-          <label class="f"><span id="cWl">Current weight (lbs)</span><input id="cW" type="number" value="180" min="80" max="450" step="any"><small class="cu-alt num" id="cWAlt" hidden></small></label>
+          <label class="f"><span id="cWl">Current weight (lbs)</span><input id="cW" type="number" value="195" min="80" max="450" step="any"><small class="cu-alt num" id="cWAlt" hidden></small></label>
           <label class="f"><span id="cTl">Target weight (lbs)</span><input id="cT" type="number" value="160" min="80" max="450" step="any"><small class="cu-alt num" id="cTAlt" hidden></small></label>
           <label class="f" style="grid-column:1/-1">Activity<select id="cA"><option value="1.2">Mostly sitting</option><option value="1.375" selected>Light, 1–3 workouts a week</option><option value="1.55">Active, 3–5 workouts a week</option><option value="1.725">Very active</option></select></label>
           <button type="submit" class="btn btn-green" style="grid-column:1/-1;min-height:54px">Calculate</button>
@@ -2304,7 +2305,7 @@ document.documentElement.classList.remove('hero-wait');
       <div class="res" aria-live="polite">
         <div class="eyebrow" style="color:var(--ink)">Your result</div>
         <div class="big num" id="cOut">1,700 <span style="font-size:22px">kcal / day</span></div>
-        <div style="font-weight:700" id="cBmi">BMI 29.1</div>
+        <div style="font-weight:700" id="cBmi">BMI 31.5</div>
         <p style="margin:0;font-size:17px">A gentle daily target for steady weight loss. Save it to my Apricota and we'll update it as you progress.</p>
         <a class="btn btn-green" href="#my-apri" style="align-self:flex-start">Save to my Apricota</a>
       </div>
@@ -2802,7 +2803,7 @@ document.documentElement.classList.remove('hero-wait');
     /* agent 2026-12-18: empty or out-of-range fields gave made-up numbers (blank → 2,050 kcal; 9999 → BMI 281171.9) */
     var bad=0; ['cAge','cH','cW','cT'].forEach(function(id){ var e=$('#'+id); if(!e) return; var v=String(e.value).trim(), n=+v, ok=v!==''&&isFinite(n)&&!(e.min!==''&&n<+e.min)&&!(e.max!==''&&n>+e.max); if(ok) e.removeAttribute('aria-invalid'); else { e.setAttribute('aria-invalid','true'); bad++; } });
     if(bad){ $('#cOut').innerHTML='— <span style="font-size:22px">kcal / day</span>'; $('#cBmi').textContent='BMI —'; return; }
-    var met=CU_MET, age=+$('#cAge').value||34, inch=met?(+$('#cH').value||168)/2.54:(+$('#cH').value||66), lb=met?(+$('#cW').value||82)/0.4536:(+$('#cW').value||180), tgt=met?(+$('#cT').value||73)/0.4536:(+$('#cT').value||160), act=+$('#cA').value;
+    var met=CU_MET, age=+$('#cAge').value||34, inch=met?(+$('#cH').value||168)/2.54:(+$('#cH').value||66), lb=met?(+$('#cW').value||88)/0.4536:(+$('#cW').value||195), tgt=met?(+$('#cT').value||73)/0.4536:(+$('#cT').value||160), act=+$('#cA').value;
     var kg=lb*0.4536, cm=inch*2.54;
     var bmr=10*kg+6.25*cm-5*age+(sex==='m'?5:-161);
     var tdee=bmr*act, goal=tgt<lb? tdee-500 : tdee;
@@ -2818,8 +2819,8 @@ document.documentElement.classList.remove('hero-wait');
   /* the calorie calculator works in pounds/inches or kilograms/centimeters */
   var CU_MET=false, CU_BOTH=false;
   var cuSet=function(met){ if(met===CU_MET) return; var H=$('#cH'), W=$('#cW'), T=$('#cT');
-    if(met){ H.value=Math.round((+H.value||66)*2.54); W.value=Math.round((+W.value||180)*0.4536*10)/10; T.value=Math.round((+T.value||160)*0.4536*10)/10; H.min=120;H.max=230;W.min=35;W.max=205;T.min=35;T.max=205; }
-    else { H.value=Math.round((+H.value||168)/2.54); W.value=Math.round((+W.value||82)/0.4536); T.value=Math.round((+T.value||73)/0.4536); H.min=50;H.max=90;W.min=80;W.max=450;T.min=80;T.max=450; }
+    if(met){ H.value=Math.round((+H.value||66)*2.54); W.value=Math.round((+W.value||195)*0.4536*10)/10; T.value=Math.round((+T.value||160)*0.4536*10)/10; H.min=120;H.max=230;W.min=35;W.max=205;T.min=35;T.max=205; }
+    else { H.value=Math.round((+H.value||168)/2.54); W.value=Math.round((+W.value||88)/0.4536); T.value=Math.round((+T.value||73)/0.4536); H.min=50;H.max=90;W.min=80;W.max=450;T.min=80;T.max=450; }
     CU_MET=met; $('#cHl').textContent=met?'Height (cm)':'Height (inches)'; $('#cWl').textContent=met?'Current weight (kg)':'Current weight (lbs)'; $('#cTl').textContent=met?'Target weight (kg)':'Target weight (lbs)';
     cuMark(); calc(); };
   /* "both": type in pounds/inches and see kilograms/centimeters under each field as you type */
@@ -5996,9 +5997,17 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
 window.APRI_TRD=function(s){ return D[s]; };
 /* Chef Apri writes kitchen-photo names in Armenian («Ցեզար»): find the menu dish whose Armenian name is that (or starts with it), so the
    caption shows in the page language in each language's usual form (Caesar salad / Салат «Цезарь» / Ensalada César) — Armen 2026-12-17 */
-window.APRI_DISHKEY=function(hy){ hy=String(hy||'').trim().toLowerCase(); if(!hy) return ''; var best='';
-  for(var k in D){ var v=D[k]; if(!v||!v[0]) continue; var h=String(v[0]).toLowerCase(); if(h===hy) return k; if(!best&&h.indexOf(hy+' ')===0&&/[a-z]/i.test(k)&&k.length>3) best=k; }
+window.APRI_DISHKEY=function(hy){ var orig=String(hy||'').trim(); hy=orig.toLowerCase().replace(/\s+/g,' '); if(!hy) return ''; var best='',pre='',preL=0;
+  if(DK_GEN[hy]){ var g=DK_GEN[hy]; if(!D[g[0]]) D[g[0]]=[orig,g[1],g[2]]; return g[0]; }
+  for(var k in D){ var v=D[k]; if(!v||!v[0]) continue; var h=String(v[0]).toLowerCase(); if(h===hy) return k; if(!best&&h.indexOf(hy+' ')===0&&/[a-z]/i.test(k)&&k.length>3) best=k;
+    if(/[a-z]/i.test(k)&&k.length>3&&h.length>preL&&hy.indexOf(h+' ')===0){ pre=k; preL=h.length; } }
+  /* agent 2026-12-18 (Armen Ա): «Ցեզար աղցան հավով» = menu dish «Ցեզար աղցան» + a known ending («հավով» → with chicken) */
+  if(pre){ var tail=hy.slice(preL).trim().split(' '),en=[],ru=[],es=[],ok=true; tail.forEach(function(w){ var t=DK_TAIL[w]; if(t){ en.push(t[0]); ru.push(t[1]); es.push(t[2]); } else ok=false; });
+    if(ok&&en.length){ var c=pre+' '+en.join(' '); if(!D[c]) D[c]=[orig,D[pre][1]+' '+ru.join(' '),D[pre][2]+' '+es.join(' ')]; return c; } }
   return best; };
+/* single words the kitchen often writes alone, and endings after a menu dish name: [en, ru, es] */
+var DK_GEN={'ապուր':['Soup','Суп','Sopa'],'աղցան':['Salad','Салат','Ensalada'],'շիլա':['Porridge','Каша','Gachas'],'ձվածեղ':['Omelette','Омлет','Tortilla'],'նախաճաշ':['Breakfast','Завтрак','Desayuno'],'աղանդեր':['Dessert','Десерт','Postre'],'սնակ':['Snack','Перекус','Snack']};
+var DK_TAIL={'հավով':['with chicken','с курицей','con pollo'],'տավարով':['with beef','с говядиной','con ternera'],'հնդկահավով':['with turkey','с индейкой','con pavo'],'ձկով':['with fish','с рыбой','con pescado'],'սաղմոնով':['with salmon','с лососем','con salmón'],'ծովամթերքով':['with seafood','с морепродуктами','con mariscos'],'բանջարեղենով':['with vegetables','с овощами','con verduras'],'սնկով':['with mushrooms','с грибами','con champiñones'],'քինուայով':['with quinoa','с киноа','con quinoa'],'բրնձով':['with rice','с рисом','con arroz'],'հնդկաձավարով':['with buckwheat','с гречкой','con trigo sarraceno'],'պանրով':['with cheese','с сыром','con queso'],'ձվով':['with egg','с яйцом','con huevo'],'և':['and','и','y']};
 var D={
 "apricota home":["Apricota՝ գլխավոր էջ", "Apricota — главная", "Apricota — inicio"],
 "Today's meals clock":["Այսօրվա ուտեստների ժամացույց", "Часы блюд на сегодня", "Reloj de las comidas de hoy"],
@@ -6276,7 +6285,7 @@ var D={
 'Tap to log water, steps and sleep. Keep your daily streak going.':['Մեկ սեղմումով գրանցիր ջուրը, քայլերը և քունը։ Պահիր ամենօրյա շարքդ։','Отмечайте воду, шаги и сон одним касанием. Не прерывайте серию.','Toca para registrar agua, pasos y sueño. Mantén tu racha.'],
 'Body measurements':['Մարմնի չափսեր','Параметры тела','Medidas del cuerpo'],
 'Waist, hips and chest every week, plus private before/after photos.':['Գոտկատեղ, ազդրեր, կրծքավանդակ ամեն շաբաթ և անձնական «առաջ/հետո» լուսանկարներ։','Талия, бёдра и грудь каждую неделю, плюс личные фото «до/после».','Cintura, cadera y pecho cada semana, y fotos privadas de antes/después.'],
-'Calories & BMI':['Կալորիաներ և BMI','Калории и ИМТ','Calorías e IMC'],
+'Calories & BMI':['Կալորիաներ և BMI','Калории и BMI','Calorías e IMC'],
 'Recalculated automatically as your weight changes.':['Ավտոմատ վերահաշվարկվում են, երբ քաշդ փոխվում է։','Пересчитываются автоматически при изменении веса.','Se recalculan solos cuando cambia tu peso.'],
 'Recipe of the day':['Օրվա բաղադրատոմսը','Рецепт дня','Receta del día'],
 'One simple healthy recipe from our chefs, calories already counted.':['Ամեն օր մեկ պարզ առողջ բաղադրատոմս մեր խոհարարներից՝ կալորիաները հաշված։','Простой полезный рецепт от наших поваров с подсчитанными калориями.','Una receta sana y sencilla de nuestros chefs, con calorías contadas.'],
@@ -6308,7 +6317,7 @@ var D={
 'A reset with juices and light meals':['Վերագործարկում հյութերով և թեթև ուտեստներով','Перезагрузка соками и лёгкой едой','Un reinicio con jugos y comidas ligeras'],
 'A little about you':['Մի քիչ քո մասին','Немного о вас','Un poco sobre ti'],'Full name':['Անուն, ազգանուն','Имя и фамилия','Nombre completo'],'Date of birth':['Ծննդյան ամսաթիվ','Дата рождения','Fecha de nacimiento'],'Gender':['Սեռ','Пол','Género'],'Phone':['Հեռախոս','Телефон','Teléfono'],'Email':['Էլ. փոստ','Email','Correo'],
 'Your body measurements':['Քո մարմնի չափսերը','Ваши параметры','Tus medidas'],
-'Your BMI. We use it to set your daily calories.':['Քո BMI-ն։ Դրանով որոշում ենք օրական կալորիաները։','Ваш ИМТ. По нему мы задаём дневные калории.','Tu IMC. Con él fijamos tus calorías diarias.'],
+'Your BMI. We use it to set your daily calories.':['Քո BMI-ն։ Դրանով որոշում ենք օրական կալորիաները։','Ваш BMI. По нему мы задаём дневные калории.','Tu IMC. Con él fijamos tus calorías diarias.'],
 'How active are you?':['Որքա՞ն ակտիվ ես','Насколько вы активны?','¿Qué tan activo eres?'],
 'Mostly sitting (office work)':['Հիմնականում նստակյաց (գրասենյակ)','В основном сидя (офис)','Mayormente sentado (oficina)'],'Light: walks, 1–2 workouts a week':['Թեթև՝ զբոսանք, շաբաթը 1–2 մարզում','Лёгкая: прогулки, 1–2 тренировки','Ligera: paseos, 1–2 entrenos'],'Active: 3–5 workouts a week':['Ակտիվ՝ շաբաթը 3–5 մարզում','Активная: 3–5 тренировок','Activa: 3–5 entrenos por semana'],'Very active: daily training':['Շատ ակտիվ՝ ամենօրյա մարզում','Очень активная: каждый день','Muy activa: entreno diario'],
 'Foods you don’t eat':['Մթերքներ, որ չես ուտում','Продукты, которые вы не едите','Lo que no comes'],
@@ -6334,7 +6343,7 @@ var D={
 'Thank you! Your order is confirmed.':['Շնորհակալություն։ Պատվերդ հաստատված է։','Спасибо! Заказ подтверждён.','¡Gracias! Tu pedido está confirmado.'],'Open my Apricota →':['Բացել my Apricota-ն →','Открыть my Apricota →','Abrir my Apricota →'],'Order placed ✓':['Պատվերը կատարված է ✓','Заказ оформлен ✓','Pedido hecho ✓'],
 'First delivery: Friday evening, 3–10 pm.':['Առաջին առաքումը՝ ուրբաթ երեկոյան, 15:00–22:00։','Первая доставка: пятница, 15:00–22:00.','Primera entrega: viernes, 3–10 pm.'],
 'Member':['Անդամ','Участник','Miembro'],'Diet program · 28 days · Day 16 · 1,700 kcal/day':['Դիետիկ ծրագիր · 28 օր · 16-րդ օր · 1700 կկալ/օր','Диета · 28 дней · день 16 · 1700 ккал/день','Dieta · 28 días · Día 16 · 1.700 kcal/día'],
-'lbs lost':['ֆունտ իջել','фунтов минус','lb perdidas'],'day streak':['օր անընդմեջ','дней подряд','días seguidos'],'days left':['օր մնաց','дней осталось','días restantes'],'BMI':['BMI','ИМТ','IMC'],
+'lbs lost':['ֆունտ իջել','фунтов минус','lb perdidas'],'day streak':['օր անընդմեջ','дней подряд','días seguidos'],'days left':['օր մնաց','дней осталось','días restantes'],'BMI':['BMI','BMI','IMC'],
 'This week':['Այս շաբաթ','Эта неделя','Esta semana'],'· 5 of 7 days on plan':['· 7 օրից 5-ը ըստ ծրագրի','· 5 из 7 дней по плану','· 5 de 7 días en plan'],
 'Log weight':['Գրանցել քաշը','Записать вес','Registrar peso'],'Share progress':['Կիսվել','Поделиться','Compartir'],'Contact us':['Կապ մեզ հետ','Связаться','Contáctanos'],
 'lbs':['ֆունտ','фунт.','lb'],'16 days ago':['16 օր առաջ','16 дней назад','hace 16 días'],
@@ -6369,7 +6378,7 @@ var P=[
  [/^(Breakfast|Fruit snack|Lunch|Snack|Dinner) · ([\d:]+)$/,function(m){ return tw(m[1])+' · '+m[2]; }],
  [/^(\d+) kcal$/,['$1 կկալ','$1 ккал','$1 kcal']],
  [/^Step (\d+) of (\d+)$/,['Քայլ $1 / $2','Шаг $1 из $2','Paso $1 de $2']],
- [/^BMI ([\d.]+)$/,['BMI $1','ИМТ $1','IMC $1']],
+ [/^BMI ([\d.]+)$/,['BMI $1','BMI $1','IMC $1']],
  [/^(\d+) \/ 8 glasses$/,['$1 / 8 բաժակ','$1 / 8 стаканов','$1 / 8 vasos']],
  [/^Water: (\d+) of 8 glasses$/,['Ջուր՝ $1 / 8 բաժակ','Вода: $1 из 8 стаканов','Agua: $1 de 8 vasos']],
  [/^Sleep: ([\d.]+) h$/,['Քուն՝ $1 ժ','Сон: $1 ч','Sueño: $1 h']],
@@ -6432,7 +6441,7 @@ Object.assign(D,{
 'Neck':['Վիզ','Шея','Cuello'],'Upper arm':['Բազուկ','Плечо','Brazo'],'Thigh':['Ազդր','Бедро','Muslo'],'Calf':['Սրունք','Икра','Pantorrilla'],
 'Your healthy targets':['Քո առողջ նպատակները','Ваши здоровые цели','Tus metas saludables'],
 'Based on your height (5 ft 6 in) and health guidelines':['Ըստ քո հասակի (5 ֆտ 6 դյմ) և առողջապահական ուղեցույցների','По вашему росту (5 фт 6 д) и медицинским рекомендациям','Según tu altura (5 ft 6 in) y guías de salud'],
-'Healthy weight':['Առողջ քաշ','Здоровый вес','Peso saludable'],'BMI 18.5–24.9':['BMI 18.5–24.9','ИМТ 18.5–24.9','IMC 18.5–24.9'],
+'Healthy weight':['Առողջ քաշ','Здоровый вес','Peso saludable'],'BMI 18.5–24.9':['BMI 18.5–24.9','BMI 18.5–24.9','IMC 18.5–24.9'],
 'less than half your height':['հասակի կեսից պակաս','меньше половины роста','menos de la mitad de tu altura'],
 'Waist (men)':['Գոտկատեղ (տղամարդ)','Талия (мужчины)','Cintura (hombres)'],'WHO: lower health risk':['ԱՀԿ՝ առողջական ցածր ռիսկ','ВОЗ: низкий риск','OMS: menor riesgo'],
 'Waist-to-hip ratio':['Գոտկատեղ / ազդրեր հարաբերություն','Соотношение талии и бёдер','Relación cintura-cadera'],'WHO, men':['ԱՀԿ, տղամարդ','ВОЗ, мужчины','OMS, hombres'],
