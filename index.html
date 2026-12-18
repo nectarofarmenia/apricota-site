@@ -3191,6 +3191,8 @@ document.documentElement.classList.remove('hero-wait');
   function chefExport(){ var L=axCust(), cur=curSort(L.filter(avIsCur)), out=cur.map(function(c){ var days=[]; for(var i=-7;i<=35;i++){ var d=axOff(i); if(c.hf?hfPaidOn(c.hf,d):(i>=0&&i<28)) days.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); }
       /* the name Chef Apri knows this customer by (linked by phone), not the old payment book's: the book called Tatev "Tatevik" and Chef Apri then showed a second, address-less "Tatevik" (2026-12-10) */
       var ce=(typeof cuOf==='function')?cuOf(c):null;
+      /* 2026-12-18: a manager linked this book name to a Chef Apri customer (Customers → yellow row → Link = aka) */
+      if(!ce&&typeof CU!=='undefined'&&CU&&CU.list){ for(var j=0;j<CU.list.length;j++){ var e=CU.list[j]; if(e&&e.aka&&e.aka.indexOf(c.name)>=0){ ce=e; break; } } }
       return {n:(ce&&ce.n)||c.name,size:c.sizeSet?c.size:'M',ppl:c.two?2:1,end:days.length?days[days.length-1]:'',days:days}; });
     return JSON.stringify({apri:'customers',at:new Date().toISOString(),list:out}); }
   function chefShowTx(t){ var b=document.getElementById('chefTx'); if(b){ b.hidden=false; b.value=t; b.select(); } }
