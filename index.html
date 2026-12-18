@@ -2416,8 +2416,9 @@ document.documentElement.classList.remove('hero-wait');
           <div class="sumrow"><span>my Apricota tracker</span><b style="color:var(--green-btn)">Free</b></div>
         </div>
         <div class="sumrow" style="border-top:1px solid var(--line);padding-top:14px;align-items:baseline"><b>Total</b><span class="price num" id="sumTotal">$1,300</span></div>
+        <p id="sumCredit" hidden style="margin:-6px 0 0;text-align:right;font-size:14px;font-weight:700;color:var(--ink)"><span>With a credit card</span>: <span class="num" id="creditAmt"></span></p>
         <p id="sumNote" style="margin:0;font-size:13px;font-weight:700;color:var(--green-btn)" hidden>Group price for one address applied.</p>
-        <button class="btn btn-peach" id="placeBtn" style="min-height:56px"><span>Pay</span>&nbsp;·&nbsp;<span class="num" id="payAmt">$1,300</span></button>
+        <button class="btn btn-peach" id="placeBtn" style="min-height:56px;flex-wrap:wrap"><span>Pay</span>&nbsp;·&nbsp;<span class="num" id="payAmt">$1,300</span><small id="payCr" hidden style="flex-basis:100%;font-size:13px;font-weight:700"><span>credit card</span> <span class="num" id="payCrA"></span></small></button>
         <p class="tiny" style="margin:0;text-align:center;font-size:13px">By paying you agree to our <a href="/terms.html#sale" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Terms of Sale</a><span>. Programs don’t renew automatically. You can cancel before the first delivery; after that you can pause up to 3 times.</span></p>
         
       </div>
@@ -4132,7 +4133,9 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     window.APRI_BASE=base; /* Armen 2026-12-12: the card fee is added ONLY for credit cards (the server checks the card type) */
     var fr=document.getElementById('feeRow'); if(fr){ fr.hidden=!fee; document.getElementById('feeAmt').textContent='+'+m2(fee); $$('#feePct,#feePct2').forEach(function(x){ x.textContent=axPayCfg().fee; }); }
     try{ if(window.speAmount) window.speAmount(Math.round(base*100)); }catch(x){}
-    fee=0; $('#sumTotal').textContent=m2(base+fee); var pa=document.getElementById('payAmt'); if(pa) pa.textContent=m2(base+fee); var za=document.getElementById('zAmt'); if(za) za.textContent=m2(base+fee);
+    /* Armen 2026-12-18 (Ա, SB 478): the credit-card total is shown next to Total and on the Pay button before paying; debit/Zelle pay the base */
+    window.APRI_CREDIT=fee?m2(base+fee):''; var sc=document.getElementById('sumCredit'); if(sc){ sc.hidden=!fee; document.getElementById('creditAmt').textContent=m2(base+fee); }
+    fee=0; $('#sumTotal').textContent=m2(base+fee); var pa=document.getElementById('payAmt'); if(pa) pa.textContent=m2(base+fee); var pc=document.getElementById('payCr'); if(pc){ pc.hidden=!window.APRI_CREDIT; var pcA=document.getElementById('payCrA'); if(pcA) pcA.textContent=window.APRI_CREDIT; } var za=document.getElementById('zAmt'); if(za) za.textContent=m2(base+fee);
   }
   $('#dForm').addEventListener('submit',function(e){ e.preventDefault(); $('#dOk').hidden=false; });
   $$('[data-pay]').forEach(function(b){ b.onclick=function(){ S.pay=b.dataset.pay; $$('[data-pay]').forEach(function(x){x.classList.toggle('on',x===b);}); $('#cardFields').hidden=S.pay!=='card'; }; });
@@ -4225,7 +4228,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function mkOrder(zl,_id){ var p=PLANS[S.len]||PLANS[0]; return {id:_id,for:(window.APRI_FOR||null),no:'APR-'+String(_id).slice(-6),name:((QZ.first||'')+' '+(QZ.last||'')).trim()||'Customer',prog:TYPES[S.type]+' · '+p.label+(S.people>1?' × '+S.people:''),days:p.days,total:$('#sumTotal').textContent,req:QZ.startd||'',status:'pending',start:'',city:$('#oCity').value.trim()||QZ.city||'',phone:$('#oPhone').value.trim()||QZ.phone||'',street:aptJoin($('#oAddr').value.trim()||QZ.street||'',$('#oApt').value.trim()||($('#oAddr').value.trim()?'':QZ.apt)||''),apt:$('#oApt').value.trim()||QZ.apt||'',zip:$('#oZip').value.trim()||QZ.zip||'',code:$('#oCode').value.trim(),note:$('#oNote').value.trim(),at:axIso(new Date()),pay:zl?'zelle':'card',paid:false,from:zl?$('#zFrom').value.trim():'',ref:zl?$('#zRef').value.trim():'',len:S.len,type:S.type,typeName:TYPES[S.type],people:S.people,sms:!!(QZ.smsok||(typeof MB!=='undefined'&&MB&&MB.sms&&MB.sms.on)),lang:String(document.documentElement.lang||'en').slice(0,2)}; }
   function payGate(){ if(!QZ.sent&&!A.qOk&&A.qv&&A.qv.length){ var e=document.getElementById('oQErr'); if(e) e.hidden=false; document.getElementById('oQ').scrollIntoView({behavior:'smooth',block:'center'}); return false; } return true; }
   var PM='card';
-  function payLabel(){ var pb=$('#placeBtn'); if(pb.disabled) return; pb.innerHTML='<span>'+(PM==='zelle'?'I sent the Zelle payment':'Pay')+'</span>&nbsp;·&nbsp;<span class="num" id="payAmt">'+$('#sumTotal').textContent+'</span>'; var z=$('#zAmt'); if(z) z.textContent=$('#sumTotal').textContent; }
+  function payLabel(){ var pb=$('#placeBtn'); if(pb.disabled) return; pb.innerHTML='<span>'+(PM==='zelle'?'I sent the Zelle payment':'Pay')+'</span>&nbsp;·&nbsp;<span class="num" id="payAmt">'+$('#sumTotal').textContent+'</span>'+(PM!=='zelle'&&window.APRI_CREDIT?'<small id="payCr" style="flex-basis:100%;font-size:13px;font-weight:700"><span>'+T0('credit card')+'</span> <span class="num" id="payCrA">'+window.APRI_CREDIT+'</span></small>':''); var z=$('#zAmt'); if(z) z.textContent=$('#sumTotal').textContent; }
   function setPM(m){ PM=m; $$('[data-pm]').forEach(function(b){ var on=b.dataset.pm===m; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
     var c=m==='card'; if(c&&/^#(order|checkout|pay)/.test(location.hash||'')) speInit(); /* Stripe loads only on the order page, not on every app start (Armen 2026-12-15: the app was slow to open) */ $$('#cardFields, #feeNote, #cardNote').forEach(function(el){ el.hidden=!c; }); $('#payErr').hidden=true; $('#pmZelle').hidden=c; try{ renderOrder(); }catch(x){} payLabel(); }
   $$('[data-pm]').forEach(function(b){ b.onclick=function(){ setPM(b.dataset.pm); }; });
@@ -7421,6 +7424,8 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Pay by card, Apple Pay or Google Pay on the secure Stripe page.":["Վճարեք քարտով, Apple Pay-ով կամ Google Pay-ով՝ Stripe-ի ապահով էջում։","Оплатите картой, Apple Pay или Google Pay на защищённой странице Stripe.","Pague con tarjeta, Apple Pay o Google Pay en la página segura de Stripe."],
 "Opening secure payment…":["Բացվում է ապահով վճարումը…","Открываем безопасную оплату…","Abriendo el pago seguro…"],
 "Card payment is not available right now. Please try again or pay by Zelle.":["Քարտով վճարումը հիմա հասանելի չէ։ Փորձեք կրկին կամ վճարեք Zelle-ով։","Оплата картой сейчас недоступна. Попробуйте ещё раз или оплатите через Zelle.","El pago con tarjeta no está disponible ahora. Inténtelo de nuevo o pague con Zelle."],
+"With a credit card":["Կրեդիտ քարտով","Кредитной картой","Con tarjeta de crédito"],
+"credit card":["կրեդիտ քարտով","кредитной картой","con tarjeta de crédito"],
 "Credit card fee, credit cards only":["Կրեդիտ քարտի վճար, միայն կրեդիտ քարտերի համար","Комиссия только для кредитных карт","Cargo solo para tarjetas de crédito"],
 "Credit cards add a fee of":["Կրեդիտ քարտերով վճարելիս ավելանում է","При оплате кредитной картой добавляется","Las tarjetas de crédito tienen un cargo de"],
 "Debit cards and Zelle have no fee.":["Դեբետային քարտերով և Zelle-ով՝ առանց վճարի։","Дебетовые карты и Zelle без комиссии.","Las tarjetas de débito y Zelle no tienen cargo."],

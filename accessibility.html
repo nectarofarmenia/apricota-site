@@ -26,12 +26,26 @@ a{color:var(--g)}
 </style>
 <script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false};</script>
 <script src="/a11y.js?v=2" defer></script>
+<script>/* Armen 2026-12-18 (Ա): open in the site's language like terms.html — #hy/#ru/#es, ?lang= or the saved site language (myapri-lang); one language shown at a time */
+(function(){var L=['en','hy','ru','es'],lg=(location.hash.match(/^#(en|hy|ru|es)$/)||[])[1]||(location.search.match(/[?&]lang=(hy|en|ru|es)/)||[])[1];
+if(!lg){try{lg=localStorage.getItem('myapri-lang')}catch(e){}}if(L.indexOf(lg)<0)lg='en';
+var H={en:'Accessibility Statement',hy:'Հասանելիության հայտարարություն',ru:'Заявление о доступности',es:'Declaración de accesibilidad'},
+U={en:'Last updated: December 8, 2026',hy:'Թարմացվել է՝ 2026 թ. դեկտեմբերի 8',ru:'Обновлено: 8 декабря 2026 г.',es:'Actualizado: 8 de diciembre de 2026'},
+TM={en:'Terms & Privacy',hy:'Պայմաններ և գաղտնիություն',ru:'Условия и конфиденциальность',es:'Condiciones y privacidad'};
+function show(){L.forEach(function(k){var s=document.getElementById(k);if(s)s.hidden=k!==lg});
+[].forEach.call(document.querySelectorAll('nav a[href^="#"]'),function(a){if(a.getAttribute('href')==='#'+lg)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+document.documentElement.lang=lg;document.title=H[lg]+' · Apricota';var h=document.getElementById('aH');if(h)h.textContent=H[lg];var u=document.getElementById('aU');if(u)u.textContent=U[lg];
+var t=document.querySelector('footer a[href^="/terms.html"]');if(t){t.textContent=TM[lg];t.href='/terms.html?lang='+lg}}
+document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(document.querySelectorAll('nav a[href^="#"]'),function(a){a.addEventListener('click',function(e){e.preventDefault();lg=a.getAttribute('href').slice(1);try{localStorage.setItem('myapri-lang',lg)}catch(x){}history.replaceState(null,'','#'+lg);show();var h=document.getElementById('aH');if(h){h.setAttribute('tabindex','-1');h.focus()}})})});
+window.addEventListener('hashchange',function(){var m=location.hash.match(/^#(en|hy|ru|es)$/);if(m){lg=m[1];show()}})})();
+</script>
+<style>nav a[aria-current]{text-decoration:none;border-bottom:3px solid currentColor}</style>
 </head>
 <body>
 <header><a href="/">apricota</a></header>
 <main id="main">
-<h1>Accessibility Statement</h1>
-<p class="muted">Last updated: December 8, 2026</p>
+<h1 id="aH">Accessibility Statement</h1>
+<p class="muted" id="aU">Last updated: December 8, 2026</p>
 <nav aria-label="Languages on this page"><a href="#en">English</a><a href="#hy" lang="hy">Հայերեն</a><a href="#ru" lang="ru">Русский</a><a href="#es" lang="es">Español</a></nav>
 
 <section id="en">
