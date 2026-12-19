@@ -15,10 +15,10 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} }
 
   var T = {
-    hy: { btn: "Հասանելիություն", title: "Հասանելիության կարգավորումներ", size: "Տառաչափ", hc: "Բարձր կոնտրաստ", ul: "Ընդգծել հղումները", still: "Կանգնեցնել անիմացիաները", reset: "Վերականգնել", close: "Փակել", skip: "Անցնել հիմնական բովանդակությանը", stmt: "Հասանելիության մասին", note: "Կարգավորումները պահվում են միայն այս սարքում։" },
-    en: { btn: "Accessibility", title: "Accessibility settings", size: "Text size", hc: "High contrast", ul: "Underline links", still: "Stop animations", reset: "Reset", close: "Close", skip: "Skip to main content", stmt: "Accessibility statement", note: "Settings are saved on this device only." },
-    ru: { btn: "Доступность", title: "Настройки доступности", size: "Размер текста", hc: "Высокий контраст", ul: "Подчеркнуть ссылки", still: "Остановить анимацию", reset: "Сбросить", close: "Закрыть", skip: "Перейти к основному содержанию", stmt: "Заявление о доступности", note: "Настройки сохраняются только на этом устройстве." },
-    es: { btn: "Accesibilidad", title: "Ajustes de accesibilidad", size: "Tamaño del texto", hc: "Alto contraste", ul: "Subrayar enlaces", still: "Detener animaciones", reset: "Restablecer", close: "Cerrar", skip: "Saltar al contenido principal", stmt: "Declaración de accesibilidad", note: "Los ajustes se guardan solo en este dispositivo." }
+    hy: { btn: "Հասանելիություն", title: "Հասանելիության կարգավորումներ", size: "Տառաչափ", hc: "Բարձր կոնտրաստ", ul: "Ընդգծել հղումները", still: "Կանգնեցնել անիմացիաները", reset: "Վերականգնել", close: "Փակել", skip: "Անցնել հիմնական բովանդակությանը", stmt: "Հասանելիության մասին", note: "Կարգավորումները պահվում են միայն այս սարքում։", on: "Միացված", off: "Անջատված" },
+    en: { btn: "Accessibility", title: "Accessibility settings", size: "Text size", hc: "High contrast", ul: "Underline links", still: "Stop animations", reset: "Reset", close: "Close", skip: "Skip to main content", stmt: "Accessibility statement", note: "Settings are saved on this device only.", on: "ON", off: "OFF" },
+    ru: { btn: "Доступность", title: "Настройки доступности", size: "Размер текста", hc: "Высокий контраст", ul: "Подчеркнуть ссылки", still: "Остановить анимацию", reset: "Сбросить", close: "Закрыть", skip: "Перейти к основному содержанию", stmt: "Заявление о доступности", note: "Настройки сохраняются только на этом устройстве.", on: "Вкл", off: "Выкл" },
+    es: { btn: "Accesibilidad", title: "Ajustes de accesibilidad", size: "Tamaño del texto", hc: "Alto contraste", ul: "Subrayar enlaces", still: "Detener animaciones", reset: "Restablecer", close: "Cerrar", skip: "Saltar al contenido principal", stmt: "Declaración de accesibilidad", note: "Los ajustes se guardan solo en este dispositivo.", on: "Sí", off: "No" }
   };
 
   /* ---- language actually on screen ---- */
@@ -90,7 +90,7 @@
   }
   function render() {
     var t = tt(), s = P.s || 0;
-    function tg(k, label) { return '<div class="r"><span id="nofa-a-l-' + k + '">' + label + '</span><button type="button" class="tg" data-k="' + k + '" aria-labelledby="nofa-a-l-' + k + '" aria-pressed="' + (!!P[k]) + '">' + (P[k] ? "ON" : "OFF") + "</button></div>"; }
+    function tg(k, label) { return '<div class="r"><span id="nofa-a-l-' + k + '">' + label + '</span><button type="button" class="tg" id="nofa-a-b-' + k + '" data-k="' + k + '" aria-labelledby="nofa-a-l-' + k + ' nofa-a-b-' + k + '" aria-pressed="' + (!!P[k]) + '">' + (P[k] ? (tt().on || "ON") : (tt().off || "OFF")) + "</button></div>"; }
     panel.innerHTML = '<h2 id="nofa-a11y-h">♿ ' + t.title + "</h2>" +
       '<div class="r"><span>' + t.size + '</span><span class="sz" role="group" aria-label="' + t.size + '">' +
       [0, 1, 2].map(function (n) { return '<button type="button" data-s="' + n + '" aria-pressed="' + (s === n) + '" style="font-size:' + (14 + n * 3) + 'px">A' + (n ? "+".repeat(n) : "") + "</button>"; }).join("") + "</span></div>" +

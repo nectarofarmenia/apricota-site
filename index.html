@@ -535,6 +535,8 @@ html body .island .plus,html body.isl-min .island .plus{flex:0 0 auto!important;
 html body .island svg{transform:none!important}
 /* agent 2026-12-18 (Armen Ա): padding moved from body to the content boxes, so coloured sections run full width under the rail (no beige strip) */
 html body .wrap{padding-right:calc(72px + env(safe-area-inset-right,0px))!important}
+/* agent 2026-12-19: my Apricota and Messages are not inside .wrap, so their right side ran under the rail (Questionnaire «Edit», chat bubbles) */
+html body #v-my-apri>.app,html body #v-messages>.msg-app{padding-right:calc(72px + env(safe-area-inset-right,0px))!important;box-sizing:border-box!important}
 /* agent 2026-12-18: «To top» was hidden under the rail; the hero title ran into the clock at 860×670; the messages box covered «Log in» at 844×390 */
 html body .totop{right:calc(82px + env(safe-area-inset-right,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 html body .hero h1{font-size:clamp(28px,4.7vw,44px)!important;overflow-wrap:break-word}
@@ -5192,8 +5194,8 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       var qe=function(v){ return '<span>'+qzEsc(v)+'</span>'; }, chL=function(c,v){ var r=v; (c.ch||[]).forEach(function(o){ if(Array.isArray(o)&&o[0]===v) r=o[1]; }); return r; };
       var qAns=function(c){ var met=QZ.units==='met', V=function(k){ return qzHas(QZ[k])?QZ[k]:''; };
         if(c.id==='name') return qzEsc([V('first'),V('last')].join(' ').trim());
-        if(c.id==='body') return met? [V('wkg')?qzEsc(V('wkg'))+' kg':'', V('hcm')?qzEsc(V('hcm'))+' cm':''].filter(Boolean).join(' · ') : [V('weight')?qzEsc(V('weight'))+' lbs':'', V('hft')?qzEsc(V('hft'))+'′ '+qzEsc(V('hin')||0)+'″':''].filter(Boolean).join(' · ');
-        if(c.id==='target') return met? (V('tkg')?qzEsc(V('tkg'))+' kg':'') : (V('target')?qzEsc(V('target'))+' lbs':'');
+        if(c.id==='body') return met? [V('wkg')?'<span>'+qzEsc(V('wkg'))+' kg</span>':'', V('hcm')?'<span>'+qzEsc(V('hcm'))+' cm</span>':''].filter(Boolean).join(' · ') : [V('weight')?'<span>'+qzEsc(V('weight'))+' lbs</span>':'', V('hft')?'<span>'+qzEsc(V('hft'))+'′ '+qzEsc(V('hin')||0)+'″</span>':''].filter(Boolean).join(' · ');
+        if(c.id==='target') return met? (V('tkg')?'<span>'+qzEsc(V('tkg'))+' kg</span>':'') : (V('target')?'<span>'+qzEsc(V('target'))+' lbs</span>':'');
         if(c.multi){ var a=Array.isArray(QZ[c.k])?QZ[c.k]:[], t=a.map(function(x){ return '<span>'+qzEsc(x)+'</span>'; }); if(V('foodother')) t.push('<span>'+qzEsc(V('foodother'))+'</span>'); return t.length?'<span class="qtags">'+t.join('')+'</span>':''; }
         var out=[]; if(c.k&&V(c.k)) out.push(qe(chL(c,V(c.k))));
         var F=(c.f||[]).slice(); if(c.sub&&QZ[c.k]===c.sub.v) F=F.concat(c.sub.f);

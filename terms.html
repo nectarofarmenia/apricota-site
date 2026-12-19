@@ -20,12 +20,16 @@ h2{font-size:21px;margin:36px 0 8px;padding-top:10px;border-top:2px solid #EADFD
 p,li{color:var(--ink)}
 .muted{color:var(--muted);font-size:14px}
 .box{background:var(--peach);border-radius:14px;padding:14px 16px;margin:12px 0}
-table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}th,td{border:1px solid #EADFD5;padding:8px 10px;text-align:left;vertical-align:top}th{background:#F6EFE8}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:15px}
+/* agent 2026-12-19: with the ♿ padding the price tables were wider than a phone (sideways page scroll in hy/ru) → tables scroll inside their own box */
+.tw{overflow-x:auto;max-width:100%;margin:10px 0}.tw table{margin:0}.tw:focus-visible{outline:3px solid #1D4D48;outline-offset:2px}th,td{border:1px solid #EADFD5;padding:8px 10px;text-align:left;vertical-align:top}th{background:#F6EFE8}
 nav a{display:inline-block;margin:0 14px 6px 0;color:var(--g);font-weight:700}
 a{color:var(--g)}
 .tr-note a{color:#145A52}.lgsw{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.lgsw a{padding:6px 12px;border:1.5px solid var(--g);border-radius:999px;text-decoration:none;font-weight:700;font-size:14px;min-height:24px}.lgsw a[aria-current="true"]{background:var(--g);color:#fff}
 /* agent 2026-12-18 (Armen Ա): the ♿ button sits on the left edge; on narrow screens the text starts after it */
 @media (max-width:860px){main,body>footer{padding-left:56px!important}}
+/* agent 2026-12-19: long Armenian words (e.g. «անհանդուրժողականությունների») ran past a 320 px screen after the ♿ padding */
+main,body>footer{overflow-wrap:break-word}
 </style>
 <script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false};</script>
 <script src="/a11y.js?v=2" defer></script>
@@ -69,14 +73,14 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <h3>1. Who we are</h3>
 <p>Apricota Inc, a California corporation, 64 N Mar Vista Ave, Pasadena, CA 91106. Phone (515) 522-5555 · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
 <h3>2. Programs and prices</h3>
-<table>
+<div class="tw" role="region" tabindex="0" aria-label="Prices in US dollars, per person. Delivery is included."><table>
 <caption class="muted" style="text-align:left;caption-side:bottom;padding-top:6px">Prices in US dollars, per person. Delivery is included.</caption>
 <thead><tr><th scope="col">Program</th><th scope="col">Food days</th><th scope="col">Price</th><th scope="col">Group price (2 or more people at one address)</th></tr></thead>
 <tbody>
 <tr><th scope="row">1 week</th><td>7</td><td>$350</td><td>$350</td></tr>
 <tr><th scope="row">2 weeks</th><td>14</td><td>$700</td><td>$650</td></tr>
 <tr><th scope="row">4 weeks</th><td>28</td><td>$1,300</td><td>$1,200</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Each food day includes 5 meals: breakfast, lunch, dinner and 2 snacks. We may change prices for future orders; a change never affects a program you have already paid for.</p>
 <h3>3. Payment</h3>
 <p>You can pay by Zelle (no fee), or by card, Apple Pay or Google Pay; a 3% card fee is added and shown before you pay. Your program starts after we confirm that the payment has arrived.</p>
@@ -178,14 +182,14 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <h3>1. Ովքեր ենք մենք</h3>
 <p>Apricota Inc, Կալիֆոռնիայի կորպորացիա, 64 N Mar Vista Ave, Pasadena, CA 91106։ Հեռախոս՝ (515) 522-5555 · <a href="mailto:hello@apricota.am">hello@apricota.am</a>։</p>
 <h3>2. Ծրագրեր և գներ</h3>
-<table>
+<div class="tw" role="region" tabindex="0" aria-label="Գները ԱՄՆ դոլարով են՝ մեկ անձի համար։ Առաքումը ներառված է։"><table>
 <caption class="muted" style="text-align:left;caption-side:bottom;padding-top:6px">Գները ԱՄՆ դոլարով են՝ մեկ անձի համար։ Առաքումը ներառված է։</caption>
 <thead><tr><th scope="col">Ծրագիր</th><th scope="col">Սննդի օրեր</th><th scope="col">Գին</th><th scope="col">Խմբային գին (2 և ավելի անձ նույն հասցեում)</th></tr></thead>
 <tbody>
 <tr><th scope="row">1 շաբաթ</th><td>7</td><td>$350</td><td>$350</td></tr>
 <tr><th scope="row">2 շաբաթ</th><td>14</td><td>$700</td><td>$650</td></tr>
 <tr><th scope="row">4 շաբաթ</th><td>28</td><td>$1,300</td><td>$1,200</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Յուրաքանչյուր սննդի օր ներառում է 5 ուտեստ՝ նախաճաշ, ճաշ, ընթրիք և 2 թեթև նախուտեստ։ Մենք կարող ենք փոխել գները ապագա պատվերների համար. փոփոխությունը երբեք չի ազդում արդեն վճարված ծրագրի վրա։</p>
 <h3>3. Վճարում</h3>
 <p>Կարող եք վճարել Zelle-ով (առանց վճարի) կամ քարտով, Apple Pay-ով կամ Google Pay-ով. ավելանում է քարտի 3% վճար, որը ցույց է տրվում վճարելուց առաջ։ Ձեր ծրագիրը սկսվում է այն բանից հետո, երբ հաստատում ենք, որ վճարումը ստացվել է։</p>
@@ -245,7 +249,7 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <p><b>Ինչպես ենք օգտագործում.</b> ձեր ուտեստները պատրաստելու և առաքելու, ձեր նպատակներին համապատասխան ճաշացանկ կազմելու, պատվերների և ծրագրի վերաբերյալ ձեզ հետ կապվելու և ձեր հարցերին պատասխանելու համար։ Ձեր էջը տեսնում է միայն Apricota-ի թիմը։</p>
 <p><b>Ում հետ ենք կիսում.</b> միայն Apricota-ի աշխատանքի համար անհրաժեշտ ծառայությունների հետ, օրինակ՝ հոսթինգի, տվյալների բազայի, email-ի և SMS-ի մատակարարների, ինչպես նաև մեր վարորդների, որոնք տեսնում են միայն ձեր պատվերը առաքելու համար անհրաժեշտը։ Մենք երբեք չենք վաճառում ձեր անձնական տվյալները։</p>
 <p><b>Ձեր հեռախոսահամարը և մեր վարորդները.</b> ձեր գաղտնիությունը պաշտպանելու համար վարորդները երբեք չեն տեսնում ձեր հեռախոսահամարը։ Երբ վարորդը պետք է կապվի ձեզ հետ, զանգը կամ SMS-ն անցնում է մեր ընկերության հեռախոսային ծառայությամբ, այնպես որ վարորդները չեն կարող իրենց անձնական հեռախոսից զանգել կամ գրել ձեզ, կամ պահել ձեր համարը։</p>
-<p><b>Քուքիներ.</b> անհրաժեշտ քուքիներն օգտագործում ենք, որ մնաք մուտք գործած և հիշենք ձեր կարգավորումները։ Վերլուծական կամ գովազդային քուքիներ օգտագործում ենք միայն ձեր համաձայնությամբ, երբեք՝ ձեր առողջական տեղեկություններով էջերում, և ցանկացած պահի կարող եք դա փոխել մեր կայքի ներքևում գտնվող «Cookie settings»-ով։</p>
+<p><b>Քուքիներ.</b> անհրաժեշտ քուքիներն օգտագործում ենք, որ մնաք մուտք գործած և հիշենք ձեր կարգավորումները։ Վերլուծական կամ գովազդային քուքիներ օգտագործում ենք միայն ձեր համաձայնությամբ, երբեք՝ ձեր առողջական տեղեկություններով էջերում, և ցանկացած պահի կարող եք դա փոխել մեր կայքի ներքևում գտնվող «Cookie-ների կարգավորումներ»-ով։</p>
 <p><b>Ձեր ընտրությունը.</b> ձեր տվյալները կարող եք տեսնել և թարմացնել my Apricota էջում, իսկ հաշիվը ցանկացած պահի կարող եք ինքներդ ջնջել՝ Իմ տվյալները → Ջնջել իմ հաշիվը (կամ գրեք hello@apricota.am)։ Կալիֆոռնիայի բնակիչները CCPA-ի համաձայն կարող են խնդրել իմանալ, ուղղել կամ ջնջել իրենց անձնական տվյալները։</p>
 
 <h3 id="health-hy">Առողջական տեղեկություններ</h3>
@@ -287,14 +291,14 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <h3>1. Кто мы</h3>
 <p>Apricota Inc, корпорация штата Калифорния, 64 N Mar Vista Ave, Pasadena, CA 91106. Телефон (515) 522-5555 · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
 <h3>2. Программы и цены</h3>
-<table>
+<div class="tw" role="region" tabindex="0" aria-label="Цены в долларах США за одного человека. Доставка включена."><table>
 <caption class="muted" style="text-align:left;caption-side:bottom;padding-top:6px">Цены в долларах США за одного человека. Доставка включена.</caption>
 <thead><tr><th scope="col">Программа</th><th scope="col">Дней питания</th><th scope="col">Цена</th><th scope="col">Групповая цена (2 и более человек по одному адресу)</th></tr></thead>
 <tbody>
 <tr><th scope="row">1 неделя</th><td>7</td><td>$350</td><td>$350</td></tr>
 <tr><th scope="row">2 недели</th><td>14</td><td>$700</td><td>$650</td></tr>
 <tr><th scope="row">4 недели</th><td>28</td><td>$1,300</td><td>$1,200</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Каждый день питания включает 5 приёмов пищи: завтрак, обед, ужин и 2 перекуса. Мы можем менять цены для будущих заказов; изменение никогда не касается уже оплаченной программы.</p>
 <h3>3. Оплата</h3>
 <p>Оплатить можно через Zelle (без комиссии) или картой, Apple Pay или Google Pay; добавляется комиссия за карту 3%, которая показывается до оплаты. Программа начинается после того, как мы подтвердим поступление оплаты.</p>
@@ -354,7 +358,7 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <p><b>Как мы это используем:</b> чтобы готовить и доставлять ваши блюда, составлять меню под ваши цели, связываться с вами по поводу заказов и плана и отвечать на ваши вопросы. Вашу страницу видит только команда Apricota.</p>
 <p><b>С кем мы делимся:</b> только с сервисами, необходимыми для работы Apricota, — провайдерами хостинга, базы данных, email и SMS, а также с нашими водителями, которые видят только то, что нужно для доставки заказа. Мы никогда не продаём ваши персональные данные.</p>
 <p><b>Ваш номер телефона и наши водители:</b> чтобы защитить вашу конфиденциальность, водители никогда не видят ваш номер. Когда водителю нужно связаться с вами, звонок или SMS проходят через телефонную службу нашей компании, поэтому водители не могут звонить или писать вам со своих личных телефонов или сохранить ваш номер.</p>
-<p><b>Файлы cookie:</b> мы используем необходимые cookie, чтобы вы оставались в аккаунте и чтобы запоминать ваши настройки. Аналитические или рекламные cookie мы используем только с вашего согласия и никогда — на страницах с вашими сведениями о здоровье; изменить выбор можно в любой момент через «Cookie settings» внизу сайта.</p>
+<p><b>Файлы cookie:</b> мы используем необходимые cookie, чтобы вы оставались в аккаунте и чтобы запоминать ваши настройки. Аналитические или рекламные cookie мы используем только с вашего согласия и никогда — на страницах с вашими сведениями о здоровье; изменить выбор можно в любой момент через «Настройки cookie» внизу сайта.</p>
 <p><b>Ваш выбор:</b> вы можете просматривать и обновлять свои данные на странице my Apricota и в любой момент сами удалить аккаунт: Мои данные → Удалить мой аккаунт (или напишите на hello@apricota.am). Жители Калифорнии по закону CCPA могут запросить сведения о своих персональных данных, их исправление или удаление.</p>
 
 <h3 id="health-ru">Сведения о здоровье</h3>
@@ -396,14 +400,14 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <h3>1. Quiénes somos</h3>
 <p>Apricota Inc, una corporación de California, 64 N Mar Vista Ave, Pasadena, CA 91106. Teléfono (515) 522-5555 · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
 <h3>2. Programas y precios</h3>
-<table>
+<div class="tw" role="region" tabindex="0" aria-label="Precios en dólares estadounidenses, por persona. La entrega está incluida."><table>
 <caption class="muted" style="text-align:left;caption-side:bottom;padding-top:6px">Precios en dólares estadounidenses, por persona. La entrega está incluida.</caption>
 <thead><tr><th scope="col">Programa</th><th scope="col">Días de comida</th><th scope="col">Precio</th><th scope="col">Precio de grupo (2 o más personas en la misma dirección)</th></tr></thead>
 <tbody>
 <tr><th scope="row">1 semana</th><td>7</td><td>$350</td><td>$350</td></tr>
 <tr><th scope="row">2 semanas</th><td>14</td><td>$700</td><td>$650</td></tr>
 <tr><th scope="row">4 semanas</th><td>28</td><td>$1,300</td><td>$1,200</td></tr>
-</tbody></table>
+</tbody></table></div>
 <p>Cada día de comida incluye 5 comidas: desayuno, almuerzo, cena y 2 meriendas. Podemos cambiar los precios de pedidos futuros; un cambio nunca afecta a un programa que ya haya pagado.</p>
 <h3>3. Pago</h3>
 <p>Puede pagar con Zelle (sin cargo) o con tarjeta, Apple Pay o Google Pay; se añade un cargo por tarjeta del 3 %, que se muestra antes de pagar. Su programa comienza después de que confirmemos que el pago ha llegado.</p>
@@ -463,7 +467,7 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <p><b>Cómo la usamos:</b> para preparar y entregar sus comidas, planificar comidas acordes a sus objetivos, contactarle sobre sus pedidos y su plan, y responder a sus preguntas. Solo el equipo de Apricota puede ver su página.</p>
 <p><b>Con quién la compartimos:</b> solo con los servicios que necesitamos para operar Apricota, como nuestros proveedores de alojamiento web, base de datos, correo electrónico y SMS, y con nuestros conductores, que solo ven lo necesario para entregar su pedido. Nunca vendemos su información personal.</p>
 <p><b>Su número de teléfono y nuestros conductores:</b> para proteger su privacidad, los conductores nunca ven su número de teléfono. Cuando un conductor necesita comunicarse con usted, la llamada o el mensaje pasan por el servicio telefónico de nuestra empresa, por lo que los conductores no pueden llamarle ni escribirle desde sus teléfonos personales ni guardar su número.</p>
-<p><b>Cookies:</b> usamos cookies necesarias para mantener su sesión iniciada y recordar su configuración. Usamos cookies de análisis o publicidad solo si usted lo acepta, nunca en páginas con su información de salud, y puede cambiarlo en cualquier momento con «Cookie settings» al pie de nuestro sitio.</p>
+<p><b>Cookies:</b> usamos cookies necesarias para mantener su sesión iniciada y recordar su configuración. Usamos cookies de análisis o publicidad solo si usted lo acepta, nunca en páginas con su información de salud, y puede cambiarlo en cualquier momento con «Ajustes de cookies» al pie de nuestro sitio.</p>
 <p><b>Sus opciones:</b> puede ver y actualizar su información en su página my Apricota y eliminar usted mismo su cuenta en cualquier momento: Mis datos → Eliminar mi cuenta (o escriba a hello@apricota.am). Los residentes de California pueden solicitar conocer, corregir o eliminar su información personal según la CCPA.</p>
 
 <h3 id="health-es">Información de salud</h3>
