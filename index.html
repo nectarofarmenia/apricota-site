@@ -338,6 +338,8 @@ window.apriCuEntry=function(c){if(!CU||!c)return null;var e=null;try{e=cuOf(c);}
   if(!e&&nm)for(var q=0;q<L.length;q++){var x=L[q];if(x&&(String(x.n||"").toLowerCase()===nm||String(x.dn||"").toLowerCase()===nm)){e=x;break;}}
   return e||null;};
 window.apriCuLoaded=function(){return !!CU;};
+/* the first day Chef Apri has for anyone: before it, days come from the Excel book */
+window.apriCuFirst=function(){if(!CU)return "";var f="";(CU.list||[]).forEach(function(e){[].concat(e.days||[],e.stop||[]).forEach(function(d){if(!f||d<f)f=d;});});return f;};
 /* Chef Apri «Days off» (holidays, doc.off): a Saturday between two days off is off too — same rule as Chef Apri */
 window.apriCuOff=function(d){if(!CU||!CU.off||!CU.off.length)return false;var O=CU.off,ad=function(k,n){var x=new Date(k+"T12:00:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
   return O.indexOf(d)>=0||(new Date(d+"T12:00:00").getDay()===6&&O.indexOf(ad(d,-1))>=0&&O.indexOf(ad(d,1))>=0);};window.apriCuLoad=function(){return cuLoad();};
@@ -1433,6 +1435,8 @@ button.pb-r{width:100%;font:inherit;text-align:left;color:inherit}
 .cc2-d.hol{background:repeating-linear-gradient(135deg,#FFE7B8 0 4px,#FFD88A 4px 8px);border-color:#FFD88A;color:#7A4F00;font-weight:800}
 .cc2-d.end{box-shadow:0 0 0 2px #E8925F}
 .cc2-d.tod{outline:2px solid #1D5545;outline-offset:1px}
+.cc2-d.xl{background:#3B7356;border-color:#3B7356;box-shadow:inset 0 0 0 2px #A9CDB9}
+.cc2-leg .cc2-sw.xl{background:#3B7356;box-shadow:inset 0 0 0 2px #A9CDB9}
 .cc2-d.out{opacity:.4}
 .cc2-many .cc2-d.out{visibility:hidden}
 .cc2-leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:13px;color:#3F4B46;align-items:center}
@@ -4080,14 +4084,19 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function curCalHTML(c){ if(window.apriCuLoaded&&!apriCuLoaded()&&!window.__cuTry){ window.__cuTry=1; try{ apriCuLoad().then(function(){ window.__cuTry=0; if(apriCuLoaded()) axRender(); }); }catch(x){} }
     var ce=curCe(c), ymd=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
     var L=localStorage.getItem('myapri-lang')||'hy', loc={hy:'hy-AM',ru:'ru-RU',es:'es-ES'}[L]||'en-US', t0=ymd(axOff(0));
-    if(!ce||!Array.isArray(ce.days)) return '<div class="cur-cal" role="region" aria-label="'+qzEsc(c.name)+'"><p class="tiny" style="margin:0;color:#9A3412">'+((!window.apriCuLoaded||!apriCuLoaded())?sp('Chef Apri list not loaded')+(window.__cuErr?' ('+qzEsc(window.__cuErr)+')':''):sp('Not found in Chef Apri'))+'</p></div>';
-    var on={}, st={}; ce.days.forEach(function(d){ on[d]=1; }); (ce.stop||[]).forEach(function(d){ st[d]=1; });
-    var keys=Object.keys(on).sort(), end=ce.end||keys[keys.length-1]||'', dv=keys.filter(function(k){ return k<t0; }).length, wt=keys.length-dv, sn=Object.keys(st).length;
+    if((!ce||!Array.isArray(ce.days))&&!(c.hf&&c.hf.hist&&c.hf.hist.length&&!c.hf.fromCu&&window.apriCuLoaded&&apriCuLoaded())) return '<div class="cur-cal" role="region" aria-label="'+qzEsc(c.name)+'"><p class="tiny" style="margin:0;color:#9A3412">'+((!window.apriCuLoaded||!apriCuLoaded())?sp('Chef Apri list not loaded')+(window.__cuErr?' ('+qzEsc(window.__cuErr)+')':''):sp('Not found in Chef Apri'))+'</p></div>';
+    var on={}, st={}, xl={}; if(ce&&Array.isArray(ce.days)){ ce.days.forEach(function(d){ on[d]=1; }); (ce.stop||[]).forEach(function(d){ st[d]=1; }); }
+    /* Armen 2026-12-20: before Chef Apri existed, the food days come from our Excel book (paid weeks, on the customer's food weekdays) */
+    var cut=(window.apriCuFirst&&apriCuFirst())||t0; if(cut>t0) cut=t0;
+    if(c.hf&&c.hf.hist&&c.hf.hist.length&&!c.hf.fromCu){ var h0=c.hf.hist[0], dx=new Date(h0[0],h0[1]-1,1,12), wdx=ce&&Array.isArray(ce.wd)&&ce.wd.length?ce.wd:null;
+      for(;ymd(dx)<cut;dx.setDate(dx.getDate()+1)){ var kx=ymd(dx); if(on[kx]||st[kx]) continue; if(wdx&&wdx.indexOf(dx.getDay())<0) continue; if(hfPaidOn(c.hf,dx)) xl[kx]=1; } }
+    Object.keys(xl).forEach(function(k){ on[k]=1; });
+    var xn=Object.keys(xl).length, keys=Object.keys(on).sort(), end=(ce&&ce.end)||keys[keys.length-1]||'', dv=keys.filter(function(k){ return k<t0; }).length, wt=keys.length-dv, sn=Object.keys(st).length;
     ADX.calM=ADX.calM||{}; ADX.calA=ADX.calA||{}; var nm=ADX.calA[c.id], all=nm===true||nm==='all', cnt=(+nm>1)?+nm:1, off=ADX.calM[c.id]||0, base=new Date(); if(t0>end&&end) base=new Date(end+'T12:00'); base=new Date(base.getFullYear(),base.getMonth()+off,1,12);
     var wd=[1,2,3,4,5,6,0].map(function(k){ return new Date(2024,0,7+k).toLocaleDateString(loc,{weekday:'short'}); });
     var grid=function(Y,M){ var d1=new Date(Y,M,1,12), pad=(d1.getDay()+6)%7, g=new Date(Y,M,1-pad,12), o='<div class="cc2-g">'+wd.map(function(w){ return '<i class="cc2-wd">'+qzEsc(w)+'</i>'; }).join('');
       for(var n=0;n<42;n++){ var k=ymd(g), out=g.getMonth()!==M; if(n>=35&&out&&g.getDate()<8) break;
-        var cl=(on[k]?'on ':'')+(st[k]?'stop ':'')+(!on[k]&&!st[k]&&window.apriCuOff&&apriCuOff(k)?'hol ':'')+(k===end?'end ':'')+(k===t0?'tod ':'')+(k<t0?'past ':'')+(out?'out':'');
+        var cl=(on[k]?'on ':'')+(xl[k]?'xl ':'')+(st[k]?'stop ':'')+(!on[k]&&!st[k]&&window.apriCuOff&&apriCuOff(k)?'hol ':'')+(k===end?'end ':'')+(k===t0?'tod ':'')+(k<t0?'past ':'')+(out?'out':'');
         var lab=k+(on[k]?(k<t0?' · '+sp('Delivered'):' · '+sp('Food day')):st[k]?' · '+sp('Stop days'):cl.indexOf('hol')>=0?' · '+sp('Days off'):'');
         o+='<i class="cc2-d '+cl+'" title="'+qzEsc(lab.replace(/<[^>]+>/g,''))+'">'+(out&&(all||cnt>1)?'':g.getDate())+'</i>'; g.setDate(g.getDate()+1); }
       return o+'</div>'; };
@@ -4103,7 +4112,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       for(var q2=0;q2<cnt;q2++){ h+='<div class="cc2-m"><b class="cc2-mt">'+mt(y2,m2)+'</b>'+grid(y2,m2)+'</div>'; m2++; if(m2>11){ m2=0; y2++; } } h+='</div>'; }
     else h+='<div class="cc2-h"><button type="button" class="cc2-b" data-cc-m="'+qzEsc(c.id)+'" data-d="-1" aria-label="'+sp('Previous month')+'">‹</button><b>'+mt(base.getFullYear(),base.getMonth())+'</b><button type="button" class="cc2-b" data-cc-m="'+qzEsc(c.id)+'" data-d="1" aria-label="'+sp('Next month')+'">›</button>'+tg+'</div>'+grid(base.getFullYear(),base.getMonth());
     h+='<div class="cc2-leg"><span><i class="cc2-sw on"></i>'+sp('Food day')+' <b class="num">'+keys.length+'</b> <small class="tiny">('+sp('Delivered')+' '+dv+' · '+sp('Upcoming')+' '+wt+')</small></span>'
-      +'<span><i class="cc2-sw stop"></i>'+sp('Stop days')+' <b class="num">'+sn+'</b></span><span><i class="cc2-sw hol"></i>'+sp('Days off')+'</span>'
+      +(xn?'<span><i class="cc2-sw xl"></i>'+sp('From the Excel book')+' <b class="num">'+xn+'</b></span>':'')+'<span><i class="cc2-sw stop"></i>'+sp('Stop days')+' <b class="num">'+sn+'</b></span><span><i class="cc2-sw hol"></i>'+sp('Days off')+'</span>'
       +(end?'<span><i class="cc2-sw end"></i>'+sp('Last day')+' <b class="num">'+qzEsc(new Date(end+'T12:00').toLocaleDateString(loc,{day:'numeric',month:'short'}))+'</b></span>':'')+'</div></div>';
     return h; }
   function axRender(){ var box=document.getElementById('adx'); if(!box) return; setTimeout(function(){ [].forEach.call(document.querySelectorAll('#adx .ax-tbl'),function(t){ if(!t.hasAttribute('tabindex')){ t.setAttribute('tabindex','0'); t.setAttribute('role','region'); var h=t.closest('.ax-card'); h=h&&h.querySelector('h2,h3'); t.setAttribute('aria-label',h?h.textContent.trim():'Table'); } }); },0); axSeed(); try{ var O0=admOrders(), O1=O0.filter(function(o){ return !axIsTest(o.name); }); if(O1.length!==O0.length) admSave(O1); }catch(x){}
