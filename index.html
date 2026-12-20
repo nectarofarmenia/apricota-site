@@ -239,6 +239,8 @@ body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #islan
 .pr-soon{flex-direction:column;align-items:flex-start!important;gap:8px}.pr-sb{background:#FFE3D3;color:#8A3B1E;font-weight:800;font-size:12px;border-radius:99px;padding:4px 10px;letter-spacing:.03em}
 .resnote{margin:10px 2px 0;font-size:13px;line-height:1.45;color:var(--muted)}
 /* new Apricota logo (Armen 2026-12-20): mark + wordmark SVG */
+.story-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:#1E6B5F;font:800 15px var(--body);cursor:pointer;box-shadow:0 0 0 1.5px rgba(30,123,109,.25)}.story-more:hover{box-shadow:0 0 0 2px #1E7B6D}.story-more:focus-visible{outline:3px solid #1E7B6D;outline-offset:3px}.story-more svg{transition:transform .2s}.story-more.on svg{transform:rotate(180deg)}
+@media (max-width:400px){.top #hdrAcct:not(.on){display:none}}
 .alogo .alg{display:block;height:1.234em;width:4.993em;max-width:none;overflow:visible;color:#1E7B6D}
 .alogo{padding-top:0!important}
 @media (max-width:430px){.alogo .alg{height:1.064em;width:4.304em}}
@@ -2329,12 +2331,16 @@ document.documentElement.classList.remove('hero-wait');
         <h2 class="h2">Our story</h2>
         <p><span>Our story began in 2019 under the name Healthy Food USA. In our kitchen in Glendale we cook healthy, balanced meals from fresh ingredients every day and deliver them: breakfast, lunch, dinner and two snacks.</span></p>
         <p><span>In 2026 a new chapter began in our story, under the name Apricota.</span></p>
+        <div id="storyMore" class="story-more-box" hidden>
         <p><span>The name is inspired by the apricot, one of the symbols of Armenian identity, known even in the ancient world as the Armenian fruit. Its historical name, Malum Armeniacum (“Armenian apple”), and its scientific name, Prunus armeniaca (“Armenian plum”), bear witness to this.</span></p>
         <p><span>Apricota is an expression of our Armenian roots, of naturalness and of a healthy way of life.</span></p>
         <p><span>Our name has changed, but our values, the quality of our food and our care for every customer remain the same.</span></p>
         <h3 class="story-h3">Our philosophy</h3>
         <p><span>We believe healthy food should be a natural and enjoyable part of life, not an everyday worry.</span></p>
         <p><span>We take care of your food so that you have more time to live, create and enjoy life.</span></p>
+        </div>
+        <button type="button" class="story-more" id="storyMoreBtn" aria-expanded="false" aria-controls="storyMore"><span class="sm-o">Read more</span><span class="sm-c" hidden>Show less</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <script>(function(){var b=document.getElementById("storyMoreBtn"),m=document.getElementById("storyMore");if(!b||!m)return;b.onclick=function(){var o=m.hidden;m.hidden=!o;b.setAttribute("aria-expanded",String(o));b.classList.toggle("on",o);b.querySelector(".sm-o").hidden=o;b.querySelector(".sm-c").hidden=!o;if(!o)document.getElementById("story").scrollIntoView({block:"start"});};})();</script>
       </div>
       <ul class="story-facts">
         <li><a href="https://www.instagram.com/healthyfood.usa/" target="_blank" rel="noopener"><b>@healthyfood.usa</b></a><span>see our meals on Instagram</span></li>
@@ -6919,6 +6925,7 @@ Object.assign(D,{
 "of 8h":["8 ժ-ից", "из 8 ч", "de 8 h"],
 "Show more":["Ցույց տալ ավելին", "Показать ещё", "Ver más"],
 "Show less":["Ցույց տալ քիչ", "Свернуть", "Ver menos"],
+"Read more":["Կարդալ ավելին", "Читать далее", "Leer más"],
 "Decrease":["Պակասեցնել", "Уменьшить", "Disminuir"],
 "Increase":["Ավելացնել", "Увеличить", "Aumentar"],
 "Language":["Լեզու", "Язык", "Idioma"],
