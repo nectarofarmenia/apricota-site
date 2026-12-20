@@ -5812,7 +5812,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     fr.innerHTML=DISHES.filter(function(x){return x[5];}).map(dCard).join('');
     /* the newest real photos from our kitchen (taken in Chef Apri), with their names as written in the menu */
     var kp=document.getElementById('kitchenPh'); if(!kp){ kp=document.createElement('div'); kp.id='kitchenPh'; kp.className='kph'; fr.parentNode.insertBefore(kp,fr); }
-    kp.hidden=!DPL.length; kp.innerHTML=DPL.length?'<div class="kph-h"><b>📷 <span>From our kitchen</span></b><small><span>Real photos of this week’s meals</span></small></div><div class="kph-row">'+DPL.map(function(x){ var e=document.createElement('i'); e.textContent=(window.APRI_DISHKEY&&window.APRI_DISHKEY(x.name))||x.name||''; return '<figure><img tabindex="0" role="button" class="dz-k" src="'+String(x.img).replace(/"/g,'%22')+'" alt="'+e.innerHTML.replace(/"/g,'&quot;')+'" loading="lazy"><figcaption>'+e.innerHTML+'</figcaption></figure>'; }).join('')+'</div>':'';
+    kp.hidden=!DPL.length; kp.innerHTML=DPL.length?'<div class="kph-h"><b>📷 <span>From our kitchen</span></b><small><span>Real photos of this week’s meals</span></small></div><div class="kph-row">'+DPL.map(function(x){ var e=document.createElement('i'); e.textContent=(window.APRI_DISHKEY&&window.APRI_DISHKEY(x.name))||String(x.name||'').replace(/Ցեզար/g,'Կեսար'); return '<figure><img tabindex="0" role="button" class="dz-k" src="'+String(x.img).replace(/"/g,'%22')+'" alt="'+e.innerHTML.replace(/"/g,'&quot;')+'" loading="lazy"><figcaption>'+e.innerHTML+'</figcaption></figure>'; }).join('')+'</div>':'';
     document.getElementById('mFilters').innerHTML=MF.map(function(f){ return '<button class="chip'+(f[0]===mSel?' on':'')+'" role="tab" aria-selected="'+(f[0]===mSel)+'" data-mf="'+f[0]+'">'+f[1]+'</button>'; }).join('');
     var list=DISHES.filter(function(x){ return mSel==='all'||catOf(x)===mSel||(mSel==='hy'&&x[4])||(CATX[x[0]]||[]).indexOf(mSel)>=0||(mSel==='meat'&&x[1]!=='b'&&x[1]!=='s'&&/^(ch|bf|tu)$/.test(x[3])); }); /* Meat dishes = every lunch/dinner with chicken, beef or turkey, wherever its main group is */
     list=list.filter(phOf).concat(list.filter(function(x){ return !phOf(x); })); /* dishes with a photo first */
@@ -6158,7 +6158,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
 window.APRI_TRD=function(s){ return D[s]; };
 /* Chef Apri writes kitchen-photo names in Armenian («Ցեզար»): find the menu dish whose Armenian name is that (or starts with it), so the
    caption shows in the page language in each language's usual form (Caesar salad / Салат «Цезарь» / Ensalada César) — Armen 2026-12-17 */
-window.APRI_DISHKEY=function(hy){ var orig=String(hy||'').trim(); hy=orig.toLowerCase().replace(/\s+/g,' '); if(!hy) return ''; var best='',pre='',preL=0;
+window.APRI_DISHKEY=function(hy){ var orig=String(hy||'').trim().replace(/Ցեզար/g,'Կեսար').replace(/ցեզար/g,'կեսար'); /* Armen 2026-12-20: «Կեսար», not «Ցեզար» */ hy=orig.toLowerCase().replace(/\s+/g,' '); if(!hy) return ''; var best='',pre='',preL=0;
   if(DK_GEN[hy]){ var g=DK_GEN[hy]; if(!D[g[0]]) D[g[0]]=[orig,g[1],g[2]]; return g[0]; }
   for(var k in D){ var v=D[k]; if(!v||!v[0]) continue; var h=String(v[0]).toLowerCase(); if(h===hy) return k; if(!best&&h.indexOf(hy+' ')===0&&/[a-z]/i.test(k)&&k.length>3) best=k;
     if(/[a-z]/i.test(k)&&k.length>3&&h.length>preL&&hy.indexOf(h+' ')===0){ pre=k; preL=h.length; } }
@@ -6865,7 +6865,7 @@ Object.assign(D,{
 "Grilled chicken with vegetables":["Գրիլ հավ բանջարեղենով", "Курица гриль с овощами", "Pollo a la parrilla con verduras"],
 "Chicken and tarragon salad":["Հավով թարխունով աղցան", "Салат с курицей и тархуном", "Ensalada de pollo y estragón"],
 "Stuffed peppers with chicken and quinoa salad":["Լցոնած բիբար հավով, քինուայով աղցան", "Перец с курицей и салат с киноа", "Pimientos rellenos de pollo con ensalada de quinoa"],
-"Caesar salad":["Ցեզար աղցան", "Салат «Цезарь»", "Ensalada César"],
+"Caesar salad":["Կեսար աղցան", "Салат «Цезарь»", "Ensalada César"],
 "Turkey cutlet with Korean salad":["Հնդկահավի կոտլետ, կորեական աղցան", "Котлета из индейки с корейским салатом", "Croqueta de pavo con ensalada coreana"],
 "Beef cutlet with Korean salad":["Տավարի կոտլետ, կորեական աղցան", "Говяжья котлета с корейским салатом", "Croqueta de ternera con ensalada coreana"],
 "Shrimp with red orzo":["Ծովախեցգետին կարմիր օրզոյով", "Креветки с красным орзо", "Camarones con orzo rojo"],
