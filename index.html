@@ -471,7 +471,7 @@ function post(kind,data){try{var b=JSON.stringify({kind:kind,data:data,hp:""});
 /* new orders also go to the shared database, where Apricota managers see them in Chef Apri Work */
 var SBU="https://oddqwjvqqvoeqdrnasqc.supabase.co",SBK="sb_publishable_ZVvJKCJXM5ylUlICX-57vw__ZZqQul0";
 function toDbQ(q){try{var c={};Object.keys(q).forEach(function(k){if(k!=="sign"&&k!=="cert")c[k]=q[k];});fetch(SBU+"/rest/v1/rpc/apri_site_quiz",{method:"POST",keepalive:true,headers:{"apikey":SBK,"Authorization":"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify({p_q:c})});}catch(e){}}
-function toDb(o){if(o.demo)return;try{fetch(SBU+"/rest/v1/rpc/apri_site_order",{method:"POST",keepalive:true,headers:{"apikey":SBK,"Authorization":"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify({p_order:o})});}catch(e){}}
+window.apriToDb=function(o){toDb(o);};function toDb(o){if(o.demo)return;try{fetch(SBU+"/rest/v1/rpc/apri_site_order",{method:"POST",keepalive:true,headers:{"apikey":SBK,"Authorization":"Bearer "+SBK,"Content-Type":"application/json"},body:JSON.stringify({p_order:o})});}catch(e){}}
 var LS;try{LS=window.localStorage;}catch(e){return;}
 var orig=Storage.prototype.setItem,sent={};
 try{sent=JSON.parse(LS.getItem("apr-sent")||"{}")||{};}catch(e){}
@@ -4430,6 +4430,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function stripeGo(){ if(!SPE.ready){ speInit(); return payFail(T0('Card payment is loading. Please try again in a few seconds.')); }
     var pb=$('#placeBtn'), o=mkOrder(false,Date.now()); o.no='APR-'+String(o.id).slice(-6); o.email=QZ.email||''; if(PAYTEST){ o.demo=true; o.no='TEST-'+String(o.id).slice(-6); }
     pb.disabled=true; pb.innerHTML='<span>'+T0('Processing payment…')+'</span>'; $('#payErr').hidden=true;
+    /* Armen 2026-12-20: save the order BEFORE the card step (status: payment not finished), so the team sees every customer who reached Pay even if the card fails; the paid order later has the same id */
+    try{ if(!o.demo&&window.apriToDb){ var po=JSON.parse(JSON.stringify(o)); po.payState='started'; po.pm='card'; window.apriToDb(po); } }catch(x){}
     SPE.el.submit().then(function(r){ if(r.error) throw {m:r.error.message};
       return SPE.stripe.createConfirmationToken({elements:SPE.el,params:{return_url:location.origin+'/?pi_return=1#order'}}); }).then(function(r){ if(r.error) throw {m:r.error.message};
       try{ var oo=JSON.parse(JSON.stringify(o)); delete oo.email; sessionStorage.setItem('apri-paying',JSON.stringify(oo)); }catch(x){}
