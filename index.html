@@ -3200,6 +3200,8 @@ document.documentElement.classList.remove('hero-wait');
       var ce=(typeof cuOf==='function')?cuOf(c):null;
       /* 2026-12-18: a manager linked this book name to a Chef Apri customer (Customers → yellow row → Link = aka) */
       if(!ce&&typeof CU!=='undefined'&&CU&&CU.list){ for(var j=0;j<CU.list.length;j++){ var e=CU.list[j]; if(e&&e.aka&&e.aka.indexOf(c.name)>=0){ ce=e; break; } } }
+      /* 2026-12-20 (Armen): the same phone number = the same customer — link by phone even when the names differ */
+      if(!ce&&typeof cuByPh==='function'){ ce=cuByPh(c.phone||(c.hf&&c.hf.phone)); }
       return {n:(ce&&ce.n)||c.name,size:c.sizeSet?c.size:'M',ppl:c.two?2:1,end:days.length?days[days.length-1]:'',days:days}; });
     return JSON.stringify({apri:'customers',at:new Date().toISOString(),list:out}); }
   function chefShowTx(t){ var b=document.getElementById('chefTx'); if(b){ b.hidden=false; b.value=t; b.select(); } }
