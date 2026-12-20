@@ -4053,7 +4053,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var all=keys.concat(sk).sort(), first=all[0].slice(0,7), last=all[all.length-1].slice(0,7), months=[], y=+first.slice(0,4), m=+first.slice(5,7);
     while((y+'-'+String(m).padStart(2,'0'))<=last&&months.length<60){ months.push([y,m]); m++; if(m>12){ m=1; y++; } }
     var wd=[1,2,3,4,5,6,0].map(function(k){ return new Date(2024,0,7+k).toLocaleDateString(loc,{weekday:'short'}); });
-    var h='<div class="cur-cal" role="region" aria-label="'+qzEsc(c.name)+'"><div class="cc-leg">'+(dv?'<span><i class="cc-on"></i>'+sp('Delivered')+' <b class="num">'+dv+'</b></span>':'')+(wt?'<span><i class="cc-wt"></i>'+sp('Upcoming')+' <b class="num">'+wt+'</b></span>':'')+(pdn?'<span><i class="cc-pd"></i>'+sp('From the Excel book')+' <b class="num">'+pdn+'</b></span>':'')+(sk.length?'<span><i class="cc-st"></i>'+sp('Stop days')+' <b class="num">'+sk.length+'</b></span>':'')+(end?'<span><i class="cc-end"></i>'+sp('Last day')+' <b class="num">'+qzEsc(new Date(end+'T12:00').toLocaleDateString(loc,{day:'numeric',month:'short'}))+'</b></span>':'')+'</div><div class="cc-ms">';
+    var h='<div class="cur-cal" role="region" aria-label="'+qzEsc(c.name)+'"><div class="cc-leg">'+(dv?'<span><i class="cc-on"></i>'+sp('Delivered')+' <b class="num">'+dv+'</b></span>':'')+(wt?'<span><i class="cc-wt"></i>'+sp('Upcoming')+' <b class="num">'+wt+'</b></span>':'')+(pdn?'<span><i class="cc-pd"></i>'+sp('From the Excel book')+' <b class="num">'+pdn+'</b></span>':'')+(sk.length?'<span><i class="cc-st"></i>'+sp('Stop days')+' <b class="num">'+sk.length+'</b></span>':'')+(end?'<span><i class="cc-end"></i>'+sp('Last day')+' <b class="num">'+qzEsc(new Date(end+'T12:00').toLocaleDateString(loc,{day:'numeric',month:'short'}))+'</b></span>':'')+(!ce?'<span class="tiny" style="color:#9A3412">'+((typeof CU==='undefined'||!CU)?sp('Chef Apri list not loaded'):sp('Not found in Chef Apri'))+'</span>':'')+'</div><div class="cc-ms">';
     months.forEach(function(ym){ var Y=ym[0], M=ym[1], d1=new Date(Y,M-1,1), n=new Date(Y,M,0).getDate(), pad=(d1.getDay()+6)%7;
       h+='<div class="cc-m"><b>'+qzEsc(d1.toLocaleDateString(loc,{month:'long',year:'numeric'}))+'</b><div class="cc-g">'+wd.map(function(w){ return '<i class="cc-wd">'+qzEsc(w)+'</i>'; }).join('');
       for(var p=0;p<pad;p++) h+='<i></i>';
@@ -7577,6 +7577,8 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Almost there":["Մոտ է","Почти у вас","Casi llega"],
 "Delivered":["Առաքված","Доставлено","Entregado"],
 "Upcoming":["Սպասվող","Предстоит","Próximos"],
+"Chef Apri list not loaded":["Chef Apri-ի ցուցակը չի բեռնվել","Список Chef Apri не загрузился","La lista de Chef Apri no cargó"],
+"Not found in Chef Apri":["Chef Apri-ում չի գտնվել","Не найден в Chef Apri","No encontrado en Chef Apri"],
 "From the Excel book":["Excel-ի մատյանից","Из Excel-книги","Del libro Excel"],
 "Sample":["Օրինակ","Пример","Ejemplo"]
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
