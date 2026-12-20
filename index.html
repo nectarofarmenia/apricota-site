@@ -583,12 +583,17 @@ html body .island a,html body .island button,html body.isl-min .island a,html bo
 html body .island .plus,html body.isl-min .island .plus{flex:0 0 auto!important;width:46px!important;height:46px!important}
 html body .island svg{transform:none!important}
 /* agent 2026-12-18 (Armen Ա): padding moved from body to the content boxes, so coloured sections run full width under the rail (no beige strip) */
-html body .wrap{padding-right:calc(82px + env(safe-area-inset-right,0px))!important}
+html body .wrap{padding-right:calc(78px + env(safe-area-inset-right,0px))!important}
 /* agent 2026-12-19: my Apricota and Messages are not inside .wrap, so their right side ran under the rail (Questionnaire «Edit», chat bubbles) */
 html body #v-my-apri>.app,html body #v-messages>.msg-app{padding-right:calc(82px + env(safe-area-inset-right,0px))!important;box-sizing:border-box!important}
 /* agent 2026-12-20: content ended exactly under the rail's edge (H1, footer), the my Apricota tab bar bled 16px under it (heart tab) and the clock's ring icons stuck out under it */
 html body .a-tabs{margin-right:0!important}
-html body .hero-art{margin-right:14px!important}
+html body .hero-art .photo.dayclock{width:calc(100% - 16px)!important;aspect-ratio:1;height:auto!important}
+/* agent 2026-12-18: «To top» was hidden under the rail; the hero title ran into the clock at 860×670; the messages box covered «Log in» at 844×390 */
+html body .totop{right:calc(82px + env(safe-area-inset-right,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+html body .hero h1{font-size:clamp(28px,4.7vw,44px)!important;overflow-wrap:break-word}
+html body .msg-foot{position:static!important}
+html body .msg-app{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important;min-height:0!important}
 }
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
 html body .hero .kcal-tag.kt-low{position:static!important;display:inline-block;transform:none!important;font-size:13px!important;padding:7px 14px!important;margin:0 0 10px;border-radius:99px!important;box-shadow:0 10px 20px -12px rgba(23,103,94,.7)!important}
@@ -596,11 +601,6 @@ html body .hero-art .dc-n{font-size:14px!important;white-space:nowrap}
 html body .hero-art .dc-clock{font-size:14px!important}
 html body .hero-art .dc-l{font-size:9px!important}
 html body .hero-art .dc-t{font-size:12px!important}
-/* agent 2026-12-18: «To top» was hidden under the rail; the hero title ran into the clock at 860×670; the messages box covered «Log in» at 844×390 */
-html body .totop{right:calc(82px + env(safe-area-inset-right,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
-html body .hero h1{font-size:clamp(28px,4.7vw,44px)!important;overflow-wrap:break-word}
-html body .msg-foot{position:static!important}
-html body .msg-app{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important;min-height:0!important}
 }
 #calcForm input[aria-invalid=true]{border-color:#B42318!important;box-shadow:0 0 0 2px #B42318!important}</style>
 </head><body>
