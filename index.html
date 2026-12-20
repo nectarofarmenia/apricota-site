@@ -583,9 +583,19 @@ html body .island a,html body .island button,html body.isl-min .island a,html bo
 html body .island .plus,html body.isl-min .island .plus{flex:0 0 auto!important;width:46px!important;height:46px!important}
 html body .island svg{transform:none!important}
 /* agent 2026-12-18 (Armen Ա): padding moved from body to the content boxes, so coloured sections run full width under the rail (no beige strip) */
-html body .wrap{padding-right:calc(72px + env(safe-area-inset-right,0px))!important}
+html body .wrap{padding-right:calc(82px + env(safe-area-inset-right,0px))!important}
 /* agent 2026-12-19: my Apricota and Messages are not inside .wrap, so their right side ran under the rail (Questionnaire «Edit», chat bubbles) */
-html body #v-my-apri>.app,html body #v-messages>.msg-app{padding-right:calc(72px + env(safe-area-inset-right,0px))!important;box-sizing:border-box!important}
+html body #v-my-apri>.app,html body #v-messages>.msg-app{padding-right:calc(82px + env(safe-area-inset-right,0px))!important;box-sizing:border-box!important}
+/* agent 2026-12-20: content ended exactly under the rail's edge (H1, footer), the my Apricota tab bar bled 16px under it (heart tab) and the clock's ring icons stuck out under it */
+html body .a-tabs{margin-right:0!important}
+html body .hero-art{margin-right:14px!important}
+}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
+html body .hero .kcal-tag.kt-low{position:static!important;display:inline-block;transform:none!important;font-size:13px!important;padding:7px 14px!important;margin:0 0 10px;border-radius:99px!important;box-shadow:0 10px 20px -12px rgba(23,103,94,.7)!important}
+html body .hero-art .dc-n{font-size:14px!important;white-space:nowrap}
+html body .hero-art .dc-clock{font-size:14px!important}
+html body .hero-art .dc-l{font-size:9px!important}
+html body .hero-art .dc-t{font-size:12px!important}
 /* agent 2026-12-18: «To top» was hidden under the rail; the hero title ran into the clock at 860×670; the messages box covered «Log in» at 844×390 */
 html body .totop{right:calc(82px + env(safe-area-inset-right,0px))!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
 html body .hero h1{font-size:clamp(28px,4.7vw,44px)!important;overflow-wrap:break-word}
@@ -2323,9 +2333,13 @@ document.documentElement.classList.remove('hero-wait');
 (function(){ var card=document.querySelector('#heroStage .menu-card'), stage=document.getElementById('heroStage'), txt=document.querySelector('.hero>div:not(.hero-art)'); if(!card||!stage||!txt) return;
   var mq=window.matchMedia('(max-width:699px)');
   var tag=stage.querySelector('.kcal-tag');
-  function place(){ if(mq.matches){ if(card.parentNode!==txt){ txt.appendChild(card); card.classList.add('mc-low'); } if(tag&&tag.parentNode!==txt){ txt.insertBefore(tag, txt.firstChild); tag.classList.add('kt-low'); } }
-    else { if(card.parentNode!==stage){ stage.appendChild(card); card.classList.remove('mc-low'); } if(tag&&tag.parentNode!==stage){ stage.appendChild(tag); tag.classList.remove('kt-low'); } } }
-  place(); if(mq.addEventListener) mq.addEventListener('change',place); else mq.addListener(place);
+  /* agent 2026-12-20: phone held sideways (short screen) — the small clock was covered by the «1700 kcal / day» badge, so the badge moves above the headline there too */
+  var mqT=window.matchMedia('(max-width:699px), (orientation:landscape) and (max-height:500px) and (pointer:coarse)');
+  function place(){ if(mq.matches){ if(card.parentNode!==txt){ txt.appendChild(card); card.classList.add('mc-low'); } }
+    else { if(card.parentNode!==stage){ stage.appendChild(card); card.classList.remove('mc-low'); } }
+    if(mqT.matches){ if(tag&&tag.parentNode!==txt){ txt.insertBefore(tag, txt.firstChild); tag.classList.add('kt-low'); } }
+    else { if(tag&&tag.parentNode!==stage){ stage.appendChild(tag); tag.classList.remove('kt-low'); } } }
+  place(); [mq,mqT].forEach(function(m){ if(m.addEventListener) m.addEventListener('change',place); else m.addListener(place); });
 })();
 </script>
 
@@ -2421,14 +2435,15 @@ document.documentElement.classList.remove('hero-wait');
           <label class="f"><span id="cTl">Target weight (lbs)</span><input id="cT" type="number" value="160" min="80" max="450" step="any"><small class="cu-alt num" id="cTAlt" hidden></small></label>
           <label class="f" style="grid-column:1/-1">Activity<select id="cA"><option value="1.2">Mostly sitting</option><option value="1.375" selected>Light, 1–3 workouts a week</option><option value="1.55">Active, 3–5 workouts a week</option><option value="1.725">Very active</option></select></label>
           <button type="submit" class="btn btn-green" style="grid-column:1/-1;min-height:54px">Calculate</button>
+          <p id="cErr" style="grid-column:1/-1;margin:0;color:#B42318;font-weight:700" hidden>Check the fields marked in red: enter a number in the allowed range.</p>
         </form>
       </div>
       <div class="res" aria-live="polite">
         <div class="eyebrow" style="color:var(--ink)">Your result</div>
         <div class="big num" id="cOut">1,700 <span style="font-size:22px">kcal / day</span></div>
         <div style="font-weight:700" id="cBmi">BMI 31.5</div>
-        <p style="margin:0;font-size:17px">A gentle daily target for steady weight loss. Save it to my Apricota and we'll update it as you progress.</p>
-        <a class="btn btn-green" href="#my-apri" style="align-self:flex-start">Save to my Apricota</a>
+        <p id="cTip" style="margin:0;font-size:17px">A gentle daily target for steady weight loss. Save it to my Apricota and we'll update it as you progress.</p>
+        <a class="btn btn-green" id="cSave" href="#my-apri" style="align-self:flex-start">Save to my Apricota</a>
       </div>
     </div>
   </div>
@@ -2578,7 +2593,7 @@ document.documentElement.classList.remove('hero-wait');
       </button>
       <button type="button" class="av-cam" id="aAvCam" aria-label="Add or change profile photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>
       <input type="file" id="aAvFile" accept="image/*" hidden>
-      <button class="a-chart" id="aChartBtn" aria-label="Open progress">
+      <button class="a-chart" id="aChartBtn"><span class="vh">Open progress</span>
         <span class="pct a-pct" id="aPct">47%</span>
         <div class="sumrow" style="align-items:baseline"><span><b class="num" id="aNow" style="font:900 26px var(--display);color:var(--ink)">170.6</b> <span id="aUnit" style="font-size:13px;color:var(--muted)">lbs</span></span><span class="num" style="font-size:12px;font-weight:800;color:var(--green-btn)" id="aDelta">−9.4</span></div>
         <svg viewBox="0 0 200 60" id="aSpark" style="width:100%;height:56px" role="img" aria-label="Weight trend"></svg>
@@ -2587,7 +2602,7 @@ document.documentElement.classList.remove('hero-wait');
     </div>
 
     <div class="a-bio">
-      <div class="a-namerow" style="font-weight:800;font-size:17px;color:var(--ink)"><button type="button" class="a-who" id="aWho" aria-haspopup="dialog" aria-label="Switch profile: me or a family member"><span id="aName">Anna Petrosyan</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button> <span class="badge b-act" style="font-size:11px;padding:3px 8px;vertical-align:2px">Member</span><button type="button" class="a-bell" id="aBell" aria-haspopup="dialog" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><span class="a-bell-n num" id="aBellN" hidden></span></button><button type="button" class="a-call" id="aContactBtn" aria-haspopup="dialog" aria-label="Contact us: call or text"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button></div>
+      <div class="a-namerow" style="font-weight:800;font-size:17px;color:var(--ink)"><button type="button" class="a-who" id="aWho" aria-haspopup="dialog" ><span id="aName">Anna Petrosyan</span><span class="vh">Switch profile: me or a family member</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button> <span class="badge b-act" style="font-size:11px;padding:3px 8px;vertical-align:2px">Member</span><button type="button" class="a-bell" id="aBell" aria-haspopup="dialog" aria-label="Notifications"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg><span class="a-bell-n num" id="aBellN" hidden></span></button><button type="button" class="a-call" id="aContactBtn" aria-haspopup="dialog" aria-label="Contact us: call or text"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button></div>
       <div style="color:var(--muted);font-size:14px" id="aBio"><span>Lose weight · 4 weeks · Day 16 · 1,700 kcal/day</span></div>
     </div>
 
@@ -2928,7 +2943,9 @@ document.documentElement.classList.remove('hero-wait');
   $$('[data-sex]').forEach(function(b){ b.onclick=function(){ sex=b.dataset.sex; $$('[data-sex]').forEach(function(x){x.classList.toggle('on',x===b);}); calc(); }; });
   function calc(){
     /* agent 2026-12-18: empty or out-of-range fields gave made-up numbers (blank → 2,050 kcal; 9999 → BMI 281171.9) */
-    var bad=0; ['cAge','cH','cW','cT'].forEach(function(id){ var e=$('#'+id); if(!e) return; var v=String(e.value).trim(), n=+v, ok=v!==''&&isFinite(n)&&!(e.min!==''&&n<+e.min)&&!(e.max!==''&&n>+e.max); if(ok) e.removeAttribute('aria-invalid'); else { e.setAttribute('aria-invalid','true'); bad++; } });
+    var bad=0; ['cAge','cH','cW','cT'].forEach(function(id){ var e=$('#'+id); if(!e) return; var v=String(e.value).trim(), n=+v, ok=v!==''&&isFinite(n)&&!(e.min!==''&&n<+e.min)&&!(e.max!==''&&n>+e.max); if(ok){ e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); e.title=''; } else { e.setAttribute('aria-invalid','true'); e.setAttribute('aria-describedby','cErr'); e.title=(e.min||'')+'–'+(e.max||''); bad++; } });
+    /* agent 2026-12-20 (WCAG 3.3.1): a red border alone did not say what was wrong, and the advice + «Save» stayed under an empty result */
+    var ce=$('#cErr'); if(ce) ce.hidden=!bad; ['cTip','cSave'].forEach(function(id){ var x=$('#'+id); if(x) x.hidden=!!bad; });
     if(bad){ $('#cOut').innerHTML='— <span style="font-size:22px">kcal / day</span>'; $('#cBmi').textContent='BMI —'; return; }
     var met=CU_MET, age=+$('#cAge').value||34, inch=met?(+$('#cH').value||168)/2.54:(+$('#cH').value||66), lb=met?(+$('#cW').value||88)/0.4536:(+$('#cW').value||195), tgt=met?(+$('#cT').value||73)/0.4536:(+$('#cT').value||160), act=+$('#cA').value;
     var kg=lb*0.4536, cm=inch*2.54;
@@ -6166,7 +6183,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     var M=[[9,0,'🥣','Breakfast',420],[12,0,'🍎','Fruit snack',150],[13,30,'🥗','Lunch',520],[15,0,'🍓','Snack',180],[18,0,'🍲','Dinner',430]];
     var ang=function(h,m){ return ((h%12)+m/60)/12*360; }, pt=function(a,r){ var t=(a-90)*Math.PI/180; return [100+r*Math.cos(t),100+r*Math.sin(t)]; };
     var ticks=''; for(var i=0;i<60;i++){ var hr=i%5===0, q=i%15===0, p1=pt(i*6,q?89:hr?91:93.5), p2=pt(i*6,96.5); ticks+='<line class="dc-mt'+(hr?' hr':'')+'" x1="'+p1[0].toFixed(2)+'" y1="'+p1[1].toFixed(2)+'" x2="'+p2[0].toFixed(2)+'" y2="'+p2[1].toFixed(2)+'"/>'; }
-    var badges=M.map(function(x,k){ var p=pt(ang(x[0],x[1]),68); return '<g class="dc-m" data-k="'+k+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+')" role="button" tabindex="0" aria-label="'+x[3]+'"><circle class="dc-glow" r="15"/><circle class="dc-b" r="11.5"/><text y="4" text-anchor="middle" font-size="11.5">'+x[2]+'</text><text class="dc-cap" y="'+(x[0]===18?-17:21)+'" text-anchor="middle">'+((x[0]+11)%12+1)+':'+String(x[1]).padStart(2,'0')+'</text><g class="dc-ok" transform="translate(9 -9)"><circle r="5.5"/><path d="M-2.4 0l1.6 1.7 3.2-3.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>'; }).join('');
+    var badges=M.map(function(x,k){ var p=pt(ang(x[0],x[1]),68); return '<g class="dc-m" data-k="'+k+'" transform="translate('+p[0].toFixed(1)+' '+p[1].toFixed(1)+')" role="button" tabindex="0" aria-labelledby="dcCap'+k+' dcNm'+k+'"><text id="dcNm'+k+'" display="none">'+x[3]+'</text><circle class="dc-glow" r="15"/><circle class="dc-b" r="11.5"/><text y="4" text-anchor="middle" font-size="11.5">'+x[2]+'</text><text class="dc-cap" id="dcCap'+k+'" y="'+(x[0]===18?-17:21)+'" text-anchor="middle">'+((x[0]+11)%12+1)+':'+String(x[1]).padStart(2,'0')+'</text><g class="dc-ok" transform="translate(9 -9)"><circle r="5.5"/><path d="M-2.4 0l1.6 1.7 3.2-3.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></g>'; }).join('');
     el.innerHTML='<div class="dc-bg" aria-hidden="true"><i></i><i></i><i></i></div><svg viewBox="0 0 200 200" class="dc-svg" role="group" aria-label="Today’s meals"><defs><linearGradient id="dcArc" x1="0" x2="1"><stop offset="0" stop-color="#2E9E8E" stop-opacity=".25"/><stop offset="1" stop-color="#2E9E8E"/></linearGradient></defs>'+ticks+
       '<circle cx="100" cy="100" r="99" fill="rgba(255,255,255,.28)" stroke="rgba(255,255,255,.95)" stroke-width="1.4"/><circle cx="100" cy="100" r="47" fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.95)" stroke-width="1"/>'+
       '<path id="dcDay" fill="none" stroke="url(#dcArc)" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>'+
@@ -6175,7 +6192,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       '<g id="dcHand"><circle cx="100" cy="30" r="4.6" fill="#1F8075" stroke="#fff" stroke-width="2"/><circle class="dc-grab" cx="100" cy="30" r="15" fill="transparent"/></g></svg>'+
       '<div class="dc-c"><span class="dc-clock num" id="dcClock">9:00</span><small class="dc-l"><span id="dcLbl">Next</span></small><b class="dc-n"><span id="dcName">Lunch</span></b><span class="dc-t num" id="dcTime">1:30</span></div>'+
       '<button type="button" class="dc-now" id="dcNow" hidden>↺ <span>Now</span></button>'+
-      '<button type="button" class="dc-bell" id="dcBell" aria-pressed="false" aria-label="Meal reminders"><span class="dc-bi" id="dcBellI" aria-hidden="true">🔕</span><span class="msg-sr" id="dcBellT">Remind me</span></button>'+
+      '<button type="button" class="dc-bell" id="dcBell" aria-pressed="false"><span class="dc-bi" id="dcBellI" aria-hidden="true">🔕</span><span class="msg-sr" id="dcBellT">Remind me</span></button>'+
       '<div class="dc-alert" id="dcAlert" role="status" aria-live="polite" hidden></div>';
     var hand=document.getElementById('dcHand'), hrH=document.getElementById('dcHr'), minH=document.getElementById('dcMin'), arc=document.getElementById('dcDay'), svg=el.querySelector('.dc-svg'), nowB=document.getElementById('dcNow');
     var rows=[].slice.call(document.querySelectorAll('.menu-card .rows > *')), cur=0, manual=false, back=null, anim=null, drag=false;
@@ -6539,7 +6556,7 @@ var D={
 'Female':['Իգական','Женщина','Mujer'],'Male':['Արական','Мужчина','Hombre'],'Age':['Տարիք','Возраст','Edad'],
 'Height (inches)':['Հասակ (դյույմ)','Рост (дюймы)','Altura (pulgadas)'],'Current weight (lbs)':['Ներկայիս քաշ (ֆունտ)','Текущий вес (фунты)','Peso actual (lb)'],'Target weight (lbs)':['Նպատակային քաշ (ֆունտ)','Желаемый вес (фунты)','Peso meta (lb)'],
 'Activity':['Ակտիվություն','Активность','Actividad'],'Mostly sitting':['Հիմնականում նստակյաց','В основном сидя','Mayormente sentado'],'Light, 1–3 workouts a week':['Թեթև՝ շաբաթը 1–3 մարզում','Лёгкая, 1–3 тренировки в неделю','Ligera, 1–3 entrenos por semana'],'Active, 3–5 workouts a week':['Ակտիվ՝ շաբաթը 3–5 մարզում','Активная, 3–5 тренировок в неделю','Activa, 3–5 entrenos por semana'],'Very active':['Շատ ակտիվ','Очень активная','Muy activa'],
-'Calculate':['Հաշվել','Рассчитать','Calcular'],'Your result':['Քո արդյունքը','Ваш результат','Tu resultado'],
+'Calculate':['Հաշվել','Рассчитать','Calcular'],'Check the fields marked in red: enter a number in the allowed range.':['Ստուգեք կարմիրով նշված դաշտերը՝ գրեք թիվ թույլատրելի սահմաններում։','Проверьте поля, отмеченные красным: введите число в допустимых пределах.','Revisa los campos marcados en rojo: escribe un número dentro del rango permitido.'],'Your result':['Քո արդյունքը','Ваш результат','Tu resultado'],
 "A gentle daily target for steady weight loss. Save it to my Apricota and we'll update it as you progress.":['Մեղմ օրական նպատակ՝ կայուն նիհարելու համար։ Պահպանիր այն my Apricota-ում, և մենք կթարմացնենք այն ըստ առաջընթացիդ։','Мягкая дневная цель для стабильного снижения веса. Сохраните её в my Apricota — мы будем обновлять её по мере прогресса.','Una meta diaria suave para bajar de peso de forma estable. Guárdala en my Apricota y la actualizamos según avances.'],
 'Save to my Apricota':['Պահպանել my Apricota-ում','Сохранить в my Apricota','Guardar en my Apricota'],
 'Packed to stay fresh':['Փաթեթավորված՝ թարմ մնալու համար','Упаковано, чтобы сохранить свежесть','Empacado para estar fresco'],
@@ -7343,7 +7360,7 @@ Object.assign(D,{
 "Hide password":["Թաքցնել գաղտնաբառը","Скрыть пароль","Ocultar contraseña"],
 "Current weight (kg)":["Ներկա քաշ (կգ)","Текущий вес (кг)","Peso actual (kg)"],
 "Height (cm)":["Հասակ (սմ)","Рост (см)","Altura (cm)"],
-"lbs · ft":["ֆունտ · ֆուտ","фунты · футы","lbs · ft"],
+"lbs · ft":["ֆունտ · ֆուտ","фунты · футы","lbs · ft"],"in · lb":["դյույմ · ֆունտ","дюйм · фунт","pulg · lb"],"lb · in":["ֆունտ · դյույմ","фунт · дюйм","lb · pulg"],"cm · kg":["սմ · կգ","см · кг","cm · kg"],"kg · cm":["կգ · սմ","кг · см","kg · cm"],
 "Less than 1 liter":["1 լիտրից պակաս","Меньше 1 литра","Menos de 1 litro"],
 "1–2 liters":["1–2 լիտր","1–2 литра","1–2 litros"],
 "2–3 liters":["2–3 լիտր","2–3 литра","2–3 litros"],
