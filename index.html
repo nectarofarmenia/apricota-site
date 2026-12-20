@@ -4046,7 +4046,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(ce&&Array.isArray(ce.days)&&ce.days.length){ ce.days.forEach(function(d){ on[d]=1; }); (ce.stop||[]).forEach(function(d){ st[d]=1; }); end=ce.end||ce.days[ce.days.length-1]; }
     /* all earlier programs from our Excel book (paid weeks), before the first Chef Apri day */
     if(c.hf&&c.hf.hist&&c.hf.hist.length&&!c.hf.fromCu){ var f0=Object.keys(on).concat(Object.keys(st)).sort()[0]||'9999', h0=c.hf.hist[0], d0=new Date(h0[0],h0[1]-1,1), d9=new Date(); d9.setDate(d9.getDate()+60);
-      for(var d=new Date(d0);d<=d9;d.setDate(d.getDate()+1)){ var kd=ymd(d); if(kd>=f0) break; if(hfPaidOn(c.hf,d)) pd[kd]=1; } if(!ce||!ce.days||!ce.days.length){ src='paid'; var ks=Object.keys(pd).sort(); end=ks[ks.length-1]||''; } }
+      for(var d=new Date(d0);d<=d9;d.setDate(d.getDate()+1)){ var kd=ymd(d); if(kd>=f0) break; if(ce&&Array.isArray(ce.wd)&&ce.wd.length&&ce.wd.indexOf(d.getDay())<0) continue; if(hfPaidOn(c.hf,d)) pd[kd]=1; } if(!ce||!ce.days||!ce.days.length){ src='paid'; var ks=Object.keys(pd).sort(); end=ks[ks.length-1]||''; } }
     var t00=ymd(axOff(0)), dv=Object.keys(on).filter(function(k){ return k<t00; }).length, wt=Object.keys(on).filter(function(k){ return k>=t00; }).length, pdn=Object.keys(pd).length;
     var keys=Object.keys(on).concat(Object.keys(pd)).sort(), sk=Object.keys(st).sort(), t0=ymd(axOff(0)), L=localStorage.getItem('myapri-lang')||'hy', loc={hy:'hy-AM',ru:'ru-RU',es:'es-ES'}[L]||'en-US';
     if(!keys.length&&!sk.length) return '<div class="cur-cal" role="region" aria-label="'+qzEsc(c.name)+'"><p class="tiny" style="margin:0">'+sp('No days in Chef Apri yet')+'</p></div>';
