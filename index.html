@@ -370,6 +370,10 @@ function cuWrite1(mut){return sb.from("purchases").select("data").eq("id","cudoc
 window.apriCuSet=function(n,patch){var e=cuFind(n);if(e){Object.keys(patch).forEach(function(k){e[k]=patch[k];});cuMemo={};}
   cuWrite(function(doc,now){var x=null;doc.list.forEach(function(c){if(c.n===n)x=c;});if(!x)return false;Object.keys(patch).forEach(function(k){x[k]=patch[k];});x.ed=now;});};
 window.apriCuArch=function(n,on){cuWrite(function(doc){var i=doc.arch.indexOf(n);if(on){if(i>=0||!doc.list.some(function(c){return c.n===n;}))return false;doc.arch.push(n);}else{if(i<0)return false;doc.arch.splice(i,1);}});};
+/* Resume a finished/stopped customer with a NEW program (Armen 2026-12-20: «վերականգնելուց հետո հարցնի որ օրվանից»): k food days from «start» are added, old days stay as history */
+window.apriCuRestore=function(n,start,k){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(start||""))||!(k>0))return;cuWrite(function(doc,now){var x=null;doc.list.forEach(function(c){if(c.n===n)x=c;});if(!x)return false;
+  var D={};(x.days||[]).forEach(function(d){D[d]=1;});for(var i=0;i<k&&i<120;i++)D[addD(start,i)]=1;x.days=Object.keys(D).sort();x.start=start;x.end=x.days[x.days.length-1];x.stop=(x.stop||[]).filter(function(d){return d<start;});x.ed=now;
+  var a=doc.arch.indexOf(n);if(a>=0)doc.arch.splice(a,1);});};
 window.apriCuPause=function(n,from,k){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(from||"")))return;cuWrite(function(doc,now){var x=null;doc.list.forEach(function(c){if(c.n===n)x=c;});if(!x)return false;
   x.days=cuDays(x);for(var i=0;i<k&&i<60;i++)stopOn(x,addD(from,i));x.ed=now;});};
 function cuLoad(){return sb.from("purchases").select("data").eq("id","cudoc_healthy").maybeSingle().then(function(r){if(!r.error)setCU(r.data&&r.data.data&&r.data.data.doc);});}
@@ -1374,6 +1378,8 @@ button.pb-r{width:100%;font:inherit;text-align:left;color:inherit}
 .cl-cnt{display:inline-block;min-width:22px;padding:1px 7px;margin-left:4px;border-radius:999px;background:#E3F3F0;color:#1F6F66;font-size:12px}.on .cl-cnt{background:rgba(255,255,255,.25);color:#fff}
 .cur-add{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:10px;background:#F4FBF9!important;border:1px dashed rgba(46,158,145,.5)}.cur-add b{color:#1F6F66}.cur-add input{flex:1 1 260px;min-height:42px!important;border-radius:999px!important}
 .cur-stop{gap:8px}.cur-stop>b{color:#B4532A}
+.cur-nm{border:0;background:none;padding:4px 2px;font:inherit;font-weight:700;color:#1F2A26;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.cur-nm:focus-visible{outline:3px solid #1F6F5C;outline-offset:2px;border-radius:6px}
+.cur-rs{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-top:12px;padding:14px;border:1.5px solid #CFE3DA;border-radius:14px;background:#F6FBF8}.cur-rs>b{flex-basis:100%;color:#1F6F5C}.cur-rs small{flex-basis:100%;margin-top:-6px}.cur-rs label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:#3F4B46}.cur-rs input{min-height:44px;border:1.5px solid #D9E2DE;border-radius:10px;padding:0 10px;font:inherit;background:#fff}.cur-rs input[type=number]{width:96px}.cur-rs-b{display:flex;gap:8px}.cur-stopcal{margin-top:12px}.cur-stopcal>b{display:block;margin-bottom:6px}
 .cur-cal-t{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-left:6px;border-radius:10px;border:1.5px solid #D9E2DE;background:#fff;color:#1F6F5C;cursor:pointer;vertical-align:middle}.cur-cal-t svg{transition:transform .15s}.cur-cal-t.on svg{transform:rotate(180deg)}.cur-cal-t:focus-visible{outline:3px solid #1F6F5C;outline-offset:2px}
 .cur-cal{margin:-4px 0 10px;padding:14px 16px;border:1px solid #E3EAE6;border-radius:14px;background:#FBFCFB}.cc-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#3F4B46;margin-bottom:10px;align-items:center}.cc-leg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}.cc-on{background:#2F7A55}.cc-st{background:#fff;border:2px solid #C2410C}.cc-end{background:#fff;border:2px solid #B8862B}
 .cc-ms{display:flex;flex-wrap:wrap;gap:22px}.cc-m>b{display:block;font-size:14px;margin-bottom:6px;text-transform:capitalize}.cc-g{display:grid;grid-template-columns:repeat(7,32px);gap:3px}.cc-g i{height:30px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12.5px;border-radius:8px;font-variant-numeric:tabular-nums}.cc-wd{color:#5E6762;font-size:11px!important}.cc-d{color:#3F4B46}.cc-d.on{background:#2F7A55;color:#fff;font-weight:700}.cc-d.st{background:#fff;color:#C2410C;border:2px solid #C2410C;text-decoration:line-through}.cc-d.end{box-shadow:inset 0 0 0 2px #B8862B}.cc-d.on.end{box-shadow:inset 0 0 0 2px #F3D38A}.cc-d.tod{outline:2px solid #1D2A24;outline-offset:1px}.cc-d.past:not(.on):not(.st){color:#5E6762}.cc-d.past.on{background:#4F8A6E}
@@ -3492,7 +3498,10 @@ document.documentElement.classList.remove('hero-wait');
       h+='<form class="ax-card cur-add" id="axCurAdd"><b>+ <span>Add a current customer</span></b><input id="curC" list="curCL" placeholder="Name or phone" autocomplete="off" required><datalist id="curCL">'+L.filter(function(c){ return !avIsCur(c); }).sort(function(a,b){ return (b.last||0)-(a.last||0); }).map(function(c){ return '<option value="'+qzEsc(c.name+' · '+(c.phone||''))+'">'; }).join('')+'</datalist><button class="ax-btn" style="min-height:42px">Add</button></form>';
       h+='<div class="chef-exp"><span>🔗 <b>Chef Apri</b> · <span>Send the current customers (size, people, end dates) to the kitchen app.</span></span><button type="button" class="ax-btn" data-chef-copy style="min-height:40px">Copy for Chef Apri</button><textarea id="chefTx" hidden rows="3" readonly></textarea></div>';
       h+='<p class="tiny" style="margin:0;font-size:13px">⠿ <span>Drag the rows to set the order. Deliveries will follow this order.</span></p>';
-      if(stopped.length) h+='<div class="ax-card cur-stop"><b>⏸ <span>Stopped</span> <span class="num">('+stopped.length+')</span></b><div class="ne-chips">'+stopped.map(function(c){ return '<span class="ne-chip">'+qzEsc(c.name)+' <button type="button" class="cur-btn go" data-cur-reset="'+qzEsc(c.id)+'">▶ <span>Resume</span></button></span>'; }).join('')+'</div></div>'; }
+      if(stopped.length) h+='<div class="ax-card cur-stop"><b>⏸ <span>Stopped</span> <span class="num">('+stopped.length+')</span></b><div class="ne-chips">'+stopped.map(function(c){ var open=ADX.cal&&ADX.cal[c.id];
+          return '<span class="ne-chip"><button type="button" class="cur-nm" data-ax-cust="'+qzEsc(c.id)+'">'+qzEsc(c.name)+'</button> <button type="button" class="cur-btn go" data-cur-rs="'+qzEsc(c.id)+'" aria-expanded="'+(ADX.rs===c.id)+'">▶ <span>Resume</span></button><span role="button" tabindex="0" class="cur-cal-t'+(open?' on':'')+'" data-cur-cal="'+qzEsc(c.id)+'" aria-expanded="'+!!open+'" aria-label="'+qzEsc(c.name)+' · calendar" title="Calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></span>'; }).join('')+'</div>'
+          +stopped.filter(function(c){ return ADX.rs===c.id; }).map(curRsForm).join('')
+          +stopped.filter(function(c){ return ADX.cal&&ADX.cal[c.id]; }).map(function(c){ return '<div class="cur-stopcal"><b>'+qzEsc(c.name)+'</b>'+curCalHTML(c)+'</div>'; }).join('')+'</div>'; }
     if(sel) h+='<div class="ax-ov" data-ax-ovl><div class="ax-modal" role="dialog" aria-modal="true" aria-label="'+qzEsc(sel.name)+'">'+(ADX.qed?axQForm(sel):ADX.inv?axInvite(sel):axDetail(sel))+'</div></div>';
     var ini=function(n){ return String(n||'?').trim().split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join(''); };
     h+=R.length?'<div class="pb cl"><div class="pb-h cl-g"><span data-ax-sort="name">Customer'+arr('name')+'</span><span data-ax-sort="last">Last order'+arr('last')+'</span><span class="num" data-ax-sort="weeks">Weeks'+arr('weeks')+'</span><span class="num" data-ax-sort="top">Total paid'+arr('top')+'</span><span>Status</span></div>'+R.slice(0,300).map(function(c,k){
@@ -4002,9 +4011,16 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(b.dataset.zall){ var C=axZipCounts(); Object.keys(S).forEach(function(z){ delete S[z]; }); Object.keys(ZIPC).forEach(function(z){ if(b.dataset.zall==='all'||(b.dataset.zall==='sug'&&(C[z]||0)>=2)) S[z]=1; }); ADX.zdirty=1; axZipPaint(); return; }
     if(b.id==='zSave'){ axSet('myapri-zips',Object.keys(S).sort()); ADX.zsug=false; ADX.zdirty=0; axToast('Saved'); axRender(); } });
   /* Customer calendar under the row (Armen 2026-12-20): food days, stop days, last day — from Chef Apri (same customer by name, linked name or phone); else the paid days */
-  function curCalHTML(c){ var ce=(typeof cuOf==='function')?cuOf(c):null;
+  function curCe(c){ var ce=(typeof cuOf==='function')?cuOf(c):null;
     if(!ce&&typeof CU!=='undefined'&&CU&&CU.list){ for(var j=0;j<CU.list.length;j++){ var e=CU.list[j]; if(e&&e.aka&&e.aka.indexOf(c.name)>=0){ ce=e; break; } } }
-    if(!ce&&typeof cuByPh==='function') ce=cuByPh(c.phone||(c.hf&&c.hf.phone));
+    if(!ce&&typeof cuByPh==='function') ce=cuByPh(c.phone||(c.hf&&c.hf.phone)); return ce; }
+  /* «Resume» asks from which day and how many food days (default: the last program's length) */
+  function curRsForm(c){ var ce=curCe(c), n=(ce&&ce.days&&ce.days.length)||14, t1=new Date(axOff(1)), d=t1.getFullYear()+'-'+String(t1.getMonth()+1).padStart(2,'0')+'-'+String(t1.getDate()).padStart(2,'0');
+    return '<div class="cur-rs" role="group" aria-label="'+qzEsc(c.name)+'"><b>▶ '+qzEsc(c.name)+' · <span>New program</span></b>'
+      +(ce&&ce.end?'<small class="tiny"><span>Last program ended</span> <b class="num">'+qzEsc(ce.end)+'</b></small>':'')
+      +'<label><span>From which day</span><input type="date" id="curRsD" value="'+d+'"></label><label><span>Food days</span><input type="number" id="curRsN" min="1" max="90" value="'+n+'" inputmode="numeric"></label>'
+      +'<div class="cur-rs-b"><button type="button" class="ax-btn" data-cur-rsok="'+qzEsc(c.id)+'">'+sp('Resume')+'</button><button type="button" class="cur-btn" data-cur-rsx>'+sp('Cancel')+'</button></div></div>'; }
+  function curCalHTML(c){ var ce=curCe(c);
     var ymd=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
     var on={}, st={}, end='', src='chef';
     if(ce&&Array.isArray(ce.days)&&ce.days.length){ ce.days.forEach(function(d){ on[d]=1; }); (ce.stop||[]).forEach(function(d){ st[d]=1; }); end=ce.end||ce.days[ce.days.length-1]; }
@@ -4057,6 +4073,13 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if((b=e.target.closest('[data-sz]'))){ var pr=b.dataset.sz.split('|'), SZ=axLS('myapri-size',{}); SZ[pr[0]]=pr[1]; axSet('myapri-size',SZ); if(window.apriCuSet){ var cz=axCust().filter(function(c){ return c.id===pr[0]; })[0]; if(cz) apriCuSet(cz.name,{size:pr[1]}); } axRender(); return; }
     if((b=e.target.closest('[data-chef-copy]'))){ var txt=chefExport(); var done=function(){ axToast('Copied'); }; try{ navigator.clipboard.writeText(txt).then(done,function(){ chefShowTx(txt); }); }catch(x){ chefShowTx(txt); } return; }
     if((b=e.target.closest('[data-ppl]'))){ var PP=axPpl(), id=b.dataset.ppl, c0=axCust().filter(function(c){ return c.id===id; })[0]; PP[id]=(c0&&c0.two)?1:2; axSet('myapri-ppl',PP); if(window.apriCuSet&&c0) apriCuSet(c0.name,{ppl:PP[id]}); axToast('Saved'); axRender(); return; }
+    if((b=e.target.closest('[data-cur-rs]'))){ ADX.rs=ADX.rs===b.dataset.curRs?null:b.dataset.curRs; axRender(); setTimeout(function(){ var i=document.getElementById('curRsD'); if(i) i.focus(); },60); return; }
+    if((b=e.target.closest('[data-cur-rsx]'))){ ADX.rs=null; axRender(); return; }
+    if((b=e.target.closest('[data-cur-rsok]'))){ var id2=b.dataset.curRsok, c2=axCust().filter(function(c){ return c.id===id2; })[0], dS=(document.getElementById('curRsD')||{}).value, nS=+((document.getElementById('curRsN')||{}).value);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(dS||'')||!(nS>0)){ axToast('Choose the day and the number of days'); return; }
+      var OV2=axLS('myapri-curov',{}); delete OV2[id2]; if(c2&&!avIsCurAuto(c2)) OV2[id2]='on'; axSet('myapri-curov',OV2);
+      var ce2=c2&&curCe(c2); if(ce2&&window.apriCuRestore) apriCuRestore(ce2.n,dS,Math.min(90,nS)); else if(window.apriCuArch&&c2) apriCuArch(c2.name,false);
+      ADX.rs=null; axToast('Saved'); axRender(); return; }
     if((b=e.target.closest('[data-cur-cal]'))){ e.preventDefault(); e.stopPropagation(); ADX.cal=ADX.cal||{}; var cid=b.dataset.curCal; if(ADX.cal[cid]) delete ADX.cal[cid]; else ADX.cal[cid]=1; axRender(); setTimeout(function(){ var nb=document.querySelector('[data-cur-cal="'+cid+'"]'); if(nb) nb.focus(); },60); return; }
     if((b=e.target.closest('[data-cur-off]'))){ var OV=axLS('myapri-curov',{}); OV[b.dataset.curOff]='off'; axSet('myapri-curov',OV); if(window.apriCuArch){ var co=axCust().filter(function(c){ return c.id===b.dataset.curOff; })[0]; if(co) apriCuArch(co.name,true); } axToast('Saved'); axRender(); return; }
     if((b=e.target.closest('[data-cur-reset]'))){ var OV=axLS('myapri-curov',{}), id=b.dataset.curReset, c0=axCust().filter(function(c){ return c.id===id; })[0]; delete OV[id]; if(window.apriCuArch&&c0) apriCuArch(c0.name,false); if(c0&&!avIsCurAuto(c0)) OV[id]='on'; axSet('myapri-curov',OV); axToast('Saved'); axRender(); return; }
@@ -6910,6 +6933,9 @@ Object.assign(D,{
 "My orders":["Իմ պատվերները", "Мои заказы", "Mis pedidos"],
 "Total paid":["Ընդհանուր վճարված", "Всего оплачено", "Total pagado"],
 "Food days":["Սննդի օրեր", "Дни питания", "Días de comida"],
+"New program":["Նոր ծրագիր", "Новая программа", "Nuevo programa"],
+"Last program ended":["Նախորդ ծրագիրն ավարտվել է", "Прошлая программа закончилась", "El último programa terminó"],
+"From which day":["Որ օրվանից", "С какого дня", "Desde qué día"],
 "Stop days":["Դադարի օրեր", "Дни паузы", "Días de pausa"],
 "Last day":["Վերջին օր", "Последний день", "Último día"],
 "from payments":["ըստ վճարումների", "по оплатам", "según los pagos"],
