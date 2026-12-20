@@ -293,7 +293,7 @@ function warn(t){var b=document.getElementById("apriWarn");if(!b){b=document.cre
 /* 5. one Customers list for everybody: purchases row cudoc_healthy (Chef Apri's list) is the truth for size, people,
    food days, stops and archive. The admin reads it live and writes its changes straight into it, so Chef Apri, the
    managers and the drivers see the same thing. */
-var CU=null,cuMemo={};
+var CU=null,cuMemo={};try{CU=JSON.parse(localStorage.getItem("apri-cu-cache")||"null");}catch(e){CU=null;}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function today(){return iso(new Date());}
 function addD(s,n){var d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d);}
@@ -304,7 +304,7 @@ function cuDays(c){var st={},set={};(c.stop||[]).forEach(function(x){st[x]=1;});
 function stopOn(c,d){var st=(c.stop||[]).slice(),days=(c.days||[]).slice().sort();if(st.indexOf(d)>=0||days.indexOf(d)<0)return;
   days.splice(days.indexOf(d),1);var x=addD(days.length&&days[days.length-1]>d?days[days.length-1]:d,1);while(st.indexOf(x)>=0||x===d)x=addD(x,1);
   days.push(x);st.push(d);days.sort();st.sort();c.days=days;c.stop=st;c.end=days[days.length-1]||c.end;}
-function setCU(doc){CU=doc||null;cuMemo={};newestMemo=null;newestPhMemo=null;}
+function setCU(doc){CU=doc||null;try{if(CU)setI.call(localStorage,"apri-cu-cache",JSON.stringify(CU));}catch(e){}cuMemo={};newestMemo=null;newestPhMemo=null;}
 function cuFind(n){if(!CU||!n)return null;var L=CU.list||[];for(var i=0;i<L.length;i++)if(L[i].n===n)return L[i];return null;}
 /* for the admin food table: people fed on a day, and who ate in a month (finished customers count too) */
 window.apriCuDay=function(d){if(!CU)return null;var n=0;(CU.list||[]).forEach(function(e){if(cuSet(e.n)[d])n+=(+e.ppl||1);});return n;};
@@ -428,7 +428,7 @@ var liveOn=false;
 function live(){if(liveOn)return;liveOn=true;sb.channel("apri-kv").on("postgres_changes",{event:"*",schema:"public",table:"apri_kv"},function(p){var r=p.new&&p.new.key?p.new:null;
   if(r){var cur=null;try{cur=LS.getItem(r.key);}catch(e){}if(cur!==JSON.stringify(r.value)){put(r.key,r.value);if(r.key==="myapri-charges")load(false);else rerender();}}
   else if(p.old&&p.old.key){put(p.old.key,null);rerender();}}).on("postgres_changes",{event:"*",schema:"public",table:"purchases",filter:"id=eq.cudoc_healthy"},function(p){if(p.new&&p.new.data){setCU(p.new.data.doc);rerender();}}).subscribe();}
-function signOut(){if(!confirm("Դուրս գա՞լ ադմինից"))return;sb.auth.signOut().then(function(){try{Object.keys(LS).forEach(function(k){if(k.indexOf("myapri-")===0||k==="apri-hf-cache")rmI.call(LS,k);});SS.clear();}catch(e){}location.replace("/admin");});}
+function signOut(){if(!confirm("Դուրս գա՞լ ադմինից"))return;sb.auth.signOut().then(function(){try{Object.keys(LS).forEach(function(k){if(k.indexOf("myapri-")===0||k==="apri-hf-cache"||k==="apri-cu-cache")rmI.call(LS,k);});SS.clear();}catch(e){}location.replace("/admin");});}
 function start(){var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
   if(!window.supabase){warn("Supabase-ը չբեռնվեց");return;}
   /* admin sign-in lasts only while this tab/browser session is open (Armen 2026-12-09: the admin must always ask for the password); old remembered sign-ins are dropped */try{localStorage.removeItem("apri-admin-auth");}catch(e){}sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:"apri-admin-auth",storage:window.sessionStorage}});window.apriSb=sb;
@@ -4039,7 +4039,8 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       +(ce&&ce.end?'<small class="tiny"><span>Last program ended</span> <b class="num">'+qzEsc(ce.end)+'</b></small>':'')
       +'<label><span>From which day</span><input type="date" id="curRsD" value="'+d+'"></label><label><span>Food days</span><input type="number" id="curRsN" min="1" max="90" value="'+n+'" inputmode="numeric"></label>'
       +'<div class="cur-rs-b"><button type="button" class="ax-btn" data-cur-rsok="'+qzEsc(c.id)+'">'+sp('Resume')+'</button><button type="button" class="cur-btn" data-cur-rsx>'+sp('Cancel')+'</button></div></div>'; }
-  function curCalHTML(c){ var ce=curCe(c);
+  function curCalHTML(c){ if((typeof CU==='undefined'||!CU)&&typeof cuLoad==='function'&&!window.__cuTry){ window.__cuTry=1; try{ cuLoad().then(function(){ window.__cuTry=0; if(CU) axRender(); }); }catch(x){} }
+    var ce=curCe(c);
     var ymd=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
     var on={}, st={}, end='', src='chef';
     var pd={};
