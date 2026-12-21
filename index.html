@@ -1063,6 +1063,8 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ne-by{display:flex;flex-direction:column;gap:8px;margin-top:6px}.ne-cu{display:grid;grid-template-columns:minmax(140px,1fr) 3fr;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#FBF7F2}.ne-cu>b{font-size:15px}
 @media (max-width:600px){.ne-cu{grid-template-columns:1fr}}
 .rt-d{display:flex;align-items:center;gap:12px;min-width:220px}.rt-d img,.rt-d i{flex:none;width:56px;height:56px;border-radius:14px;object-fit:cover;background:#F3EDE5;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.owith{margin-top:14px;display:flex;flex-direction:column;gap:10px}.owith h3{margin:0;font-size:17px}.ow-p{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0}.ow-p legend{font-weight:800;padding:0 6px}
+.fam-pend{display:flex;flex-direction:column;gap:8px;margin:10px 0}.fam-pend button{justify-content:flex-start;text-align:left}
 .au-open{cursor:pointer}.au-open:hover{box-shadow:inset 0 0 0 1.5px #1F8075}.au-open:focus-visible{outline:3px solid #1F8075;outline-offset:2px}.au-nm{padding:0;text-align:left;color:var(--ink)}.au-nm b{text-decoration:underline;text-underline-offset:3px}
 .au-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}.au-r{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px #EDE6DC}
 .au-r small{display:block;color:#4F5D59;font-size:12.5px}.au-m{font-size:12.5px;color:#4F5D59}.au-tags{display:flex;flex-wrap:wrap;gap:4px}.au-tags .tg{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:#F3EDE5;color:#4F5D59}.au-tags .tg.ok{background:#E3F3EF;color:#17675E}
@@ -2519,6 +2521,7 @@ document.documentElement.classList.remove('hero-wait');
           <label class="f">Phone<input id="oPhone" placeholder="(555) 000-0000" inputmode="tel"></label>
           <label class="f full">Note for the driver<input id="oNote" placeholder="Leave at the door, ring once"></label>
         </div>
+        <div id="oWith" class="owith" hidden></div>
         <p class="qerr" id="oDelErr" role="alert" hidden>Please fill in the street address, city, ZIP code and phone</p>
         <p class="qerr" id="oZipErr" role="alert" hidden><span>We don’t deliver to this ZIP code yet. Call us at</span> <a href="tel:+15155225555">(515) 522-5555</a> <span>and we’ll see what we can do.</span></p>
         <div class="note-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>Fresh meals delivered every day, 3–10 pm</div>
@@ -2886,8 +2889,25 @@ document.documentElement.classList.remove('hero-wait');
     S.people=Math.max(1,Math.min(10,n));
     $$('.pN').forEach(function(e){ e.textContent=S.people; });
     $$('.gmsg').forEach(function(e){ e.textContent = S.people>1 ? 'Group price per person at one address: 2 weeks $650 · 4 weeks $1,200' : 'Choose 2 or more people to see the group price'; });
-    renderProgCards(); renderOrder();
+    renderProgCards(); renderOrder(); try{ withRender(); }catch(x){}
   }
+  /* Armen 2026-12-21: an order for 2+ people names the other people (relation, name, phone). Payment is accepted either way;
+     each one is then a customer of their own in the admin / Chef Apri, paid by this order, and is linked to their own
+     my Apricota page when they sign up with that phone. */
+  function withRender(){ var box=document.getElementById('oWith'); if(!box) return; var n=S.people-1; if(n<1){ box.hidden=true; box.innerHTML=''; return; }
+    var W=S.with=S.with||[]; while(W.length<n) W.push({rel:4,first:'',last:'',phone:''}); W.length=n;
+    var R=[T0('Mother'),T0('Father'),T0('Son'),T0('Daughter'),T0('Spouse'),T0('Other')], e=function(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+    box.hidden=false; box.innerHTML='<h3>'+e(T0('Who else is this order for?'))+'</h3><p class="tiny" style="margin:0 0 6px;font-size:13.5px">'+e(T0('If your family member is not registered with us yet, they will be linked automatically when they sign up with the first name, last name and phone you enter here.'))+'</p>'+
+      W.map(function(w,i){ var id='ow'+i; return '<fieldset class="ow-p"><legend>'+e(T0('Person'))+' '+(i+2)+'</legend><div class="form2">'+
+        '<label class="f">'+e(T0('Who is this'))+'<select data-ow="'+i+'" data-k="rel">'+R.map(function(r,j){ return '<option value="'+j+'"'+(+w.rel===j?' selected':'')+'>'+e(r)+'</option>'; }).join('')+'</select></label>'+
+        '<label class="f">'+e(T0('First name'))+'<input data-ow="'+i+'" data-k="first" id="'+id+'f" autocomplete="off" value="'+e(w.first)+'"></label>'+
+        '<label class="f">'+e(T0('Last name'))+'<input data-ow="'+i+'" data-k="last" autocomplete="off" value="'+e(w.last)+'"></label>'+
+        '<label class="f">'+e(T0('Phone'))+'<input data-ow="'+i+'" data-k="phone" id="'+id+'p" inputmode="tel" placeholder="(555) 000-0000" autocomplete="off" value="'+e(w.phone)+'"></label></div></fieldset>'; }).join('')+
+      '<p class="qerr" id="oWithErr" role="alert" hidden>'+e(T0("Please enter the first name and a 10-digit phone for each person"))+'</p>'; }
+  document.addEventListener('input',function(e){ var t=e.target; if(!t.dataset||t.dataset.ow==null) return; var W=S.with||[], w=W[+t.dataset.ow]; if(w) w[t.dataset.k]=t.value; var er=document.getElementById('oWithErr'); if(er) er.hidden=true; });
+  document.addEventListener('change',function(e){ var t=e.target; if(!t.dataset||t.dataset.ow==null) return; var w=(S.with||[])[+t.dataset.ow]; if(w) w[t.dataset.k]=t.value; });
+  function withList(){ if(S.people<2) return null; var R=['Mother','Father','Son','Daughter','Spouse','Other']; return (S.with||[]).slice(0,S.people-1).map(function(w){ return {rel:R[+w.rel]||'Other',first:String(w.first||'').trim(),last:String(w.last||'').trim(),phone:String(w.phone||'').trim()}; }); }
+  function withOk(){ var L=withList(); if(!L) return true; for(var i=0;i<L.length;i++){ if(!L[i].first||String(L[i].phone).replace(/\D/g,'').length<10){ var er=document.getElementById('oWithErr'); if(er) er.hidden=false; var f=document.getElementById('ow'+i+(L[i].first?'p':'f')); if(f){ f.scrollIntoView({behavior:'smooth',block:'center'}); f.focus({preventScroll:true}); } return false; } } return true; }
   document.addEventListener('click',function(e){ var b=e.target.closest('.pm'); if(b){ setPeople(S.people+(+b.dataset.p)); } });
 
   function show(){
@@ -3328,7 +3348,10 @@ document.documentElement.classList.remove('hero-wait');
     admOrders().forEach(function(o){ var st=o.start?axDate(o.start):null, day=st?Math.round((now-st)/864e5)+1:0, days=o.days||28, ppl=+((String(o.prog).match(/× (\d+)/)||[0,1])[1]);
       var status = o.status==='declined'?'declined' : !o.paid?'unpaid' : o.status==='proposed'?'proposed' : o.status!=='confirmed'?'waiting' : day<1?'upcoming' : day>days?'done' : (days-day<=3?'ending':'active');
       var mine=!o.demo, R=mine&&typeof myReal==='function'?myReal():null;
-      L.push({id:String(o.id),order:o,name:o.name,city:o.city||(mine?QZ.city:'')||'',phone:o.phone||(mine?QZ.phone:'')||'',prog:o.prog,people:ppl,days:days,day:day,start:o.start||'',req:o.req,status:status,size:'M',excl:[],flags:[],total:axNum(o.total),pay:o.pay||'card',paid:!!o.paid,from:o.from,ref:o.ref,demo:!!o.demo,real:mine,R:R,at:o.at||axIso(new Date(+o.id||Date.now()))}); });
+      var WL=Array.isArray(o.with)?o.with.filter(function(w){ return w&&(w.first||w.phone); }):[], ppl0=WL.length?Math.max(1,ppl-WL.length):ppl;
+      L.push({id:String(o.id),order:o,name:o.name,city:o.city||(mine?QZ.city:'')||'',phone:o.phone||(mine?QZ.phone:'')||'',prog:o.prog,people:ppl0,days:days,day:day,start:o.start||'',req:o.req,status:status,size:'M',excl:[],flags:[],total:axNum(o.total),pay:o.pay||'card',paid:!!o.paid,from:o.from,ref:o.ref,demo:!!o.demo,real:mine,R:R,at:o.at||axIso(new Date(+o.id||Date.now()))});
+      /* Armen 2026-12-21: the other people of a group order are customers of their own, paid by this order */
+      WL.forEach(function(w,i){ L.push({id:String(o.id)+'w'+i,order:o,with:w,viaName:o.name,viaNo:o.no,name:((w.first||'')+' '+(w.last||'')).trim()||w.phone,city:o.city||'',phone:w.phone||'',prog:o.prog,people:1,days:days,day:day,start:o.start||'',req:o.req,status:status,size:'M',excl:[],flags:[],total:0,pay:o.pay||'card',paid:!!o.paid,from:o.from,ref:o.ref,demo:!!o.demo,real:mine,R:null,at:o.at||axIso(new Date(+o.id||Date.now()))}); }); });
     /* the owner's own test orders never count */
     L=L.filter(function(c){ return !(c.order&&axIsTest(c.name)); });
     /* people per customer set by the admin (e.g. a pair that now orders for one) */
@@ -3342,7 +3365,7 @@ document.documentElement.classList.remove('hero-wait');
       /* the name Chef Apri knows this customer by (linked by phone), not the old payment book's: the book called Tatev "Tatevik" and Chef Apri then showed a second, address-less "Tatevik" (2026-12-10) */
       /* linked by Chef Apri link, alias (aka), the same phone, then name — window.apriCuEntry (CU and cuOf live inside the boot script, 2026-12-20) */
       var ce=window.apriCuEntry?apriCuEntry(c):null;
-      return {n:(ce&&ce.n)||c.name,size:c.sizeSet?c.size:'M',ppl:c.two?2:1,end:days.length?days[days.length-1]:'',days:days}; });
+      return {n:(ce&&ce.n)||c.name,ph:c.phone||'',size:c.sizeSet?c.size:'M',ppl:c.two?2:1,end:days.length?days[days.length-1]:'',days:days}; });
     return JSON.stringify({apri:'customers',at:new Date().toISOString(),list:out}); }
   function chefShowTx(t){ var b=document.getElementById('chefTx'); if(b){ b.hidden=false; b.value=t; b.select(); } }
   function axIsTest(n){ return /^(armen sargsyan|արմեն սարգսյան)$/i.test(String(n||'').trim()); }
@@ -4460,6 +4483,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   /* apartment / unit is its own field (Armen 2026-12-13); orders keep one address line for the kitchen and drivers */
   function aptJoin(st,ap){ st=String(st||'').trim(); ap=String(ap||'').trim(); if(!ap) return st; if(/^\d/.test(ap)) ap='Apt '+ap; return st&&st.toLowerCase().indexOf(ap.toLowerCase())<0?st+', '+ap:(st||ap); }
   function mkOrder(zl,_id){ var p=PLANS[S.len]||PLANS[0]; return {id:_id,for:(window.APRI_FOR||null),no:'APR-'+String(_id).slice(-6),name:((QZ.first||'')+' '+(QZ.last||'')).trim()||'Customer',prog:TYPES[S.type]+' · '+p.label+(S.people>1?' × '+S.people:''),days:p.days,total:$('#sumTotal').textContent,req:QZ.startd||'',status:'pending',start:'',city:$('#oCity').value.trim()||QZ.city||'',phone:$('#oPhone').value.trim()||QZ.phone||'',street:aptJoin($('#oAddr').value.trim()||QZ.street||'',$('#oApt').value.trim()||($('#oAddr').value.trim()?'':QZ.apt)||''),apt:$('#oApt').value.trim()||QZ.apt||'',zip:$('#oZip').value.trim()||QZ.zip||'',code:$('#oCode').value.trim(),note:$('#oNote').value.trim(),at:axIso(new Date()),pay:zl?'zelle':'card',paid:false,from:zl?$('#zFrom').value.trim():'',ref:zl?$('#zRef').value.trim():'',len:S.len,type:S.type,typeName:TYPES[S.type],people:S.people,sms:!!(QZ.smsok||(typeof MB!=='undefined'&&MB&&MB.sms&&MB.sms.on)),lang:String(document.documentElement.lang||'en').slice(0,2)}; }
+  var mkOrder0=mkOrder; mkOrder=function(zl,_id){ var o=mkOrder0(zl,_id), W=withList(); if(W&&W.length) o.with=W; return o; };
   function payGate(){ if(!QZ.sent&&!A.qOk&&A.qv&&A.qv.length){ var e=document.getElementById('oQErr'); if(e) e.hidden=false; document.getElementById('oQ').scrollIntoView({behavior:'smooth',block:'center'}); return false; } return true; }
   var PM='card';
   function payLabel(){ var pb=$('#placeBtn'); if(pb.disabled) return; pb.innerHTML='<span>'+(PM==='zelle'?'I sent the Zelle payment':'Pay')+'</span>&nbsp;·&nbsp;<span class="num" id="payAmt">'+$('#sumTotal').textContent+'</span>'+(PM!=='zelle'&&window.APRI_CREDIT?'<small id="payCr" style="flex-basis:100%;font-size:13px;font-weight:700"><span>'+T0('credit card')+'</span> <span class="num" id="payCrA">'+window.APRI_CREDIT+'</span></small>':''); var z=$('#zAmt'); if(z) z.textContent=$('#sumTotal').textContent; }
@@ -4473,6 +4497,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   $('#placeBtn').onclick=function(){ if(!payGate()) return;
     var dMiss=['oAddr','oCity','oZip','oPhone'].filter(function(id){ return !$('#'+id).value.trim(); });
     if(dMiss.length){ $('#oDelErr').hidden=false; $('#'+dMiss[0]).scrollIntoView({behavior:'smooth',block:'center'}); $('#'+dMiss[0]).focus({preventScroll:true}); return; }
+    if(!withOk()) return;
     var zArea=apZips(), zIn=$('#oZip').value.replace(/\D/g,'').slice(0,5);
     if(zArea.length&&zArea.indexOf(zIn)<0){ $('#oZipErr').hidden=false; $('#oZip').scrollIntoView({behavior:'smooth',block:'center'}); $('#oZip').focus({preventScroll:true}); return; }
     if(PM==='zelle'){ if(!$('#zFrom').value.trim()){ $('#zErr').hidden=false; $('#pmZelle').scrollIntoView({behavior:'smooth',block:'center'}); $('#zFrom').focus(); return; } payDone('zelle'); return; }
@@ -6014,7 +6039,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     return n; }
   /* no name yet: ask for it instead of showing the e-mail (Armen 2026-12-12) */
   function nameFix(){ var n=myNameNow(), el=document.getElementById('aName'); if(!el) return; if(!n&&!nameFix.fresh){ nameFix.fresh=1; try{ mbClient(function(sb){ sb.auth.getUser().then(function(r){ if(r&&r.data&&r.data.user){ MB.user=r.data.user; nameFix(); } }); }); }catch(x){} } if(!n){ var ask=T0('Add your name'); if(el.textContent!==ask) el.textContent=ask; el.dataset.noname='1'; return; } delete el.dataset.noname; if(el.textContent!==n) el.textContent=n; }
-  function T0(k){ try{ var l=localStorage.getItem('myapri-lang')||'en'; var v=D[k]; return (v&&{hy:v[0],ru:v[1],es:v[2]}[l])||k; }catch(e){ return k; } }
+  function T0(k){ try{ var l=localStorage.getItem('myapri-lang')||'en'; var v=D[k]; return (v&&{hy:v[0],ru:v[1],es:v[2]}[l])||k; }catch(e){ return k; } } window.apriT0=T0;
   document.addEventListener('click',function(e){ var el=e.target.closest&&e.target.closest('#aName[data-noname]'); if(!el||!MB.user) return; e.preventDefault(); e.stopPropagation(); var v=prompt(T0('Your first and last name'),''); v=String(v||'').trim().replace(/\s+/g,' ').slice(0,60); if(!v) return; try{ var ac=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; ac.name=v; localStorage.setItem('myapri-acct',JSON.stringify(ac)); }catch(x){} try{ mbClient(function(sb){ sb.auth.updateUser({data:{name:v}}).then(function(){}); }); }catch(x){} nameFix(); try{ mbSave(); }catch(x){} },true);
   setInterval(nameFix,800);
   /* personal details: short form used after sign-up («Only orders») and in «My details» (Armen 2026-12-12) */
@@ -6425,6 +6450,13 @@ var D={
 "Who is the plan for?":["Ո՞ւմ համար է ծրագիրը", "Для кого план?", "¿Para quién es el plan?"],
 "Me":["Ինձ համար", "Для меня", "Para mí"],
 "Or for a family member":["Կամ ընտանիքի անդամի համար", "Или для члена семьи", "O para un familiar"],
+"Who else is this order for?":["Ում համար է նաև այս պատվերը", "Для кого ещё этот заказ?", "¿Para quién más es este pedido?"],
+"If your family member is not registered with us yet, they will be linked automatically when they sign up with the first name, last name and phone you enter here.":["Եթե ձեր ընտանիքի անդամը դեռ գրանցված չէ մեզ մոտ, նա կնույնականացվի ավտոմատ, երբ գրանցվի այստեղ ձեր նշած անուն-ազգանունով և հեռախոսահամարով։", "Если член вашей семьи ещё не зарегистрирован у нас, он будет привязан автоматически, когда зарегистрируется с указанными здесь именем, фамилией и телефоном.", "Si su familiar aún no está registrado, se vinculará automáticamente cuando se registre con el nombre, apellido y teléfono que indique aquí."],
+"Person":["Մարդ", "Человек", "Persona"],
+"Who is this":["Ով է", "Кто это", "Quién es"],
+"Please enter the first name and a 10-digit phone for each person":["Յուրաքանչյուրի համար գրեք անունը և 10 նիշանոց հեռախոսահամարը", "Укажите имя и 10-значный телефон для каждого", "Indique el nombre y un teléfono de 10 dígitos de cada persona"],
+"Register a family member":["Գրանցել ընտանիքի անդամին", "Зарегистрировать члена семьи", "Registrar a un familiar"],
+"paid in your order":["վճարված է ձեր պատվերում", "оплачен в вашем заказе", "pagado en su pedido"],
 "Mother":["Մայր", "Мама", "Madre"],
 "Father":["Հայր", "Папа", "Padre"],
 "Son":["Որդի", "Сын", "Hijo"],
@@ -8533,6 +8565,18 @@ setLang(saved);
   /* profile switcher next to the name, like Instagram (Armen 2026-12-12): name ▾ → me, family members, + Add */
   var sw=document.createElement('dialog'); sw.className='fam-sw'; sw.setAttribute('aria-labelledby','famSwH'); document.body.appendChild(sw);
   function drawRow(){ var u=me(); if(u&&rowFor!==u.id){ rowFor=u.id; load(function(){}); } }
+  /* Armen 2026-12-21: the people named in my group order who are not in my family list yet → «Register a family member» rows */
+  function pendDraw(){ var u=me(), host=document.getElementById('aFamBtn'); if(!host) return; var box=document.getElementById('famPend');
+    if(!box){ box=document.createElement('div'); box.id='famPend'; box.className='fam-pend'; host.parentNode.insertBefore(box,host.nextSibling); }
+    var O=[]; try{ O=JSON.parse(localStorage.getItem('myapri-orders')||'[]')||[]; }catch(x){} var d=function(v){ return String(v||'').replace(/\D/g,'').slice(-10); };
+    var have={}; (S.list||[]).forEach(function(r){ if(r.phone) have[d(r.phone)]=1; have['n:'+String(r.name||'').toLowerCase().trim()]=1; });
+    var P=[], seen={}; O.forEach(function(o){ if(o.demo||!Array.isArray(o.with)) return; o.with.forEach(function(w){ var nm=((w.first||'')+' '+(w.last||'')).trim(), k=d(w.phone)||nm.toLowerCase(); if(!k||seen[k]||have[d(w.phone)]||have['n:'+nm.toLowerCase()]) return; seen[k]=1; P.push({w:w,nm:nm,no:o.no}); }); });
+    if(!u||!P.length){ box.innerHTML=''; box.hidden=true; return; } box.hidden=false;
+    box.innerHTML=P.map(function(p,i){ return '<button type="button" class="a-btn" data-fpend="'+i+'">👥 '+esc(t0('Register a family member'))+' · <b>'+esc(p.nm)+'</b> <small style="font-weight:600;opacity:.8">('+esc(t0('paid in your order'))+' '+esc(p.no||'')+')</small></button>'; }).join('');
+    box.onclick=function(e){ var b=e.target.closest('[data-fpend]'); if(!b) return; var p=P[+b.dataset.fpend], R=['Mother','Father','Son','Daughter','Spouse','Other'], ri=Math.max(0,R.indexOf(p.w.rel));
+      try{ sessionStorage.setItem('apri-fam-pre',JSON.stringify({name:p.nm,ph:p.w.phone||''})); sessionStorage.setItem('apri-fam-rel',String(ri<0?4:ri)); }catch(x){} location.hash='family'; }; }
+  function t0(k){ return typeof window.T0==='function'?window.T0(k):(window.apriT0?window.apriT0(k):k); }
+  setInterval(function(){ try{ if(document.getElementById('aFamBtn')&&!document.getElementById('aFamBtn').closest('[hidden]')) pendDraw(); }catch(x){} },3000);
   function openSw(){ var nm=myName()||((document.getElementById('aName')||{}).textContent||''), u=me();
     sw.innerHTML='<div class="fam-sw-h"><h2 id="famSwH">'+esc(t('fam'))+'</h2><button type="button" class="fam-x" data-swx="1" aria-label="'+esc(t('close'))+'">×</button></div><div class="fam-sw-l">'+
       '<button type="button" class="fam-sw-i on" data-fme="1" aria-current="true"><span class="fam-av"><i>'+esc(ini(nm||'A'))+'</i></span><span class="fam-sw-t"><b>'+esc(nm)+'</b><small>'+esc(t('meS'))+'</small></span><span class="fam-ck" aria-hidden="true">✓</span></button>'+
@@ -8556,7 +8600,7 @@ setLang(saved);
       if(!me()){ var m=document.createElement('div'); m.className='fam-pg'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','invH');
         m.innerHTML='<div class="fam-w"><div class="fam-card"><h1 id="invH" style="margin:0;font-size:24px">'+esc(t('invT'))+'</h1><p class="fam-note">'+esc(t('invB'))+'</p><button type="button" class="btn btn-green">'+esc(t('invGo'))+'</button></div></div>'; document.body.appendChild(m); var bb=m.querySelector('button'); bb.onclick=function(){ m.remove(); var j=document.querySelector('[data-mbjoin]'); if(j) j.click(); }; bb.focus(); }
       return; }
-    if(h==='#family'){ var fr=null; try{ fr=sessionStorage.getItem('apri-fam-rel'); sessionStorage.removeItem('apri-fam-rel'); }catch(e){} if(fr!=null&&fr!==''){ S.form=true; S.err=''; S.rel=+fr; S.q=null; } open(); } else if(!pg.hidden){ pg.hidden=true; document.body.style.overflow=''; }
+    if(h==='#family'){ var fr=null; try{ fr=sessionStorage.getItem('apri-fam-rel'); sessionStorage.removeItem('apri-fam-rel'); }catch(e){} if(fr!=null&&fr!==''){ S.form=true; S.err=''; S.rel=+fr; S.q=null; } open(); var pre=null; try{ pre=JSON.parse(sessionStorage.getItem('apri-fam-pre')||'null'); sessionStorage.removeItem('apri-fam-pre'); }catch(e){} if(pre){ var tries=0, fill=function(){ var n=document.getElementById('famName'), p=document.getElementById('famPh'); if(n){ if(!n.value) n.value=pre.name||''; if(p&&!p.value) p.value=pre.ph||''; } else if(tries++<20) setTimeout(fill,150); }; fill(); } } else if(!pg.hidden){ pg.hidden=true; document.body.style.overflow=''; }
   }
   window.addEventListener('hashchange',route); setTimeout(route,400);
   /* a recipient with their own account never sees payments */
