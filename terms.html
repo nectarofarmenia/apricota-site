@@ -43,6 +43,7 @@ document.documentElement.lang=lg;document.title=T[lg];
 var F={en:'Accessibility Statement',hy:'Հասանելիության հայտարարություն',ru:'Заявление о доступности',es:'Declaración de accesibilidad'},fa=document.getElementById('ftA11y');if(fa){fa.textContent=F[lg];fa.href='/accessibility.html'+(lg==='en'?'':'#'+lg)}
 /* agent 2026-12-18: the same section opens after a language switch (also back to English, and from a translated anchor) */
 var h=location.hash.slice(1).replace(/-(hy|ru|es)$/,'');if(h){var el=document.getElementById(lg==='en'?h:h+'-'+lg)||document.getElementById(h);if(el)setTimeout(function(){el.scrollIntoView()},0)}}
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(h&&lg!=='en'&&!/-(hy|ru|es)$/.test(h)){var el=document.getElementById(h+'-'+lg);if(el)el.scrollIntoView()}});
 document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(document.querySelectorAll('.lgsw a'),function(a){a.addEventListener('click',function(e){e.preventDefault();lg=a.getAttribute('data-lg');try{localStorage.setItem('myapri-lang',lg)}catch(x){}var hb=location.hash.replace(/-(hy|ru|es)$/,'');history.replaceState(null,'','?lang='+lg+(hb&&lg!=='en'&&document.getElementById(hb.slice(1)+'-'+lg)?hb+'-'+lg:hb));show()})})});})();
 </script>
 </head>

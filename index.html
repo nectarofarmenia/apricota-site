@@ -2173,6 +2173,7 @@ footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:c
 .ig-inv .ig-ic{flex:0 0 42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%);color:#fff}
 .ig-inv b{display:block;font:800 15px var(--body)}.ig-inv small{display:block;font-size:13px;color:var(--muted);line-height:1.35}
 
+.top:has(.hb-menu:not([hidden]),.lp-menu:not([hidden])){z-index:45}/* agent 2026-12-21: open ☰/language/units menu above the cookie bar */
 .ck{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;width:min(460px,calc(100% - 24px));background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:22px;box-shadow:0 18px 46px rgba(19,59,48,.22);padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;color:var(--ink);animation:ckIn .35s ease}
 @keyframes ckIn{from{opacity:0;transform:translate(-50%,16px)}}
 .ck h2{margin:0;font:900 17px var(--display);display:flex;align-items:center;gap:8px}
@@ -5178,7 +5179,7 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   function rtSave(){ try{ localStorage.setItem('myapri-rates',JSON.stringify(RT)); }catch(x){} }
   function rtToday(){ var d=new Date(), n=Math.floor((d-new Date(d.getFullYear(),0,1))/864e5), by=function(t,sk){ var L=DISHES.filter(function(x){ return x[1]===t; }), LP=L.filter(phOf); if(LP.length) L=LP; return L.length?L[(n*3+sk)%L.length][0]:''; };
     return [by('b',0),by('f',0)||'Fresh fruit',by('l',0),by('s',1+(n%3)),by('d',0)]; }
-  function rtStars(name,v){ var h='<div class="rt-st" role="group" aria-label="Rate '+qzEsc(name)+'">'; for(var i=1;i<=5;i++) h+='<button type="button" data-rs="'+i+'" data-rd="'+qzEsc(name)+'" aria-pressed="'+(v>=i)+'" aria-label="'+i+' stars"'+(v>=i?' class="on"':'')+'>★</button>'; return h+'</div>'; }
+  function rtStars(name,v){ var h='<div class="rt-st" role="group" aria-label="Rate '+qzEsc(name)+'">'; for(var i=1;i<=5;i++) h+='<button type="button" data-rs="'+i+'" data-rd="'+qzEsc(name)+'" aria-pressed="'+(v>=i)+'" aria-label="'+i+' of 5 stars"'+(v>=i?' class="on"':'')+'>★</button>'; return h+'</div>'; }
   function rtCards(TD){
     /* rate our menu: grouped by kind of dish, the same groups as the menu on the website (Armen 2026-12-11) */
     var AM=window.APRI_MENU||null, sel=RTsel, L=[];
@@ -5187,12 +5188,12 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     var chips=AM?'<div class="rt-chips" role="group" aria-label="Dish groups">'+AM.MF.map(function(f){ return '<button type="button" class="rt-chip'+(f[0]===sel?' on':'')+'" data-rc="'+f[0]+'" aria-pressed="'+(f[0]===sel)+'"><span>'+f[1]+'</span></button>'; }).join('')+'</div>':'';
     var rows=show.length?'<div class="rt-grid">'+show.map(function(x,k){ var d=x[0], r=RT[d]||{}, ph=AM.phOf(x), id='rtd'+k;
       return '<article class="rt-po">'+(ph?'<button type="button" class="rt-zb rt-pimg" aria-label="Photo: '+qzEsc(d)+'"><img src="'+ph+'" alt="'+qzEsc(d)+'" loading="lazy"><span class="rt-zi" aria-hidden="true">⤢</span></button>':'<div class="rt-pimg rt-p0" aria-hidden="true">🍽</div>')+
-        '<div class="rt-pb"><b class="rt-pn">'+qzEsc(d)+'</b><div class="rt-pa"><button type="button" class="rt-rate'+(r.s?' on':'')+'" data-ropen="'+id+'" aria-haspopup="dialog">'+(r.s?'<span class="num" aria-label="'+r.s+' stars">'+'★'.repeat(r.s)+'</span>':'★ <span>Rate</span>')+'</button><button type="button" class="rt-fav'+(r.f?' on':'')+'" data-rf="'+qzEsc(d)+'" aria-pressed="'+!!r.f+'" aria-label="Favorite: '+qzEsc(d)+'">'+(r.f?'♥':'♡')+'</button></div></div>'+
+        '<div class="rt-pb"><b class="rt-pn">'+qzEsc(d)+'</b><div class="rt-pa"><button type="button" class="rt-rate'+(r.s?' on':'')+'" data-ropen="'+id+'" aria-haspopup="dialog">'+(r.s?'<span class="num" aria-label="'+r.s+' of 5 stars">'+'★'.repeat(r.s)+'</span>':'★ <span>Rate</span>')+'</button><button type="button" class="rt-fav'+(r.f?' on':'')+'" data-rf="'+qzEsc(d)+'" aria-pressed="'+!!r.f+'" aria-label="Favorite: '+qzEsc(d)+'">'+(r.f?'♥':'♡')+'</button></div></div>'+
         '<dialog class="rt-dlg" id="'+id+'" aria-labelledby="'+id+'h"><button type="button" class="rt-dx" data-rclose="1" aria-label="Close">×</button>'+(ph?'<img src="'+ph+'" alt="" loading="lazy" decoding="async">':'')+'<p class="rt-dq"><span>How do you like this dish?</span></p><h4 id="'+id+'h">'+qzEsc(d)+'</h4>'+rtStars(d,r.s||0)+'</dialog></article>'; }).join('')+'</div>':'';
     var tail='';
 var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     return '<section class="rt-card" aria-labelledby="rtH"><h3 id="rtH">⭐ <span>Our menu · rate the dishes</span></h3><p class="rt-sub"><span>Your stars help us keep the best dishes and replace the ones you don’t like.</span> <span>Tap a photo to enlarge it.</span></p>'+chips+(rows||'<p class="rt-sub"><span>No dishes in this group yet.</span></p>')+tail+'</section>'+
-      '<section class="rt-card rt-favs" aria-labelledby="rtF"><h3 id="rtF">♥ <span>My favorite dishes</span></h3>'+(favs.length?'<ul class="rt-fl">'+favs.map(function(k){ var r=RT[k]; return '<li><b>'+qzEsc(k)+'</b>'+(r.s?'<span class="num" aria-label="'+r.s+' stars">'+'★'.repeat(r.s)+'</span>':'')+'<button type="button" class="rt-x" data-rf="'+qzEsc(k)+'" aria-pressed="true" aria-label="Remove from favorites: '+qzEsc(k)+'">×</button></li>'; }).join('')+'</ul>':'<p class="rt-sub"><span>Tap ♡ next to a dish to save it here.</span></p>')+'</section>'; }
+      '<section class="rt-card rt-favs" aria-labelledby="rtF"><h3 id="rtF">♥ <span>My favorite dishes</span></h3>'+(favs.length?'<ul class="rt-fl">'+favs.map(function(k){ var r=RT[k]; return '<li><b>'+qzEsc(k)+'</b>'+(r.s?'<span class="num" aria-label="'+r.s+' of 5 stars">'+'★'.repeat(r.s)+'</span>':'')+'<button type="button" class="rt-x" data-rf="'+qzEsc(k)+'" aria-pressed="true" aria-label="Remove from favorites: '+qzEsc(k)+'">×</button></li>'; }).join('')+'</ul>':'<p class="rt-sub"><span>Tap ♡ next to a dish to save it here.</span></p>')+'</section>'; }
   function rtPut(d){ var r=RT[d]||{}; rtSave(); try{ mbClient(function(sb){ sb.auth.getSession().then(function(q){ var ses=q.data&&q.data.session; if(!ses) return;
       if(!r.s&&!r.f){ sb.from('apri_dish_rate').delete().eq('uid',ses.user.id).eq('dish',d).then(function(){}); return; }
       sb.from('apri_dish_rate').upsert({uid:ses.user.id,dish:d,stars:r.s||null,fav:!!r.f,updated_at:new Date().toISOString()}).then(function(){}); }); }); }catch(x){} }
@@ -6629,7 +6630,8 @@ var D={
 'Leave at the door, ring once':['Թողնել դռան մոտ, մեկ անգամ զանգել','Оставить у двери, позвонить один раз','Dejar en la puerta, tocar una vez'],'Optional':['Պարտադիր չէ','Необязательно','Opcional'],
 'e.g. peanuts, lactose':['օր.՝ գետնանուշ, լակտոզա','напр. арахис, лактоза','p. ej. maní, lactosa'],'Write here, or leave empty':['Գրիր այստեղ կամ թող դատարկ','Напишите здесь или оставьте пустым','Escribe aquí o déjalo vacío'],
 "Log today's weight ":['Գրանցիր այսօրվա քաշը','Запишите вес','Registra tu peso'],'Search name, program or city':['Որոնել անուն, ծրագիր կամ քաղաք','Поиск: имя, программа, город','Buscar nombre, programa o ciudad'],
-'MM / DD / YYYY':['ԱԱ / ՕՕ / ՏՏՏՏ','ММ / ДД / ГГГГ','MM / DD / AAAA']
+'MM / DD / YYYY':['ԱԱ / ՕՕ / ՏՏՏՏ','ММ / ДД / ГГГГ','MM / DD / AAAA'],
+'Apricota home':['Apricota · գլխավոր էջ','Apricota · главная','Apricota · inicio']
 };
 var UNIT={lbs:['ֆունտ','фунт.','lb'],kcal:['կկալ','ккал','kcal'],days:['օր','дней','días'],glasses:['բաժակ','стаканов','vasos'],bags:['պայուսակ','сумок','bolsas'],bag:['պայուսակ','сумка','bolsa']};
 var LANGS=['en','hy','ru','es'], L='en', li=-1;
@@ -6637,6 +6639,10 @@ function tw(s){ return (D[s]&&li>=0)? D[s][li] : s; }
 var P=[
  [/^(Breakfast|Fruit snack|Lunch|Snack|Dinner) · ([\d:]+)$/,function(m){ return tw(m[1])+' · '+m[2]; }],
  [/^(\d+) kcal$/,['$1 կկալ','$1 ккал','$1 kcal']],
+ [/^Rate (.+)$/,function(m){ return tw('Rate')+(li===0?'՝ ':': ')+tw(m[1]); }],
+ [/^([1-5]) of 5 stars$/,['$1 աստղ 5-ից','$1 из 5 звёзд','$1 de 5 estrellas']],
+ [/^Photo: (.+)$/,function(m){ return ['Լուսանկար՝ ','Фото: ','Foto: '][li]+tw(m[1]); }],
+ [/^Favorite: (.+)$/,function(m){ return ['Սիրելի՝ ','В избранное: ','Favorito: '][li]+tw(m[1]); }],
  [/^Step (\d+) of (\d+)$/,['Քայլ $1 / $2','Шаг $1 из $2','Paso $1 de $2']],
  [/^BMI ([\d.]+)$/,['BMI $1','BMI $1','IMC $1']],
  [/^(\d+) \/ 8 glasses$/,['$1 / 8 բաժակ','$1 / 8 стаканов','$1 / 8 vasos']],
@@ -7298,7 +7304,7 @@ Object.assign(D,{
 "Your weight and height":["Ձեր քաշը և հասակը","Ваш вес и рост","Tu peso y altura"],
 "Feet":["Հասակ՝ ֆուտ","Рост, футы","Altura, pies"],
 "Inches":["դյույմ","дюймы","pulgadas"],
-"Target weight (lbs)":["Նպատակային քաշ (ֆունտ)","Целевой вес (фунты)","Peso objetivo (lbs)"],
+
 "Do you play sports?":["Սպորտով զբաղվու՞մ եք","Занимаетесь спортом?","¿Practicas deporte?"],
 "Which sport, and how often?":["Ո՞ր սպորտով և որքա՞ն հաճախ","Каким и как часто?","¿Cuál y con qué frecuencia?"],
 "How active are you during the day?":["Որքա՞ն ակտիվ եք օրվա ընթացքում","Насколько вы активны в течение дня?","¿Qué tan activo eres durante el día?"],
@@ -7696,8 +7702,8 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 'Our programs, menu and all the details are on our page.':['Մեր ծրագրերը, մենյուն և բոլոր մանրամասները մեր էջում են։','Наши программы, меню и все подробности — на нашей странице.','Nuestros programas, el menú y todos los detalles están en nuestra página.'],
 }; for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={
-'We use cookies':['Մենք օգտագործում ենք cookie-ներ','Мы используем файлы cookie','Usamos cookies'],
-'We use necessary cookies to keep you signed in and remember your settings. With your OK, we also use analytics and advertising cookies to improve the site and show you relevant offers.':['Անհրաժեշտ cookie-ները պահում են քո մուտքը և կարգավորումները։ Քո համաձայնությամբ օգտագործում ենք նաև վերլուծական և գովազդային cookie-ներ՝ կայքը լավացնելու և քեզ հետաքրքիր առաջարկներ ցույց տալու համար։','Необходимые cookie сохраняют вход и ваши настройки. С вашего согласия мы также используем аналитические и рекламные cookie, чтобы улучшать сайт и показывать подходящие предложения.','Usamos cookies necesarias para mantener tu sesión y tus ajustes. Con tu permiso, también usamos cookies de análisis y publicidad para mejorar el sitio y mostrarte ofertas relevantes.'],
+'We use cookies':['Մենք օգտագործում ենք քուքիներ','Мы используем файлы cookie','Usamos cookies'],
+'We use necessary cookies to keep you signed in and remember your settings. With your OK, we also use analytics and advertising cookies to improve the site and show you relevant offers.':['Անհրաժեշտ քուքիները պահում են քո մուտքը և կարգավորումները։ Քո համաձայնությամբ օգտագործում ենք նաև վերլուծական և գովազդային քուքիներ՝ կայքը լավացնելու և քեզ հետաքրքիր առաջարկներ ցույց տալու համար։','Необходимые cookie сохраняют вход и ваши настройки. С вашего согласия мы также используем аналитические и рекламные cookie, чтобы улучшать сайт и показывать подходящие предложения.','Usamos cookies necesarias para mantener tu sesión y tus ajustes. Con tu permiso, también usamos cookies de análisis y publicidad para mejorar el sitio y mostrarte ofertas relevantes.'],
 'Only necessary':['Միայն անհրաժեշտները','Только необходимые','Solo necesarias'],
 'Accept all':['Ընդունել բոլորը','Принять все','Aceptar todas'],
 'Settings':['Կարգավորումներ','Настройки','Ajustes'],
