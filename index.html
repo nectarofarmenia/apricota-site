@@ -5959,7 +5959,12 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     if(!v.first||!v.last||v.phone.replace(/\D/g,'').length<10||!v.street||!v.city||!/^\d{5}$/.test(v.zip)){ if(er){ er.innerHTML='<span>Please fill in every field (phone: 10 digits, ZIP code: 5 digits).</span>'; er.hidden=false; } var bad=[['F',!v.first],['L',!v.last],['P',v.phone.replace(/\D/g,'').length<10],['S',!v.street],['C',!v.city],['Z',!/^\d{5}$/.test(v.zip)]].filter(function(x){ return x[1]; })[0]; if(bad){ var be=document.getElementById(pre+bad[0]); if(be) be.focus(); } return false; }
     Object.keys(v).forEach(function(k){ QZ[k]=v[k]; }); if(!QZ.state) QZ.state='CA'; qzSave();
     try{ var a=JSON.parse(localStorage.getItem('myapri-acct')||'{}')||{}; a.name=v.first+' '+v.last; a.phone=v.phone; localStorage.setItem('myapri-acct',JSON.stringify(a)); }catch(e){} pfJoin(); return true; }
-  function pfJoin(){ var b=document.getElementById('aJoinApp'); if(!b) return; var off=QZ.app==='no'; b.hidden=!off; if(off&&!b.firstChild) b.innerHTML='<div><b>Track your own health too — free</b><span>Weight, water, meals and reminders, with a meal plan made for you.</span></div><button type="button" class="btn btn-green" data-pfapp="1">Start now</button>'; }
+  function pfJoin(){ var b=document.getElementById('aJoinApp'); if(!b) return; var off=QZ.app==='no';
+    /* app-only customers without an order: invite them to order meals (Armen 2026-12-20: two app sign-ups never found the order) */
+    var hasOrd=false; try{ hasOrd=(JSON.parse(localStorage.getItem('myapri-orders')||'[]')||[]).some(function(o){ return o&&!o.demo; }); }catch(x){}
+    if(QZ.app==='yes'&&!hasOrd){ b.hidden=false; if(b.dataset.k!=='ord'){ b.dataset.k='ord'; b.innerHTML='<div><b>Want us to cook for you?</b><span>Fresh meals made for your plan, delivered every day.</span></div><a class="btn btn-green" href="#order">Order meals</a>'; } return; }
+    if(b.dataset.k==='ord'){ b.dataset.k=''; b.innerHTML=''; }
+    b.hidden=!off; if(off&&!b.firstChild) b.innerHTML='<div><b>Track your own health too — free</b><span>Weight, water, meals and reminders, with a meal plan made for you.</span></div><button type="button" class="btn btn-green" data-pfapp="1">Start now</button>'; }
   function pfStartApp(){ QZ.app='yes'; QZ.who='me'; qzSave(); pfJoin(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; }
   document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('[data-pfapp]')){ var hs=document.getElementById('habSheet'); if(hs) hs.hidden=true; pfStartApp(); } });
   function pfShort(){ var g=document.getElementById('pfGate'); if(!g){ g=document.createElement('div'); g.id='pfGate'; g.className='mb-gate'; document.body.appendChild(g); }
@@ -5981,7 +5986,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     var need=r==='my-apri'&&((!MB.user&&(!guest||MB.offer||MB.force))||MB.need||MB.mode==='newpw');
     if(!need&&MB.welcome&&r==='my-apri'){ if(!g){ g=document.createElement('div'); g.id='mbGate'; g.className='mb-gate'; document.body.appendChild(g); }
       g.innerHTML='<div class="mb-card mb-wel"><div class="mb-confetti" aria-hidden="true">🎉</div><h1><span>Welcome to Apricota</span>'+(MB.welcome.trim()?', '+qzEsc(MB.welcome):'')+'!</h1><p class="tiny" style="font-size:16px;margin:0">Your personal page is ready.</p>'+igInvite()+
-        '<h2 class="pf-q">How do you want to use Apricota?</h2><button type="button" class="pf-opt pf-yes" data-mbw="quiz"><b>📱 I want to use the app</b><span>Weight, water, meals, reminders and a meal plan made for you. We will ask a few more questions.</span></button><button type="button" class="pf-opt" data-mbw="short"><b>🛍️ Only orders and delivery</b><span>Just your name, phone and address.</span></button><button type="button" class="lnk" data-mbw="page" style="align-self:center">Decide later · go to my page</button></div>'; mbDlg(g); mbTop(); return; }
+        '<h2 class="pf-q">What would you like to do first?</h2><button type="button" class="pf-opt pf-yes" data-mbw="order"><b>🍽️ Order meals</b><span>Fresh meals cooked and delivered every day. The app is included for free.</span></button><button type="button" class="pf-opt" data-mbw="quiz"><b>📱 Only the app, without meals</b><span>Weight, water, meals and reminders. You can order meals any time later.</span></button><button type="button" class="lnk" data-mbw="page" style="align-self:center">Decide later · go to my page</button></div>'; mbDlg(g); mbTop(); return; }
     if(!need){ if(g){ g.remove(); mbDlgEnd(); } if(r==='my-apri'&&MB.user) mbTop(); return; }
     if(!MB.sb&&mbHasSession()&&!MB.user){ mbClient(function(){}); }
     if(!g){ g=document.createElement('div'); g.id='mbGate'; g.className='mb-gate'; document.body.appendChild(g); }
@@ -6020,7 +6025,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   document.addEventListener('click',function(e){ var b;
     /* the eye button on password fields is handled by the site-wide handler (addEyes) */
     if((b=e.target.closest('#mbGate [data-stwho]'))){ MB.who=b.dataset.stwho; mbGate(); setTimeout(function(){ var f=document.querySelector('#mbGate [data-stwho="'+MB.who+'"]'); if(f) f.focus(); },0); return; }
-    if((b=e.target.closest('[data-mbw]'))){ MB.welcome=null; var gg=document.getElementById('mbGate'); if(gg) gg.remove(); if(b.dataset.mbw==='short'){ pfShort(); return; } if(b.dataset.mbw==='quiz'){ QZ.app='yes'; QZ.who='me'; qzSave(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; } return; }
+    if((b=e.target.closest('[data-mbw]'))){ MB.welcome=null; var gg=document.getElementById('mbGate'); if(gg) gg.remove(); if(b.dataset.mbw==='short'){ pfShort(); return; } if(b.dataset.mbw==='order'){ /* Armen 2026-12-20: food first; the app comes with it */ QZ.app='both'; qzSave(); try{ sessionStorage.setItem('apri-qflow','order'); }catch(x){} location.hash='order'; return; } if(b.dataset.mbw==='quiz'){ QZ.app='yes'; QZ.who='me'; qzSave(); try{ if(!document.querySelector('#qPage .qq')) qzBuild(); }catch(x){} location.hash='quiz'; } return; }
     if((b=e.target.closest('[data-mblang]'))){ if(window.apSetLang) window.apSetLang(b.dataset.mblang); mbGate(); return; }
     if((b=e.target.closest('[data-mbx]'))){ MB.offer=false; MB.force=false; MB.mode='in'; MB.err=''; MB.msg=''; MB.acts=0; MB.t0=Date.now(); mbGate(); return; }
     if((b=e.target.closest('[data-mbjoin]'))){ if(!MB.user){ MB.force=true; MB.mode='up'; MB.err=''; MB.msg=''; } setTimeout(mbGate,0); return; }
@@ -6928,6 +6933,14 @@ Object.assign(D,{
 "Show more":["Ցույց տալ ավելին", "Показать ещё", "Ver más"],
 "Show less":["Ցույց տալ քիչ", "Свернуть", "Ver menos"],
 "Read more":["Կարդալ ավելին", "Читать далее", "Leer más"],
+"What would you like to do first?":["Ինչի՞ց կցանկանայիք սկսել", "С чего хотите начать?", "¿Qué le gustaría hacer primero?"],
+"🍽️ Order meals":["🍽️ Պատվիրել սնունդ", "🍽️ Заказать еду", "🍽️ Pedir comidas"],
+"Fresh meals cooked and delivered every day. The app is included for free.":["Թարմ սնունդ՝ պատրաստված և առաքված ամեն օր։ Հավելվածն անվճար է։", "Свежая еда каждый день с доставкой. Приложение — бесплатно.", "Comidas frescas preparadas y entregadas cada día. La app es gratis."],
+"📱 Only the app, without meals":["📱 Միայն հավելվածը, առանց սննդի", "📱 Только приложение, без еды", "📱 Solo la app, sin comidas"],
+"Weight, water, meals and reminders. You can order meals any time later.":["Քաշ, ջուր, ուտեստներ և հիշեցումներ։ Սնունդ կարող եք պատվիրել ցանկացած ժամանակ։", "Вес, вода, еда и напоминания. Заказать еду можно в любое время.", "Peso, agua, comidas y recordatorios. Puede pedir comidas cuando quiera."],
+"Want us to cook for you?":["Ուզո՞ւմ եք մենք պատրաստենք ձեզ համար", "Хотите, чтобы мы готовили для вас?", "¿Quiere que cocinemos para usted?"],
+"Fresh meals made for your plan, delivered every day.":["Ձեր ծրագրով պատրաստված թարմ սնունդ՝ ամեն օր առաքմամբ։", "Свежая еда по вашему плану с доставкой каждый день.", "Comidas frescas según su plan, entregadas cada día."],
+"Order meals":["Պատվիրել սնունդ", "Заказать еду", "Pedir comidas"],
 "Decrease":["Պակասեցնել", "Уменьшить", "Disminuir"],
 "Increase":["Ավելացնել", "Увеличить", "Aumentar"],
 "Language":["Լեզու", "Язык", "Idioma"],
