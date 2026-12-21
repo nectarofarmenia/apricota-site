@@ -40,16 +40,16 @@ $lang = in_array($j['lang'] ?? '', ['hy', 'ru', 'es'], true) ? $j['lang'] : 'en'
 $L = [
   'en' => ['Welcome', 'Congratulations', 'Your account is confirmed — you are now a member of the Apricota team!',
            'On your personal page you can follow your weight and goal, water, meals and medicines, rate our dishes and add your family.',
-           'Open my page', 'Questions? Call (515) 522-5555 or reply to this email.', 'Welcome to Apricota · your account is confirmed'],
+           'Open my page', 'Questions? Call (515) 522-5555 or reply to this email.', 'Welcome to Apricota · your account is confirmed', '📇 Save Apricota to your contacts', 'so our delivery texts from (888) 528-1312 reach you'],
   'hy' => ['Բարի գալուստ', 'Շնորհավորում ենք', 'Ձեր հաշիվը հաստատված է․ դուք այժմ Apricota-ի թիմի անդամ եք։',
            'Ձեր անձնական էջում կարող եք հետևել քաշին և նպատակին, ջրին, սնունդին և դեղերին, գնահատել մեր ուտեստները և ավելացնել ընտանիքի անդամներին։',
-           'Բացել իմ էջը', 'Հարցեր ունե՞ք․ զանգահարեք (515) 522-5555 կամ պատասխանեք այս նամակին։', 'Բարի գալուստ Apricota · ձեր հաշիվը հաստատված է'],
+           'Բացել իմ էջը', 'Հարցեր ունե՞ք․ զանգահարեք (515) 522-5555 կամ պատասխանեք այս նամակին։', 'Բարի գալուստ Apricota · ձեր հաշիվը հաստատված է', '📇 Պահպանեք Apricota-ն ձեր կոնտակտներում', 'որպեսզի (888) 528-1312 համարից առաքման նամակները հասնեն ձեզ'],
   'ru' => ['Добро пожаловать', 'Поздравляем', 'Ваш аккаунт подтверждён — теперь вы в команде Apricota!',
            'На своей странице вы можете следить за весом и целью, водой, питанием и лекарствами, оценивать наши блюда и добавлять семью.',
-           'Открыть мою страницу', 'Вопросы? Звоните (515) 522-5555 или ответьте на это письмо.', 'Добро пожаловать в Apricota · аккаунт подтверждён'],
+           'Открыть мою страницу', 'Вопросы? Звоните (515) 522-5555 или ответьте на это письмо.', 'Добро пожаловать в Apricota · аккаунт подтверждён', '📇 Сохраните Apricota в контактах', 'чтобы SMS о доставке с номера (888) 528-1312 доходили до вас'],
   'es' => ['Bienvenida', 'Felicidades', 'Tu cuenta está confirmada: ¡ya eres parte del equipo de Apricota!',
            'En tu página personal puedes seguir tu peso y meta, agua, comidas y medicinas, calificar nuestros platos y agregar a tu familia.',
-           'Abrir mi página', '¿Preguntas? Llama al (515) 522-5555 o responde a este correo.', 'Bienvenida a Apricota · tu cuenta está confirmada'],
+           'Abrir mi página', '¿Preguntas? Llama al (515) 522-5555 o responde a este correo.', 'Bienvenida a Apricota · tu cuenta está confirmada', '📇 Guarda Apricota en tus contactos', 'para que te lleguen los mensajes de entrega del (888) 528-1312'],
 ][$lang];
 
 $html = '<!doctype html><html lang="' . $lang . '"><body style="margin:0;background:#FBF7F2;font-family:Helvetica,Arial,sans-serif">'
@@ -64,6 +64,7 @@ $html = '<!doctype html><html lang="' . $lang . '"><body style="margin:0;backgro
  . '<p style="margin:0 0 14px;color:#1D3B37;font-size:16px;line-height:1.5;font-weight:700">' . $L[2] . '</p>'
  . '<p style="margin:0 0 22px;color:#5B6E6A;font-size:14px;line-height:1.55">' . $L[3] . '</p>'
  . '<a href="https://apricota.am/#my-apri" style="display:inline-block;background:#1F8075;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;border-radius:999px;padding:14px 30px">' . $L[4] . '</a>'
+ . '<p style="margin:18px 0 0;font-size:14px;line-height:1.5"><a href="https://apricota.am/apricota-' . ($lang === 'hy' ? 'hy' : 'en') . '.vcf?v=2" style="color:#1F8075;font-weight:800">' . $L[7] . '</a><br><span style="color:#5B6E6A;font-size:13px">' . $L[8] . '</span></p>'
  . '</td></tr>'
  . '<tr><td style="padding:22px 28px 24px;color:#5B6E6A;font-size:13px;line-height:1.5;text-align:center;border-top:1px solid #F0EAE1">' . $L[5]
  . '<br>Apricota · Glendale, California · <a href="https://apricota.am" style="color:#1F8075">apricota.am</a></td></tr>'
