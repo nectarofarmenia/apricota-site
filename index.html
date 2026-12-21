@@ -1049,6 +1049,8 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .au-pf .ax-dl dt.aq-sh{color:var(--ink);font-weight:800;font-size:15px;padding-top:10px;border-top:1px solid #EDE6DC}.au-pf .ax-dl dt.aq-sh:first-child{border:0;padding-top:0}
 .cl-nm{cursor:pointer;border-radius:6px}.cl-nm:hover b,.cl-nm:focus-visible b{text-decoration:underline;text-underline-offset:3px}.cl-nm:focus-visible,.cl-q:focus-visible{outline:3px solid #1F8075;outline-offset:2px}
 .cl-q{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:4px 10px;min-height:28px;border-radius:999px;background:#E6F2EF;color:#17695E;font-weight:700;font-size:12.5px;cursor:pointer;vertical-align:middle}.cl-q:hover{background:#D3EAE4}
+.ne-by{display:flex;flex-direction:column;gap:8px;margin-top:6px}.ne-cu{display:grid;grid-template-columns:minmax(140px,1fr) 3fr;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:#FBF7F2}.ne-cu>b{font-size:15px}
+@media (max-width:600px){.ne-cu{grid-template-columns:1fr}}
 .au-open{cursor:pointer}.au-open:hover{box-shadow:inset 0 0 0 1.5px #1F8075}.au-open:focus-visible{outline:3px solid #1F8075;outline-offset:2px}.au-nm{padding:0;text-align:left;color:var(--ink)}.au-nm b{text-decoration:underline;text-underline-offset:3px}
 .au-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}.au-r{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px #EDE6DC}
 .au-r small{display:block;color:#4F5D59;font-size:12.5px}.au-m{font-size:12.5px;color:#4F5D59}.au-tags{display:flex;flex-wrap:wrap;gap:4px}.au-tags .tg{font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:#F3EDE5;color:#4F5D59}.au-tags .tg.ok{background:#E3F3EF;color:#17675E}
@@ -3324,6 +3326,8 @@ document.documentElement.classList.remove('hero-wait');
     /* the admin's choices win: stopped customers are left out, added ones are in; order follows the admin's list */
     var OV=axLS('myapri-curov',{}); out=out.filter(function(c){ return OV[c.id]!=='off'; });
     L.forEach(function(c){ if(OV[c.id]==='on'&&!out.some(function(x){ return x.id===c.id; })) out.push(Object.assign({},c,{people:(c.hf&&c.hf.pair)?2:(c.people||1)})); });
+    /* Armen 2026-12-20: a customer archived in Chef Apri leaves tomorrow's list (and its «Don't eat») even if marked «on» here earlier */
+    if(window.apriCuCur) out=out.filter(function(c){ var src=L.filter(function(x){ return x.id===c.id; })[0]||c; return apriCuCur(src)!==false; });
     var PP=axPpl(); out.forEach(function(c){ if(PP[c.id]!=null) c.people=PP[c.id]; });
     return curSort(out); }
   function curSort(A){ var O=axLS('myapri-curorder',[]); return A.slice().sort(function(a,b){ var i=O.indexOf(a.id), j=O.indexOf(b.id); return (i<0?1e6:i)-(j<0?1e6:j); }); }
@@ -4062,7 +4066,9 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
     if(S.U) h+='<p class="tiny" style="margin:0;font-size:13px"><span class="num">'+S.U+'</span> <span>customers from the payment book have no portion size yet. Sizes will come from the questionnaire.</span></p>';
     h+='<div class="ax-kpis">'+['S','M','L'].map(function(z){ return '<div class="ax-k"><span><span>Size</span> '+z+'</span><b class="num">'+S[z]+'</b><small><span class="num">'+S[z]*5+'</span> <span>meals</span></small></div>'; }).join('')+'</div>';
     var ids={}; tm.forEach(function(c){ ids[c.id]=1; }); h+='<div class="mn-cook" data-notr>🍳 '+qzEsc(mnCookText(mnCook()))+'</div>'+mnDayCard(d)+avConfCard(L,d,ids,'Leave out tomorrow');
-    h+='<div class="ax-card"><h2>Don’t eat · tomorrow’s customers</h2><p class="tiny" style="margin:0;font-size:13px">From the customers’ questionnaires.</p>'+(Object.keys(X).length? Object.keys(X).map(function(v){ var it=fdFind(v); return '<div class="ax-row"><span class="who"><b>'+(it?it.e+' ':'')+sp(v)+'</b><span>'+X[v].map(qzEsc).join(', ')+'</span></span><span class="ax-tag w num">'+X[v].length+'</span></div>'; }).join('') : '<p style="margin:0;color:var(--muted)">None.</p>')+'</div>';
+    /* Armen 2026-12-20: by customer, and the same list as Chef Apri «Doesn't eat» + the admin «Don't eat» tab (avAll: site, admin, Chef Apri), only tomorrow's customers — follows adding/archiving customers */
+    var AR=avAll(L).filter(function(r){ return r.cust&&ids[r.cust.id]&&r.items.length; }).sort(function(a,b){ return String(a.cust.name).localeCompare(String(b.cust.name)); });
+    h+='<div class="ax-card"><h2>Don’t eat · tomorrow’s customers</h2><p class="tiny" style="margin:0;font-size:13px">Same list as Chef Apri «Doesn’t eat» and questionnaires.</p>'+(AR.length? '<div class="ne-by">'+AR.map(function(r){ return '<div class="ne-cu"><b>'+qzEsc(r.cust.name)+'</b><span class="ne-chips">'+r.items.map(function(v){ var it=fdFind(v); return '<span class="ne-chip">'+(it?it.e+' ':'')+sp(v)+'</span>'; }).join('')+'</span></div>'; }).join('')+'</div>' : '<p style="margin:0;color:var(--muted)">None.</p>')+'</div>';
     return h; }
 
   function axDeliv(L){ var tm=axTomorrow(L), G={}, D=axLS('myapri-drv',{}), DR=['Driver 1','Driver 2','Driver 3'];
@@ -7503,6 +7509,7 @@ Object.assign(D,{
 "Size":["Չափ", "Размер", "Tamaño"],
 "people":["մարդ", "чел.", "personas"],
 "Leave out":["Չավելացնել", "Исключить", "Excluir"],
+"Same list as Chef Apri «Doesn’t eat» and questionnaires.":["Նույն ցուցակն է, ինչ Chef Apri-ի «Չի ուտում»-ը և հարցաշարերը։", "Тот же список, что «Не ест» в Chef Apri и анкеты.", "La misma lista que «No come» de Chef Apri y los cuestionarios."],
 "From the customers’ questionnaires.":["Հաճախորդների հարցաշարերից։", "Из анкет клиентов.", "De los cuestionarios de los clientes."],
 "Tomorrow":["Վաղը", "Завтра", "Mañana"],
 "Assign each city to a driver.":["Ամեն քաղաքի համար ընտրեք վարորդ։", "Назначьте водителя на каждый город.", "Asigna un conductor a cada ciudad."],
