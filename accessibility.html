@@ -38,7 +38,7 @@ U={en:'Last updated: December 8, 2026',hy:'Թարմացվել է՝ 2026 թ. դե
 TM={en:'Terms & Privacy',hy:'Պայմաններ և գաղտնիություն',ru:'Условия и конфиденциальность',es:'Condiciones y privacidad'};
 function show(){L.forEach(function(k){var s=document.getElementById(k);if(s)s.hidden=k!==lg});
 [].forEach.call(document.querySelectorAll('nav a[href^="#"]'),function(a){if(a.getAttribute('href')==='#'+lg)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
-document.documentElement.lang=lg;document.title=H[lg]+' · Apricota';var h=document.getElementById('aH');if(h)h.textContent=H[lg];var u=document.getElementById('aU');if(u)u.textContent=U[lg];var ln=document.querySelector('nav[aria-label],nav[data-lnav]');if(ln){ln.setAttribute('data-lnav','1');ln.setAttribute('aria-label',{en:'Languages on this page',hy:'Էջի լեզուները',ru:'Языки страницы',es:'Idiomas de esta página'}[lg]||'Languages on this page')}
+document.documentElement.lang=lg;document.title=H[lg]+' · Apricota';var hh=document.getElementById('hdHome');if(hh)hh.setAttribute('aria-label',{en:'Apricota home',hy:'Apricota · գլխավոր էջ',ru:'Apricota · главная',es:'Apricota · inicio'}[lg]);var h=document.getElementById('aH');if(h)h.textContent=H[lg];var u=document.getElementById('aU');if(u)u.textContent=U[lg];var ln=document.querySelector('nav[aria-label],nav[data-lnav]');if(ln){ln.setAttribute('data-lnav','1');ln.setAttribute('aria-label',{en:'Languages on this page',hy:'Էջի լեզուները',ru:'Языки страницы',es:'Idiomas de esta página'}[lg]||'Languages on this page')}
 var t=document.querySelector('footer a[href^="/terms.html"]');if(t){t.textContent=TM[lg];t.href='/terms.html?lang='+lg}}
 document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(document.querySelectorAll('nav a[href^="#"]'),function(a){a.addEventListener('click',function(e){e.preventDefault();lg=a.getAttribute('href').slice(1);try{localStorage.setItem('myapri-lang',lg)}catch(x){}history.replaceState(null,'','#'+lg);show();var h=document.getElementById('aH');if(h){h.setAttribute('tabindex','-1');h.focus()}})})});
 window.addEventListener('hashchange',function(){var m=location.hash.match(/^#(en|hy|ru|es)$/);if(m){lg=m[1];show()}})})();
@@ -46,7 +46,7 @@ window.addEventListener('hashchange',function(){var m=location.hash.match(/^#(en
 <style>nav a[aria-current]{text-decoration:none;border-bottom:3px solid currentColor}</style>
 </head>
 <body>
-<header><a href="/" aria-label="Apricota home"><img src="/img/apricota-logo-horizontal-white.svg" alt="" width="187" height="52" style="display:block;height:52px;width:auto"></a></header>
+<header><a href="/" id="hdHome" aria-label="Apricota home"><img src="/img/apricota-logo-horizontal-white.svg" alt="" width="187" height="52" style="display:block;height:52px;width:auto"></a></header>
 <main id="main">
 <h1 id="aH">Accessibility Statement</h1>
 <p class="muted" id="aU">Last updated: December 8, 2026</p>

@@ -35,11 +35,11 @@ main,body>footer{overflow-wrap:break-word}
 <script src="/a11y.js?v=2" defer></script>
 <script>/* Armen 2026-12-17: terms in hy / en / ru / es — the site's language (myapri-lang) or ?lang=; English stays the version that prevails */
 (function(){var L=['hy','en','ru','es'],q=(location.search.match(/[?&]lang=(hy|en|ru|es)/)||[])[1],lg=q;
-if(!lg){try{lg=localStorage.getItem('myapri-lang')}catch(e){}}if(L.indexOf(lg)<0)lg='en';
+if(!lg){try{lg=localStorage.getItem('myapri-lang')}catch(e){}}if(!lg)lg=(location.hash.match(/-(hy|ru|es)$/)||[])[1];/* agent 2026-12-22: a new visitor opening #delete-hy reads Armenian */if(L.indexOf(lg)<0)lg='en';
 var T={en:'Terms of Sale, SMS & Privacy · Apricota',hy:'Վաճառքի պայմաններ, SMS և գաղտնիություն · Apricota',ru:'Условия продажи, SMS и конфиденциальность · Apricota',es:'Condiciones de venta, SMS y privacidad · Apricota'};
 function show(){[].forEach.call(document.querySelectorAll('.tl'),function(d){d.hidden=d.getAttribute('data-tl')!==lg});
 [].forEach.call(document.querySelectorAll('.lgsw a'),function(a){if(a.getAttribute('data-lg')===lg)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
-document.documentElement.lang=lg;document.title=T[lg];
+document.documentElement.lang=lg;document.title=T[lg];var hh=document.getElementById('hdHome');if(hh)hh.setAttribute('aria-label',{en:'Apricota home',hy:'Apricota · գլխավոր էջ',ru:'Apricota · главная',es:'Apricota · inicio'}[lg]);
 var F={en:'Accessibility Statement',hy:'Հասանելիության հայտարարություն',ru:'Заявление о доступности',es:'Declaración de accesibilidad'},fa=document.getElementById('ftA11y');if(fa){fa.textContent=F[lg];fa.href='/accessibility.html'+(lg==='en'?'':'#'+lg)}
 /* agent 2026-12-18: the same section opens after a language switch (also back to English, and from a translated anchor) */
 var h=location.hash.slice(1).replace(/-(hy|ru|es)$/,'');if(h){var el=document.getElementById(lg==='en'?h:h+'-'+lg)||document.getElementById(h);if(el)setTimeout(function(){el.scrollIntoView()},0)}}
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 </script>
 </head>
 <body>
-<header><a href="/" aria-label="Apricota home"><img src="/img/apricota-logo-horizontal-white.svg" alt="" width="187" height="52" style="display:block;height:52px;width:auto"></a></header>
+<header><a href="/" id="hdHome" aria-label="Apricota home"><img src="/img/apricota-logo-horizontal-white.svg" alt="" width="187" height="52" style="display:block;height:52px;width:auto"></a></header>
 <main>
 
 <div class="lgsw" role="group" aria-label="Language / Լեզու"><a href="?lang=hy" data-lg="hy" lang="hy" hreflang="hy">Հայերեն</a><a href="?lang=en" data-lg="en" lang="en" hreflang="en">English</a><a href="?lang=ru" data-lg="ru" lang="ru" hreflang="ru">Русский</a><a href="?lang=es" data-lg="es" lang="es" hreflang="es">Español</a></div>
