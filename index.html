@@ -749,7 +749,7 @@ footer .col{display:flex;flex-direction:column;gap:9px}
 .form2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .form2 .full{grid-column:1/-1}
 @media (max-width:520px){.form2,.calc form{grid-template-columns:1fr}}
-.len{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.len{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:460px){.len{grid-template-columns:1fr}} /* 4 programs (1, 2, 4, 8 weeks) as a 2×2 grid, Armen 2026-12-21 */
 .opt{text-align:left;display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:18px;cursor:pointer;font:700 16px var(--body);color:var(--text);background:var(--cream);border:2px solid var(--line)}
 .opt.on{background:var(--peach-soft);border-color:var(--peach)}
 .opt b{font:900 26px var(--display);color:var(--ink)}
@@ -981,7 +981,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .plan.best{box-shadow:0 0 0 3px var(--peach),0 10px 30px rgba(47,93,80,.08)}
 .plan .tagb{position:absolute;top:-13px;right:20px;background:var(--peach);color:var(--ink);font:800 12px var(--body);padding:6px 12px;border-radius:99px}
 .plan .wk{font:900 22px var(--display);color:var(--ink)}
-.plan .pr{font:900 46px/1 var(--display);color:var(--ink)}
+.plan .pr{font:900 46px/1 var(--display);color:var(--ink)}.pr .pw{font-size:.55em;font-weight:700;color:var(--muted);text-decoration-thickness:2px;margin-right:4px}.psave{margin-top:4px;font-weight:800;color:#17695E;font-size:15px}
 .plan .pd{color:var(--muted);font-weight:700;font-size:14px}
 .plan ul{margin:0;padding-left:20px;color:var(--muted);line-height:1.9}
 .plan .gl{background:var(--peach-soft);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--ink)}
@@ -2352,7 +2352,7 @@ document.documentElement.classList.remove('hero-wait');
     <p class="lead">Four steps, then you never think about cooking again.</p>
     <div class="grid steps">
       <div class="card step"><div class="n">1</div><h3>Tell us about you</h3><p>A short questionnaire: goal, measurements, allergies and foods you don't eat.</p></div>
-      <div class="card step"><div class="n">2</div><h3>Pick a program</h3><p>Lose weight or eat healthy, for 1, 2 or 4 weeks. We calculate your calories.</p></div>
+      <div class="card step"><div class="n">2</div><h3>Pick a program</h3><p>Lose weight or eat healthy, for 1, 2, 4 or 8 weeks. We calculate your calories.</p></div>
       <div class="card step"><div class="n">3</div><h3>We cook every day</h3><p>Fresh meals made daily in our kitchen, packed in microwave-safe boxes.</p></div>
       <div class="card step"><div class="n">4</div><h3>Daily delivery</h3><p>Your fresh meals arrive at your door every day in a thermal bag.</p></div>
     </div>
@@ -2849,25 +2849,25 @@ document.documentElement.classList.remove('hero-wait');
   var routes=['home','quiz','order','my-apri','admin','driver','start','messages'];
   var S={type:0,len:2,people:1,pay:'card',quiz:0,goal:0,act:1,foods:{Fish:true},water:5,eaten:[true,true,false,false,false],weights:[180,179.4,178.8,178.1,177.6,176.9,176.2,175.8,175.1,174.6,173.9,173.2,172.6,172,171.3,170.6],done:[true,true,false,false,false]};
   var TYPES=['Lose weight','Eat healthy'];
-  var PLANS=[{w:1,label:'1 week',price:350,group:350,days:7},{w:2,label:'2 weeks',price:700,group:650,days:14},{w:4,label:'4 weeks',price:1300,group:1200,days:28}];
+  var PLANS=[{w:1,label:'1 week',price:350,group:350,days:7},{w:2,label:'2 weeks',price:700,group:650,days:14},{w:4,label:'4 weeks',price:1300,group:1200,days:28},{w:8,label:'8 weeks',price:2400,group:2400,days:56,was:2600,best:1}]; /* 8 weeks = 2 months: $2,400 instead of $2,600, same price per person in a group (Armen 2026-12-21) */
   function unit(p,n){ return n===2 ? (p.pair?p.pair/2:p.group) : n>=3 ? p.group : p.price; }
-  var RES=[['A good way to start','Our customers: −5–10 lbs on average*','Our customers: −10–20 lbs on average*'],['Balanced meals, no counting','Balanced meals, no counting','Balanced meals, no counting']];
+  var RES=[['A good way to start','Our customers: −5–10 lbs on average*','Our customers: −10–20 lbs on average*','Two months, one payment'],['Balanced meals, no counting','Balanced meals, no counting','Balanced meals, no counting','Two months, one payment']];
   var money=function(n){return '$'+n.toLocaleString('en-US');};
   function renderProgCards(){
     var box=$('#progCards'); if(!box) return; var n=S.people;
     box.innerHTML=PLANS.map(function(p,i){
       var per=Math.round(p.price/p.days);
-      return '<div class="card plan pl'+i+(i===2?' best':'')+'"><span class="pl-deco" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b><u></u></span>'+(i===2?'<span class="tagb">Best value</span>':'')+
+      return '<div class="card plan pl'+i+(p.best?' best':'')+'"><span class="pl-deco" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b><u></u></span>'+(p.best?'<span class="tagb">Best value</span>':'')+
         '<div style="font-weight:800;color:var(--green-btn)"><span>'+TYPES[S.type]+'</span></div>'+
         '<div class="wk">'+p.label+'</div>'+
-        '<div class="pr num">'+money(p.price)+'</div>'+
+        (p.was?'<div class="pr num"><s class="pw">'+money(p.was)+'</s> '+money(p.price)+'</div><div class="psave"><span>You save</span> <b class="num">'+money(p.was-p.price)+'</b></div>':'<div class="pr num">'+money(p.price)+'</div>')+
         '<div class="pd num">≈ $'+per+' / day</div>'+
         '<div style="font-size:16px">'+RES[S.type][i]+'</div>'+
         '<ul><li>5 meals a day, delivered daily</li><li>Calories calculated for you</li><li>Free weight tracker included</li></ul>'+
         (n>1 ? (unit(p,n)<p.price
            ? '<div class="gl"><span>People:</span> <b class="num">'+n+'</b> · <b class="num">'+money(unit(p,n))+'</b> <span>each</span><br><span>Total:</span> <b class="num">'+money(unit(p,n)*n)+'</b> · <span>You save</span> <b class="num">'+money((p.price-unit(p,n))*n)+'</b></div>'
-           : '<div class="gl"><span>People:</span> <b class="num">'+n+'</b> · <span>Total:</span> <b class="num">'+money(p.price*n)+'</b><br><span>No group discount on 1 week</span></div>') : '')+
-        '<a class="btn '+(i===2?'btn-green':'btn-line')+'" href="#order" data-len="'+i+'" style="margin-top:auto">Order '+p.label+'</a></div>';
+           : '<div class="gl"><span>People:</span> <b class="num">'+n+'</b> · <span>Total:</span> <b class="num">'+money(p.price*n)+'</b><br><span>'+(p.w===1?'No group discount on 1 week':'2-month price for every person')+'</span></div>') : '')+
+        '<a class="btn '+(p.best?'btn-green':'btn-line')+'" href="#order" data-len="'+i+'" style="margin-top:auto">Order '+p.label+'</a></div>';
     }).join('')+
       /* group-discount card: fills the empty place next to the 3rd program when the cards stand in 2 columns (Armen 2026-12-13); numbers come from PLANS */
       (function(){ var sv=PLANS.filter(function(p){ return p.group<p.price; });
@@ -2880,7 +2880,7 @@ document.documentElement.classList.remove('hero-wait');
     var go=$('#plDiscGo'); if(go) go.onclick=function(){ if(S.people<2) setPeople(2); var g=document.querySelector('#programs .card.group'); if(g) g.scrollIntoView({behavior:'smooth',block:'center'}); };
     progDisc();
   }
-  function progDisc(){ var box=$('#progCards'), d=$('#plDisc'); if(!box||!d) return; var cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length; d.hidden=cols!==2; }
+  function progDisc(){ var box=$('#progCards'), d=$('#plDisc'); if(!box||!d) return; var cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length; d.hidden=!(cols>1&&PLANS.length%cols); }
   window.addEventListener('resize',function(){ clearTimeout(progDisc.t); progDisc.t=setTimeout(progDisc,150); });
   /* the section can be hidden (another page / app screen) when the cards are drawn: re-check whenever the grid's size changes or it scrolls into view */
   (function(){ var bx=document.getElementById('progCards'); if(!bx) return; if(window.ResizeObserver) new ResizeObserver(function(){ progDisc(); }).observe(bx);
@@ -2889,7 +2889,7 @@ document.documentElement.classList.remove('hero-wait');
   function setPeople(n){
     S.people=Math.max(1,Math.min(10,n));
     $$('.pN').forEach(function(e){ e.textContent=S.people; });
-    $$('.gmsg').forEach(function(e){ e.textContent = S.people>1 ? 'Group price per person at one address: 2 weeks $650 · 4 weeks $1,200' : 'Choose 2 or more people to see the group price'; });
+    $$('.gmsg').forEach(function(e){ e.textContent = S.people>1 ? 'Group price per person at one address: 2 weeks $650 · 4 weeks $1,200 · 8 weeks $2,400' : 'Choose 2 or more people to see the group price'; });
     renderProgCards(); renderOrder(); try{ withRender(); }catch(x){}
   }
   /* Armen 2026-12-21: an order for 2+ people names the other people (relation, name, phone). Payment is accepted either way;
@@ -6704,6 +6704,8 @@ Object.assign(D,{
 'Eat healthy':['Առողջ սնվել','Здоровое питание','Comer sano'],
 'A good way to start':['Լավ սկիզբ','Хорошее начало','Un buen comienzo'],
 'Balanced meals, no counting':['Հավասարակշռված սնունդ՝ առանց հաշվելու','Сбалансированное питание без подсчётов','Comidas balanceadas, sin contar'],
+'Two months, one payment':['Երկու ամիս՝ մեկ վճարումով','Два месяца одним платежом','Dos meses en un solo pago'],
+'2-month price for every person':['2 ամսվա գինը՝ յուրաքանչյուր անձի համար','Цена 2 месяцев для каждого человека','Precio de 2 meses para cada persona'],
 'Best value':['Ամենաշահավետը','Выгоднее всего','Mejor precio'],
 'People:':['Անձ՝','Человек:','Personas:'],
 'before group discount':['մինչև խմբային զեղչը','до групповой скидки','antes del descuento de grupo'],
@@ -6713,7 +6715,7 @@ Object.assign(D,{
 'Group discount available — we will call you with your price':['Հասանելի է խմբային զեղչ․ կզանգենք ձեր գնով','Доступна групповая скидка — мы позвоним с ценой','Hay descuento de grupo: te llamamos con tu precio'],
 'Number of people':['Անձերի քանակ','Количество человек','Número de personas'],
 'Group discount is confirmed by phone.':['Խմբային զեղչը հաստատվում է հեռախոսով։','Групповая скидка подтверждается по телефону.','El descuento de grupo se confirma por teléfono.'],
-'Lose weight or eat healthy, for 1, 2 or 4 weeks. We calculate your calories.':['Նիհարել կամ առողջ սնվել՝ 1, 2 կամ 4 շաբաթով։ Մենք հաշվարկում ենք քո կալորիաները։','Похудение или здоровое питание на 1, 2 или 4 недели. Мы рассчитаем калории.','Bajar de peso o comer sano, por 1, 2 o 4 semanas. Calculamos tus calorías.'],
+'Lose weight or eat healthy, for 1, 2, 4 or 8 weeks. We calculate your calories.':['Նիհարել կամ առողջ սնվել՝ 1, 2, 4 կամ 8 շաբաթով։ Մենք հաշվարկում ենք քո կալորիաները։','Похудение или здоровое питание на 1, 2, 4 или 8 недель. Мы рассчитаем калории.','Bajar de peso o comer sano, por 1, 2, 4 u 8 semanas. Calculamos tus calorías.'],
 'week programs':['շաբաթյա ծրագրեր','недельные программы','programas por semanas'],
 'Lose weight · 4 weeks · Day 16 · 1,700 kcal/day':['Նիհարել · 4 շաբաթ · 16-րդ օր · 1700 կկալ/օր','Похудение · 4 недели · день 16 · 1700 ккал/день','Bajar de peso · 4 semanas · Día 16 · 1.700 kcal/día'],
 'Since 2019 · Fresh every day':['2019-ից · Թարմ ամեն օր','С 2019 · Свежее каждый день','Desde 2019 · Fresco cada día'],
@@ -6729,7 +6731,7 @@ Object.assign(D,{
 'Ordering for 2 or more people at one address?':['Պատվիրու՞մ եք 2 կամ ավելի անձի համար՝ նույն հասցեով','Заказываете на 2 и более человек по одному адресу?','¿Pides para 2 o más personas en la misma dirección?'],
 'Enter the number of people to see your group price.':['Նշեք անձերի քանակը՝ խմբային գինը տեսնելու համար։','Укажите количество человек, чтобы увидеть групповую цену.','Indica cuántas personas para ver tu precio de grupo.'],
 'Choose 2 or more people to see the group price':['Ընտրեք 2 կամ ավելի անձ՝ խմբային գինը տեսնելու համար','Выберите 2 и более человек, чтобы увидеть цену','Elige 2 o más personas para ver el precio de grupo'],
-'Group price per person at one address: 2 weeks $650 · 4 weeks $1,200':['Խմբային գինը մեկ անձի համար՝ նույն հասցեով․ 2 շաբաթ $650 · 4 շաբաթ $1,200','Групповая цена с человека по одному адресу: 2 недели $650 · 4 недели $1,200','Precio de grupo por persona en una dirección: 2 semanas $650 · 4 semanas $1,200'],
+'Group price per person at one address: 2 weeks $650 · 4 weeks $1,200 · 8 weeks $2,400':['Խմբային գինը մեկ անձի համար՝ նույն հասցեով․ 2 շաբաթ $650 · 4 շաբաթ $1,200 · 8 շաբաթ $2,400','Групповая цена с человека по одному адресу: 2 недели $650 · 4 недели $1,200 · 8 недель $2,400','Precio de grupo por persona en una dirección: 2 semanas $650 · 4 semanas $1,200 · 8 semanas $2,400'],
 'Group price for one address applied.':['Կիրառված է խմբային գինը՝ նույն հասցեի համար։','Применена групповая цена для одного адреса.','Precio de grupo aplicado para una dirección.'],
 'each':['յուրաքանչյուրը','с человека','por persona'],'Total:':['Ընդամենը՝','Итого:','Total:'],'You save':['Խնայում եք','Экономия','Ahorras'],
 'No group discount on 1 week':['Մեկ շաբաթի համար խմբային զեղչ չկա','На 1 неделю групповой скидки нет','Sin descuento de grupo en 1 semana'],
