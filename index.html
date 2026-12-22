@@ -2942,7 +2942,15 @@ document.documentElement.classList.remove('hero-wait');
   $$('.nb-back').forEach(function(b){ b.onclick=function(){ goTo(HI-1); }; });
   $$('.nb-fwd').forEach(function(b){ b.onclick=function(){ goTo(HI+1); }; });
   $$('a.logo').forEach(function(a){ a.addEventListener('click',function(e){ var h=location.hash||'#home'; if(h==='#home'){ e.preventDefault(); window.scrollTo({top:0,behavior:'smooth'}); } }); });
-  window.addEventListener('scroll',function(){ $('#toTop').hidden = window.scrollY<500; },{passive:true});
+  /* Armen 2026-12-22 (Բ): the floating ↑ hides at the bottom of the page (footer «Cookie settings») and whenever a button/link/field is under it on a phone («Бесплатно», promo «+»), so a finger never taps ↑ by mistake */
+  var ttRaf=0, ttSel='a,button,input,select,textarea,label,[role=button],[tabindex]:not([tabindex="-1"])';
+  function ttCheck(){ ttRaf=0; var b=$('#toTop'); if(!b) return; var hide=window.scrollY<500; var de=document.documentElement;
+    if(!hide && window.innerHeight+window.scrollY >= de.scrollHeight-180) hide=true;
+    if(!hide){ var was=b.hidden; b.hidden=false; var r=b.getBoundingClientRect(); var pts=[[r.left+r.width/2,r.top+r.height/2],[r.left+6,r.top+6],[r.right-6,r.bottom-6],[r.left+6,r.bottom-6],[r.right-6,r.top+6]];
+      b.style.pointerEvents='none'; for(var i=0;i<pts.length&&!hide;i++){ var el=document.elementFromPoint(pts[i][0],pts[i][1]); var c=el&&el.closest&&el.closest(ttSel); if(c && c!==b && !b.contains(c) && !c.closest('#island,.island,#ckBar')) hide=true; } b.style.pointerEvents=''; if(was&&hide){ b.hidden=true; return; } }
+    b.hidden=hide; }
+  function ttQ(){ if(!ttRaf) ttRaf=requestAnimationFrame(ttCheck); }
+  window.addEventListener('scroll',ttQ,{passive:true}); window.addEventListener('resize',ttQ,{passive:true});
   $('#toTop').onclick=function(){ window.scrollTo({top:0,behavior:'smooth'}); };
   /* agent 2026-12-22: a focused link/control under the floating ↑ hides the ↑ until focus moves on (WCAG 2.4.11) */
   document.addEventListener('focusin',function(e){ var b=$('#toTop'); if(!b) return; var t=e.target; if(!t||t===b||!t.getBoundingClientRect){ b.classList.remove('tt-under'); return; } b.classList.remove('tt-under'); if(b.hidden) return; var r=t.getBoundingClientRect(), q=b.getBoundingClientRect(); if(r.right>q.left&&r.left<q.right&&r.bottom>q.top&&r.top<q.bottom) b.classList.add('tt-under'); });
