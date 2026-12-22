@@ -4764,7 +4764,11 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
       '<div class="uplbl">My circles</div><p class="tiny" style="margin:0">Choose the order of the circles with ↑ ↓ and turn each one on or off.</p><div id="setRings" class="ro-list"></div>'+
       notifSet()+
       '<div class="uplbl">Apricota news</div><div class="ns-row"><span class="ns-t"><b><span aria-hidden="true">📣</span> <span>News, offers and dish ratings</span></b><small>By email and text. Optional, turn off any time.</small></span><button type="button" class="sw'+((mktGet()||{}).on?' on':'')+'" id="setMkt" aria-pressed="'+!!(mktGet()||{}).on+'" aria-label="News, offers and dish ratings"><i></i></button></div>'+
-      '<button type="button" class="btn btn-green" id="setDone" style="width:100%">Done</button>';
+      '<button type="button" class="btn btn-green" id="setDone" style="width:100%">Done</button>'+
+      /* Armen 2026-12-22 (Apple 5.1.1(v)): the account actions are where people look for them — at the bottom of Settings */
+      (typeof MB!=='undefined'&&MB.user?'<div class="uplbl">Account</div><button type="button" class="btn btn-line" id="setMe" style="width:100%">👤 My details</button><button type="button" class="btn btn-line js-out pf-out" style="width:100%">↪ Log out</button><div class="pf-del"><button type="button" class="lnk" id="setDel">Delete my account</button></div>':'');
+    if($('#setMe')) $('#setMe').onclick=function(){ habK='me'; meSheet(); var sh=document.querySelector('#habSheet>.sheet'); if(sh) sh.scrollTop=0; };
+    if($('#setDel')) $('#setDel').onclick=delSheet;
     $$('[data-su]').forEach(function(b){ b.onclick=function(){ setUnits('all',b.dataset.su); settingsSheet(); toast('Units saved'); }; });
     $$('[data-sf]').forEach(function(b){ b.onclick=function(){ U.first=b.dataset.sf; setUnits('first',b.dataset.sf); settingsSheet(); toast('Units saved'); }; });
     $$('[data-ns]').forEach(function(b){ b.onclick=function(){ var H=A.hl, k=b.dataset.ns, on=!(H.rem[k]!==false&&(H.rem[k]||k==='renew'||k==='weekly')); H.rem[k]=on; saveHL(); var sh=document.querySelector('#habSheet>.sheet'), st=sh?sh.scrollTop:0, wy=window.scrollY; settingsSheet(); if(A.tab==='health') renderApp(); if(sh) sh.scrollTop=st; window.scrollTo(0,wy); var nb=document.querySelector('#habBody [data-ns="'+k+'"]'); if(nb) try{ nb.focus({preventScroll:true}); }catch(x){} }; });
@@ -7175,7 +7179,7 @@ Object.assign(D,{
 "Small steps beat big plans":["Փոքր քայլերը ավելի լավն են, քան մեծ պլանները", "Маленькие шаги лучше больших планов", "Pasos pequeños mejor que grandes planes"],
 "Changing everything at once rarely lasts. Pick one small habit, do it every day for two weeks, then add the next one.":["Ամեն ինչ միանգամից փոխելը հազվադեպ է երկար տևում։ Ընտրեք մեկ փոքր սովորություն, արեք այն ամեն օր երկու շաբաթ, հետո ավելացրեք հաջորդը։", "Менять всё сразу редко получается надолго. Выберите одну маленькую привычку, выполняйте её каждый день две недели, потом добавьте следующую.", "Cambiarlo todo a la vez rara vez dura. Elige un hábito pequeño, hazlo cada día durante dos semanas y luego añade el siguiente."],
 "Questionnaire":["Հարցաշար", "Анкета", "Cuestionario"],
-"Settings":["Կարգավորումներ", "Настройки", "Ajustes"],
+"Settings":["Կարգավորումներ", "Настройки", "Ajustes"], "Account":["Հաշիվ", "Аккаунт", "Cuenta"],
 "My orders":["Իմ պատվերները", "Мои заказы", "Mis pedidos"],
 "Total paid":["Ընդհանուր վճարված", "Всего оплачено", "Total pagado"],
 "Food days":["Սննդի օրեր", "Дни питания", "Días de comida"],
