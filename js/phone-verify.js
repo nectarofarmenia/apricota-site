@@ -12,7 +12,7 @@
   function msg(t,k){ var m=$('aPhvM'); if(!m) return; m.textContent=t||''; m.className='phv-msg'+(k?' '+k:''); }
   function paint(){ var c=$('aPhv'); if(!c) return; var m=mb(), u=m&&m.user;
     if(!u){ c.hidden=true; st.uid=null; st.ver=null; return; }
-    if(st.uid!==u.id){ st.uid=u.id; st.ver=null; if(!st.busy){ st.busy=1; call({action:'status'}).then(function(r){ st.busy=0; st.ver=!!(r&&r.verified); paint(); }).catch(function(){ st.busy=0; }); } }
+    if(st.uid!==u.id){ st.uid=u.id; st.ver=null; if(!st.busy){ st.busy=1; call({action:'status'}).then(function(r){ st.busy=0; if(r&&r.ok){ st.ver=!!r.verified; paint(); } else st.uid=null; }).catch(function(){ st.busy=0; st.uid=null; }); } }
     c.hidden=st.ver!==false;
     var n=$('aPhvN'); if(n&&!n.value){ var md=u.user_metadata||{}; n.value=fmt(md.phone)||''; } }
   document.addEventListener('submit',function(e){
