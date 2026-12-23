@@ -28,7 +28,7 @@
       (function(){ var sv=PLANS.filter(function(p){ return p.group<p.price; });
         return '<div class="card plan pl-disc" id="plDisc" hidden><span class="tagb">Group discount</span><div class="pd-ic" aria-hidden="true">👨‍👩‍👧</div><div class="wk">Order for 2 or more people</div>'+
           '<p style="margin:0;font-size:16px"><span>At one address, every person pays less:</span></p><ul class="pd-l">'+sv.map(function(p){ return '<li><b>'+p.label+'</b>: <span class="num">'+money(p.group)+'</span> <span>instead of</span> <s class="num">'+money(p.price)+'</s> · <span>save</span> <b class="num">'+money(p.price-p.group)+'</b> <span>per person</span></li>'; }).join('')+'</ul>'+
-          '<p class="tiny" style="margin:0"><span>No group discount on 1 week.</span> <span>We confirm your group price by phone.</span></p>'+
+          '<p class="tiny" style="margin:0"><span>No group discount on 1 week.</span> <span>We confirm your group price by phone.</span></p>'+'<p class="tiny pd-fam" style="margin:0"><span>Different addresses, for example your parents?</span> <a href="#order" class="lnk">Order for a family member</a></p>'+
           (n>1?'<p class="pd-on" role="status"><span>Group price is on for</span> <b class="num">'+n+'</b> <span>people</span> ✓</p>':'')+
           '<button type="button" class="btn btn-peach" id="plDiscGo" style="margin-top:auto">'+(n>1?'Change the number of people':'See my group price')+'</button></div>'; })();
     $$('[data-len]',box).forEach(function(a){ a.onclick=function(){ S.len=+a.dataset.len; renderOrder(); }; });
