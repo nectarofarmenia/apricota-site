@@ -27,6 +27,7 @@ a{color:var(--g)}
 @media (max-width:860px){main,body>footer{padding-left:56px!important}}
 /* agent 2026-12-19: long Armenian words (e.g. «անհանդուրժողականությունների») ran past a 320 px screen after the ♿ padding */
 main,body>footer{overflow-wrap:break-word}
+a[href^="tel:"]{white-space:nowrap} /* agent 2026-12-23: phone number never breaks across lines */
 </style>
 <script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false};</script>
 <script src="/a11y.js?v=2" defer></script>

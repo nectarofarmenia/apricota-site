@@ -16,6 +16,15 @@ window.APRI_DISHKEY=function(hy){ var orig=String(hy||'').trim().replace(/Ցեզ
 var DK_GEN={'ապուր':['Soup','Суп','Sopa'],'աղցան':['Salad','Салат','Ensalada'],'շիլա':['Porridge','Каша','Gachas'],'ձվածեղ':['Omelette','Омлет','Tortilla'],'նախաճաշ':['Breakfast','Завтрак','Desayuno'],'աղանդեր':['Dessert','Десерт','Postre'],'սնակ':['Snack','Перекус','Snack']};
 var DK_TAIL={'հավով':['with chicken','с курицей','con pollo'],'տավարով':['with beef','с говядиной','con ternera'],'հնդկահավով':['with turkey','с индейкой','con pavo'],'ձկով':['with fish','с рыбой','con pescado'],'սաղմոնով':['with salmon','с лососем','con salmón'],'ծովամթերքով':['with seafood','с морепродуктами','con mariscos'],'բանջարեղենով':['with vegetables','с овощами','con verduras'],'սնկով':['with mushrooms','с грибами','con champiñones'],'քինուայով':['with quinoa','с киноа','con quinoa'],'բրնձով':['with rice','с рисом','con arroz'],'հնդկաձավարով':['with buckwheat','с гречкой','con trigo sarraceno'],'պանրով':['with cheese','с сыром','con queso'],'ձվով':['with egg','с яйцом','con huevo'],'և':['and','и','y']};
 var D={
+/* agent 2026-12-23: screen-reader names that stayed English in hy/ru/es */
+"Clock":["Ժամի ձևաչափ","Формат времени","Formato de hora"],
+"App":["Հավելված","Приложение","Aplicación"],
+"Weight trend over the last 16 days":["Քաշի փոփոխությունը վերջին 16 օրում","Динамика веса за последние 16 дней","Tendencia del peso en los últimos 16 días"],
+"I go to bed at · hour":["Քնում եմ ժամը · ժամ","Ложусь спать в · часы","Me acuesto a las · hora"],
+"I go to bed at · minutes":["Քնում եմ ժամը · րոպե","Ложусь спать в · минуты","Me acuesto a las · minutos"],
+"I wake up at · hour":["Արթնանում եմ ժամը · ժամ","Просыпаюсь в · часы","Me despierto a las · hora"],
+"I wake up at · minutes":["Արթնանում եմ ժամը · րոպե","Просыпаюсь в · минуты","Me despierto a las · minutos"],
+"Magnesium":["Մագնեզիում","Магний","Magnesio"],
 "apricota home":["Apricota՝ գլխավոր էջ", "Apricota — главная", "Apricota — inicio"],
 "Today's meals clock":["Այսօրվա ուտեստների ժամացույց", "Часы блюд на сегодня", "Reloj de las comidas de hoy"],
 "Today's meals":["Այսօրվա ուտեստները", "Блюда на сегодня", "Comidas de hoy"],

@@ -2521,8 +2521,9 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
       if(typeof MB!=='undefined'&&MB.user&&(!PL||window.APRI_PLAN_UID!==MB.user.id)){ planLoad(); P.innerHTML='<div class="plist"><p class="tiny" style="margin:0">…</p></div>'; }
       else {
         var stp={}, ds=[]; if(PL&&PL.linked){ (PL.stop||[]).forEach(function(x){ stp[x]=1; }); ds=(PL.days||[]).slice(); if(!ds.length&&pDate(PL.start)&&pDate(PL.end)){ for(var t1=pDate(PL.start),e1=pDate(PL.end),g1=0;t1<=e1&&g1<400;t1=new Date(t1.getFullYear(),t1.getMonth(),t1.getDate()+1),g1++) ds.push(pIso(t1)); } }
+        if(!(typeof MB!=='undefined'&&MB.user)&&!ds.length){ for(var g2=-15;g2<13;g2++){ var t2=new Date(); t2=new Date(t2.getFullYear(),t2.getMonth(),t2.getDate()+g2); ds.push(pIso(t2)); } } /* agent 2026-12-23: guest example = the same sample program as the header (4 weeks, day 16, 12 days left), not «No program yet» */
         var lst=ds.filter(function(x){ return !stp[x]; }).sort(), tI=(PL&&PL.today)||pIso(new Date());
-        if(!lst.length){ P.innerHTML='<div class="plist"><div class="prow"><b class="hh">No program yet</b><span class="tsub">When your program starts, its dates and days appear here.</span></div><a class="btn btn-peach" href="#order" style="width:100%">Choose a program</a></div>'; }
+        if(!lst.length){ P.innerHTML='<div class="plist"><div class="prow" style="display:block"><b class="hh" style="display:block">No program yet</b><span class="tsub" style="display:block;margin-top:4px">When your program starts, its dates and days appear here.</span></div><a class="btn btn-peach" href="#order" style="width:100%">Choose a program</a></div>'; }
         else { var fu=lst.filter(function(x){ return x>=tI; }), dn=lst.length-fu.length+(fu[0]===tI?1:0), act=fu.length>0;
           var cur={real:1,prog:'Apricota',len:'<span>'+lst.length+' '+(lst.length===1?'day':'days')+'</span>',from:lst[0],to:lst[lst.length-1],done:Math.max(0,Math.min(dn,lst.length)),days:lst.length,st:act?'a':'c'};
           P.innerHTML='<div class="plist">'+tcBlock([cur])+'<a class="btn btn-peach" href="#order" style="width:100%">Renew program</a></div>'; }
