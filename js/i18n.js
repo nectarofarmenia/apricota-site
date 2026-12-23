@@ -258,7 +258,7 @@ var D={
 '[Hero photo: a full day of meals, top-down]':['[Գլխավոր լուսանկար՝ ամբողջ օրվա ուտեստները]','[Главное фото: блюда на весь день]','[Foto principal: las comidas de un día]'],
 "Tomorrow's menu":['Վաղվա մենյուն','Меню на завтра','Menú de mañana'],
 'Breakfast':['Նախաճաշ','Завтрак','Desayuno'],
-'Fruit snack':['Մրգային նախուտեստ','Фруктовый перекус','Snack de fruta'],
+'Fruit snack':['Մրգային նախուտեստ','Фруктовый перекус','Merienda de fruta'],
 'Lunch':['Ճաշ','Обед','Almuerzo'],
 'Snack':['Նախուտեստ','Перекус','Snack'],
 'Dinner':['Ընթրիք','Ужин','Cena'],
@@ -1800,7 +1800,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Accessibility":["Հասանելիություն","Доступность","Accesibilidad"]
 };for(var k in X){if(!D[k])D[k]=X[k];}})();
 ;(function(){var X={"Remind me":["Հիշեցնել","Напоминать","Recordarme"],"Reminders on":["Հիշեցումները միացված են","Напоминания включены","Recordatorios activos"],"Time to eat!":["Ուտելու ժամն է","Пора есть!","¡Hora de comer!"],"Reminders on · you’ll hear this at meal time":["Հիշեցումները միացված են · այս ձայնը կհնչի ուտելու ժամին","Напоминания включены · этот звук прозвучит во время еды","Recordatorios activos · oirás esto a la hora de comer"],"Meal reminders":["Ուտելու հիշեցումներ","Напоминания о еде","Recordatorios de comidas"]};
-var ML={"Breakfast":["Նախաճաշ","Завтрак","Desayuno"],"Fruit snack":["Մրգային նախուտեստ","Фруктовый перекус","Snack de fruta"],"Lunch":["Ճաշ","Обед","Almuerzo"],"Snack":["Նախուտեստ","Перекус","Snack"],"Dinner":["Ընթրիք","Ужин","Cena"]}, IC={"Breakfast":"🥣","Fruit snack":"🍎","Lunch":"🥗","Snack":"🍓","Dinner":"🍲"};
+var ML={"Breakfast":["Նախաճաշ","Завтрак","Desayuno"],"Fruit snack":["Մրգային նախուտեստ","Фруктовый перекус","Merienda de fruta"],"Lunch":["Ճաշ","Обед","Almuerzo"],"Snack":["Նախուտեստ","Перекус","Snack"],"Dinner":["Ընթրիք","Ужин","Cena"]}, IC={"Breakfast":"🥣","Fruit snack":"🍎","Lunch":"🥗","Snack":"🍓","Dinner":"🍲"};
 for(var n in ML){ var a=ML[n]; X[n+' in 15 minutes '+IC[n]]=[a[0]+'՝ 15 րոպեից '+IC[n],a[1]+' через 15 минут '+IC[n],a[2]+' en 15 minutos '+IC[n]]; X['Time for '+n+' '+IC[n]]=['Ժամանակն է՝ '+a[0]+' '+IC[n],'Пора: '+a[1].toLowerCase()+' '+IC[n],'Hora de: '+a[2].toLowerCase()+' '+IC[n]]; }
 for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
 ;(function(){var X={"Add your name":["Ավելացնել անունը","Добавить имя","Añadir tu nombre"],"Your first and last name":["Ձեր անունը և ազգանունը","Ваше имя и фамилия","Tu nombre y apellido"]};for(var k in X){ if(!D[k]) D[k]=X[k]; }})();
