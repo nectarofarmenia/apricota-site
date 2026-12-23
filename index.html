@@ -602,6 +602,8 @@ html body .hero-art .dc-clock{font-size:14px!important}
 html body .hero-art .dc-l{font-size:9px!important}
 html body .hero-art .dc-t{font-size:12px!important}
 }
+/* phone turned sideways (≤500 px tall): the day clock can't be readable there, so the hero is text only and the kcal badge sits above the title (Armen 2026-12-22) */
+@media (orientation:landscape) and (max-height:500px){html body .hero-art{display:none!important}html body .wrap.hero{grid-template-columns:1fr!important}html body .hero .kcal-tag.kt-low{position:static!important;display:inline-block;transform:none!important;font-size:13px!important;padding:7px 14px!important;margin:0 0 10px;border-radius:99px!important}}
 #calcForm input[aria-invalid=true]{border-color:#B42318!important;box-shadow:0 0 0 2px #B42318!important}</style>
 </head><body>
 <script>
@@ -705,6 +707,11 @@ label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14p
 .hdr-menu button:hover,.hdr-menu button:focus-visible{background:#E6F4F1}.hdr-menu .js-out{color:#B4361A}
 .pf-out{margin-top:6px}.pf-in{display:flex;flex-direction:column;gap:10px;margin-top:6px}
 .progs{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+@media (min-width:700px) and (max-width:1059px){.progs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1060px){.progs{grid-template-columns:repeat(4,minmax(0,1fr))}.progs .plan{padding:24px}.progs .plan .pr{font-size:40px}}
+/* group card as a full-width strip when the program cards fill whole rows (Armen 2026-12-22: no empty grid slots) */
+.pl-disc.wide{grid-column:1/-1;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;column-gap:24px;row-gap:6px;align-items:center}.pl-disc.wide .pd-ic{grid-row:1/span 3}.pl-disc.wide .wk,.pl-disc.wide>p,.pl-disc.wide .pd-l{grid-column:2}.pl-disc.wide .pd-l{flex-direction:row;flex-wrap:wrap;gap:6px 22px}.pl-disc.wide #plDiscGo{grid-column:3;grid-row:1/span 3;margin-top:0!important}.pl-disc.wide .tiny,.pl-disc.wide .pd-on{grid-column:2/-1}
+@media (max-width:760px){.pl-disc.wide{grid-template-columns:1fr}.pl-disc.wide>*{grid-column:1!important;grid-row:auto!important}}
 .pl-disc{background:linear-gradient(160deg,#FFF1E8,#FFE0CF)!important}.pl-disc[hidden]{display:none!important}.pl-disc .pd-ic{font-size:44px;line-height:1}.pl-disc .pd-l{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:16px}.pl-disc s{color:#6B5A50}.pl-disc .pd-on{margin:0;padding:10px 12px;border-radius:12px;background:#fff;color:#1F4E46;font-weight:800;font-size:15px}
 .prog{padding:32px;display:flex;flex-direction:column;gap:14px}
 .prog .days{font:900 46px var(--display);color:var(--ink)}
@@ -1566,6 +1573,7 @@ html,body{max-width:100%;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x
 .mfilters .chip.on{background:var(--green-btn);color:#fff;box-shadow:none}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
 @media (min-width:700px){.dgrid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+@media (min-width:1060px){.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}} /* 12 dishes = 3 full rows (Armen 2026-12-22: no empty grid slots) */
 .dc{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(47,93,80,.06);display:flex;flex-direction:column}
 .dph{position:relative;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 .dph svg{width:38%;height:38%;opacity:.9}
@@ -1916,6 +1924,8 @@ footer#siteFooter{border-radius:30px 30px 0 0;margin-top:20px}
 .band-green.layer::before,footer#siteFooter::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:.25;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E")}
 .band-green.layer>*,footer#siteFooter>*{position:relative}
 footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center}
+@media (min-width:900px){html body footer .cols{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr)!important}footer .fbrand{grid-column:auto;align-items:flex-start;text-align:left}} /* desktop: brand | Explore | Contact in one row, no empty half (Armen 2026-12-22) */
+footer .fbrand .alogo .alg{color:#fff} /* logo readable on the green footer */
 /* my Apricota */
 #v-my-apri .app{box-shadow:var(--card-sh)!important;background:linear-gradient(180deg,#FFFFFF 0%,#FFFBF8 100%)!important}
 .a-chart,.a-dash{box-shadow:var(--card-sh)}
@@ -1924,7 +1934,7 @@ footer .fbrand{grid-column:1/-1;display:flex;flex-direction:column;align-items:c
 .view:not(#v-admin):not(#v-driver) h1,.view:not(#v-admin):not(#v-driver) .h2{letter-spacing:-.015em}
 
 /* home: the free tools are little working widgets */
-@media (min-width:1000px){#free .free-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (min-width:1000px){#free .free-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}#free .free-grid>:first-child:nth-last-child(5){grid-column:span 2}} /* 5 cards = 2 + 3, no empty slot */
 .free .fx{margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(180deg,#FFF8F3,#FFF1E8);box-shadow:inset 0 0 0 1px rgba(29,77,72,.06);display:flex;flex-direction:column;gap:8px;color:var(--ink)}
 .fx-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.fx-row b{font:900 22px var(--display)}.fx-arrow{color:#E8865A;font-weight:900}
 .fx-note{font-size:13px;color:#5C6F6B}.fx-note b{color:var(--ink)}
@@ -2338,7 +2348,7 @@ document.documentElement.classList.remove('hero-wait');
   var mq=window.matchMedia('(max-width:699px)');
   var tag=stage.querySelector('.kcal-tag');
   /* agent 2026-12-20: phone held sideways (short screen) — the small clock was covered by the «1700 kcal / day» badge, so the badge moves above the headline there too */
-  var mqT=window.matchMedia('(max-width:699px), (orientation:landscape) and (max-height:500px) and (pointer:coarse)');
+  var mqT=window.matchMedia('(max-width:699px), (orientation:landscape) and (max-height:500px)');
   function place(){ if(mq.matches){ if(card.parentNode!==txt){ txt.appendChild(card); card.classList.add('mc-low'); } }
     else { if(card.parentNode!==stage){ stage.appendChild(card); card.classList.remove('mc-low'); } }
     if(mqT.matches){ if(tag&&tag.parentNode!==txt){ txt.insertBefore(tag, txt.firstChild); tag.classList.add('kt-low'); } }
@@ -2880,7 +2890,7 @@ document.documentElement.classList.remove('hero-wait');
     var go=$('#plDiscGo'); if(go) go.onclick=function(){ if(S.people<2) setPeople(2); var g=document.querySelector('#programs .card.group'); if(g) g.scrollIntoView({behavior:'smooth',block:'center'}); };
     progDisc();
   }
-  function progDisc(){ var box=$('#progCards'), d=$('#plDisc'); if(!box||!d) return; var cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length; d.hidden=!(cols>1&&PLANS.length%cols); }
+  function progDisc(){ var box=$('#progCards'), d=$('#plDisc'); if(!box||!d) return; var cols=getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length; var full=!(PLANS.length%cols); d.hidden=!(cols>1); d.classList.toggle('wide',cols>1&&full); }
   window.addEventListener('resize',function(){ clearTimeout(progDisc.t); progDisc.t=setTimeout(progDisc,150); });
   /* the section can be hidden (another page / app screen) when the cards are drawn: re-check whenever the grid's size changes or it scrolls into view */
   (function(){ var bx=document.getElementById('progCards'); if(!bx) return; if(window.ResizeObserver) new ResizeObserver(function(){ progDisc(); }).observe(bx);
