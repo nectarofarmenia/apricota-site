@@ -5369,7 +5369,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         var lst=ds.filter(function(x){ return !stp[x]; }).sort(), tI=(PL&&PL.today)||pIso(new Date());
         if(!lst.length){ P.innerHTML='<div class="plist"><div class="prow"><b class="hh">No program yet</b><span class="tsub">When your program starts, its dates and days appear here.</span></div><a class="btn btn-peach" href="#order" style="width:100%">Choose a program</a></div>'; }
         else { var fu=lst.filter(function(x){ return x>=tI; }), dn=lst.length-fu.length+(fu[0]===tI?1:0), act=fu.length>0;
-          var cur={real:1,prog:'Apricota',len:lst.length+' '+(lst.length===1?'day':'days'),from:lst[0],to:lst[lst.length-1],done:Math.max(0,Math.min(dn,lst.length)),days:lst.length,st:act?'a':'c'};
+          var cur={real:1,prog:'Apricota',len:'<span>'+lst.length+' '+(lst.length===1?'day':'days')+'</span>',from:lst[0],to:lst[lst.length-1],done:Math.max(0,Math.min(dn,lst.length)),days:lst.length,st:act?'a':'c'};
           P.innerHTML='<div class="plist">'+tcBlock([cur])+'<a class="btn btn-peach" href="#order" style="width:100%">Renew program</a></div>'; }
       }
     } else if(A.tab==='__noeat'){ neRender(P);
