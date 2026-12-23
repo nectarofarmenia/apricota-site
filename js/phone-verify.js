@@ -13,7 +13,8 @@
   function paint(){ var c=$('aPhv'); if(!c) return; var m=mb(), u=m&&m.user;
     if(!u){ c.hidden=true; st.uid=null; st.ver=null; return; }
     if(st.uid!==u.id){ st.uid=u.id; st.ver=null; if(!st.busy){ st.busy=1; call({action:'status'}).then(function(r){ st.busy=0; if(r&&r.ok){ st.ver=!!r.verified; paint(); } else st.uid=null; }).catch(function(){ st.busy=0; st.uid=null; }); } }
-    c.hidden=st.ver!==false;
+    c.hidden=!(st.ver===false||st.chg);
+    var h=$('aPhvH'); if(h) h.textContent=st.chg&&st.ver?'Change your phone number':'Confirm your phone';
     var n=$('aPhvN'); if(n&&!n.value){ var md=u.user_metadata||{}; n.value=fmt(md.phone)||''; } }
   document.addEventListener('submit',function(e){
     if(e.target.id==='aPhvF1'){ e.preventDefault(); var n=$('aPhvN'), d=String(n.value).replace(/\D/g,'').slice(-10);
@@ -28,11 +29,13 @@
       if(code.length<4){ msg('Enter the code from the text.','err'); c.setAttribute('aria-invalid','true'); c.focus(); return; }
       c.removeAttribute('aria-invalid'); var b2=$('aPhvOk'); b2.disabled=true; msg('Checking…');
       call({action:'check',phone:st.ph,code:code}).then(function(r){ b2.disabled=false;
-        if(r&&r.ok&&r.verified){ st.ver=true; msg('Phone confirmed.','ok'); setTimeout(function(){ location.reload(); },900); }
+        if(r&&r.ok&&r.verified){ st.ver=true; st.chg=false; msg('Phone confirmed.','ok'); setTimeout(function(){ location.reload(); },900); }
         else msg(r&&r.error==='limit'?'Too many tries. Please wait an hour or call us at (515) 522-5555.':'That code is not right or has expired. Try again or send a new code.','err'); })
       .catch(function(){ b2.disabled=false; msg('Please sign in again and try once more.','err'); });
     }
   });
   document.addEventListener('click',function(e){ if(e.target&&e.target.id==='aPhvBack'){ $('aPhvF2').hidden=true; $('aPhvF1').hidden=false; msg(''); $('aPhvN').focus(); } });
+  /* Settings → «Change phone number» (Armen 2026-12-23): the new number is proven by code; the Chef Apri card then keeps the old one as second */
+  window.apriPhoneChange=function(){ st.chg=true; paint(); var c=$('aPhv'); if(!c) return; $('aPhvF2').hidden=true; $('aPhvF1').hidden=false; msg(''); var n=$('aPhvN'); n.value=''; c.scrollIntoView({block:'center',behavior:'smooth'}); setTimeout(function(){ n.focus(); },350); };
   window.addEventListener('hashchange',paint); document.addEventListener('DOMContentLoaded',paint); setTimeout(paint,1500); setInterval(paint,5000);
 })();
