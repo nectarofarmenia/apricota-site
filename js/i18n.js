@@ -297,7 +297,7 @@ var D={
 'Start questionnaire':['Սկսել հարցաշարը','Начать анкету','Empezar cuestionario'],
 'One day on the menu':['Մեկ օր մեր մենյուից','Один день из меню','Un día del menú'],
 'The menu changes every day. Here is an example day.':['Մենյուն փոխվում է ամեն օր։ Ահա մեկ օրվա օրինակ։','Меню меняется каждый день. Вот пример одного дня.','El menú cambia cada día. Este es un ejemplo.'],
-'[Photo: breakfast]':['[Լուսանկար՝ նախաճաշ]','[Фото: завтрак]','[Foto: desayuno]'],'[Photo: fruit snack]':['[Լուսանկար՝ մրգային նախուտեստ]','[Фото: фрукты]','[Foto: snack de fruta]'],'[Photo: lunch]':['[Լուսանկար՝ ճաշ]','[Фото: обед]','[Foto: almuerzo]'],'[Photo: snack]':['[Լուսանկար՝ նախուտեստ]','[Фото: перекус]','[Foto: snack]'],'[Photo: dinner]':['[Լուսանկար՝ ընթրիք]','[Фото: ужин]','[Foto: cena]'],
+'[Photo: breakfast]':['[Լուսանկար՝ նախաճաշ]','[Фото: завтрак]','[Foto: desayuno]'],'[Photo: fruit snack]':['[Լուսանկար՝ մրգային նախուտեստ]','[Фото: фрукты]','[Foto: merienda de fruta]'],'[Photo: lunch]':['[Լուսանկար՝ ճաշ]','[Фото: обед]','[Foto: almuerzo]'],'[Photo: snack]':['[Լուսանկար՝ նախուտեստ]','[Фото: перекус]','[Foto: snack]'],'[Photo: dinner]':['[Լուսանկար՝ ընթրիք]','[Фото: ужин]','[Foto: cena]'],
 '[Dish · ingredients · kcal]':['[Ուտեստ · բաղադրություն · կկալ]','[Блюдо · состав · ккал]','[Plato · ingredientes · kcal]'],
 'FREE FOR EVERYONE · NO ORDER NEEDED':['ԱՆՎՃԱՐ ԲՈԼՈՐԻ ՀԱՄԱՐ · ԱՌԱՆՑ ՊԱՏՎԵՐԻ','БЕСПЛАТНО ДЛЯ ВСЕХ · БЕЗ ЗАКАЗА','GRATIS PARA TODOS · SIN PEDIDO'],
 'my Apricota, your free daily health companion':['my Apricota՝ քո անվճար ամենօրյա առողջության ուղեկիցը','my Apricota — ваш бесплатный помощник для здоровья','my Apricota, tu compañero diario de salud, gratis'],
