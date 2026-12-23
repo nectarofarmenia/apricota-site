@@ -27,7 +27,13 @@
     city:{en:'City',hy:'Քաղաք',ru:'Город',es:'Ciudad'},
     zip:{en:'ZIP code',hy:'Փոստային ինդեքս',ru:'Индекс',es:'Código postal'},
     foods:{en:'Allergies and foods they don’t eat',hy:'Ալերգիաներ և մթերքներ, որոնք չի ուտում',ru:'Аллергии и продукты, которые не ест',es:'Alergias y alimentos que no come'},
-    sms:{en:'Text this person about deliveries',hy:'SMS ուղարկել այս մարդուն առաքումների մասին',ru:'Отправлять этому человеку SMS о доставках',es:'Enviar mensajes a esta persona sobre las entregas'},
+    sms:{en:'Ask them by text to agree to delivery texts (they reply YES)',hy:'SMS-ով հարցնել նրան՝ համաձա՞յն է ստանալ առաքման SMS-ներ (պատասխանում է YES)',ru:'Спросить по SMS, согласен ли получать SMS о доставках (ответ YES)',es:'Preguntarle por mensaje si acepta mensajes de entrega (responde YES)'},
+    smsOk:{en:'✓ Agreed to delivery texts',hy:'✓ Համաձայն է ստանալ առաքման SMS-ներ',ru:'✓ Согласен(на) на SMS о доставках',es:'✓ Aceptó los mensajes de entrega'},
+    smsWait:{en:'⏳ Delivery texts: waiting for their YES',hy:'⏳ Առաքման SMS-ներ՝ սպասում ենք նրա YES-ին',ru:'⏳ SMS о доставках: ждём их YES',es:'⏳ Mensajes de entrega: esperando su YES'},
+    smsAsk:{en:'Ask by text about delivery texts',hy:'SMS-ով հարցնել առաքման SMS-ների մասին',ru:'Спросить по SMS о доставках',es:'Preguntar por mensaje'},
+    smsWhy:{en:'Only they can agree to texts. We send one text; after their YES the driver’s delivery texts go to them too.',hy:'SMS-ներին կարող է համաձայնել միայն ինքը։ Մենք ուղարկում ենք մեկ SMS, և նրա YES-ից հետո վարորդի առաքման SMS-ները կգնան նաև իրեն։',ru:'Согласиться на SMS может только сам человек. Мы отправим одно SMS; после его YES SMS водителя о доставке будут приходить и ему.',es:'Solo esa persona puede aceptar mensajes. Enviamos uno; tras su YES también recibirá los avisos del repartidor.'},
+    smsSent:{en:'Text sent. We will show here when they reply YES.',hy:'SMS-ն ուղարկված է։ Երբ պատասխանի YES, այստեղ կերևա։',ru:'SMS отправлено. Здесь будет видно, когда ответят YES.',es:'Mensaje enviado. Aquí verá cuando responda YES.'},
+    smsFail:{en:'We could not send the text. Check the phone number or try again later.',hy:'Չհաջողվեց ուղարկել SMS-ը։ Ստուգեք համարը կամ փորձեք ավելի ուշ։',ru:'Не удалось отправить SMS. Проверьте номер или попробуйте позже.',es:'No pudimos enviar el mensaje. Revise el número o inténtelo más tarde.'},
     consent:{en:'I have this person’s permission to share their information with Apricota (for a child: I am the parent or legal guardian).',hy:'Ես ունեմ այս մարդու թույլտվությունը՝ նրա տվյալները Apricota-ին փոխանցելու համար (երեխայի դեպքում՝ ես նրա ծնողն եմ կամ օրինական խնամակալը)։',ru:'У меня есть согласие этого человека на передачу его данных Apricota (для ребёнка: я родитель или законный опекун).',es:'Tengo permiso de esta persona para compartir sus datos con Apricota (si es menor: soy su padre, madre o tutor legal).'},
     save:{en:'Save',hy:'Պահպանել',ru:'Сохранить',es:'Guardar'},
     cancel:{en:'Cancel',hy:'Չեղարկել',ru:'Отмена',es:'Cancelar'},
@@ -86,6 +92,10 @@
   var S={list:[],form:false,err:'',inv:null,last:null};
   function sb(cb){ var a=API(); if(!a) return; a.client(cb); }
   function me(){ var a=API(); return a&&a.user(); }
+  /* Armen 2026-12-23 (legal): only the person can agree to texts — one opt-in SMS from Apricota, their YES sets sms_ok (apri-contact) */
+  function askSms(id){ sb(function(c){ c.auth.getSession().then(function(x){ var tok=x&&x.data&&x.data.session&&x.data.session.access_token; if(!tok) return;
+    fetch('https://oddqwjvqqvoeqdrnasqc.supabase.co/functions/v1/apri-verify',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:JSON.stringify({action:'fam_ask',id:id})})
+      .then(function(r){ return r.json(); }).then(function(j){ S.askMsg={id:id,t:j&&j.ok?t('smsSent'):t('smsFail')}; load(render); }).catch(function(){ S.askMsg={id:id,t:t('smsFail')}; render(); }); }); }); }
   function load(cb){ var u=me(); if(!u){ S.list=[]; return cb&&cb(); } sb(function(c){ c.from('apri_recipient').select('*').eq('payer',u.id).order('created_at').then(function(r){ S.list=r.error?[]:(r.data||[]); S.dberr=r.error?r.error.message:''; S.loaded=true; cb&&cb(); try{ drawRow(); }catch(x){} }); }); }
   function open(){ var ae=document.activeElement; if(pg.hidden) S.last=(ae&&ae!==document.body&&!pg.contains(ae))?ae:document.getElementById('aFamBtn'); pg.hidden=false; document.body.style.overflow='hidden'; render(); load(render); }
   function close(){ pg.hidden=true; document.body.style.overflow=''; /* agent 2026-12-22: show my Apricota again (the page router hid it for #family) and give focus back to the Family button (WCAG 2.4.3) */ if((location.hash||'').indexOf('#family')===0){ history.replaceState(null,'','#my-apri'); try{ window.dispatchEvent(new HashChangeEvent('hashchange')); }catch(e){} } var back=S.last; setTimeout(function(){ var b=(back&&back.isConnected&&back.offsetParent)?back:document.getElementById('aFamBtn'); if(b&&b.offsetParent&&b.focus) try{ b.focus(); }catch(e){} },120); }
@@ -128,7 +138,7 @@
         '<label>'+esc(t('addr'))+'<input type="text" id="famAddr" autocomplete="off"></label>'+
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>'+esc(t('city'))+'<input type="text" id="famCity" autocomplete="off"></label><label>'+esc(t('zip'))+'<input type="text" id="famZip" inputmode="numeric" autocomplete="off"></label></div>'+
         '<label>'+esc(t('foods'))+'<textarea id="famFoods" rows="2"></textarea></label>'+
-        '<label class="chk" id="famSmsL"><input type="checkbox" id="famSms"> <span>'+esc(t('sms'))+'</span></label>'+
+        '<label class="chk" id="famSmsL"><input type="checkbox" id="famSms" aria-describedby="famSmsW"> <span>'+esc(t('sms'))+'</span></label><p class="fam-note" id="famSmsW">'+esc(t('smsWhy'))+'</p>'+
         '<label class="chk"><input type="checkbox" id="famOk"> <span>'+esc(t('consent'))+'</span></label>'+
         (S.err?'<p class="fam-err" role="alert">'+esc(S.err)+'</p>':'')+
         '<div class="fam-row"><button class="btn btn-green" type="submit">'+esc(t('save'))+'</button><button class="btn btn-line" type="button" data-fc="1">'+esc(t('cancel'))+'</button></div></form>';
@@ -138,7 +148,7 @@
       if(!S.list.length) h+='<div class="fam-card"><p class="fam-note">'+esc(t('none'))+'</p></div>';
       S.list.forEach(function(r){ var kid=r.kind==='child', stt=kid?t('st_child'):r.member?t('st_acc'):r.invite_code?t('st_inv'):t('st_you');
         h+='<div class="fam-card" data-rid="'+esc(r.id)+'"><h2>'+esc(r.name)+'</h2><div class="fam-row"><span class="fam-tag">'+esc(r.rel||'')+'</span><span class="fam-tag'+(kid?' k':'')+'">'+esc(stt)+'</span></div>'+
-          '<p class="fam-note">'+esc([(r.address||{}).street,(r.address||{}).city,(r.address||{}).zip].filter(Boolean).join(', '))+'</p>'+
+          '<p class="fam-note">'+esc([(r.address||{}).street,(r.address||{}).city,(r.address||{}).zip].filter(Boolean).join(', '))+'</p>'+(kid||!r.phone?'':'<p class="fam-note" role="status">'+(r.sms_ok?esc(t('smsOk')):r.sms_ask_at?esc(t('smsWait'))+' <button type="button" class="lnk" data-fask="'+esc(r.id)+'">'+esc(t('smsAsk'))+'</button>':'<button type="button" class="lnk" data-fask="'+esc(r.id)+'">'+esc(t('smsAsk'))+'</button>')+(S.askMsg&&S.askMsg.id===r.id?' <span>'+esc(S.askMsg.t)+'</span>':'')+'</p>')+
           '<div class="fam-row"><a class="btn btn-green" href="#order" data-ford="'+esc(r.id)+'">'+esc(t('order'))+'</a>'+(kid?'':(!r.member?'<button type="button" class="btn btn-line" data-finv="'+esc(r.id)+'">'+esc(t('invite'))+'</button>':''))+'<button type="button" class="btn btn-line" data-frm="'+esc(r.id)+'">'+esc(t('remove'))+'</button></div>'+
           (S.inv&&S.inv.id===r.id?'<div class="fam-card" style="background:#F6FBFA"><p class="fam-note">'+esc(t('invLead'))+'</p><div class="fam-link" id="famLink">'+esc(S.inv.url)+'</div><div class="fam-row"><button type="button" class="btn btn-green" data-fcopy="1">'+esc(t('copy'))+'</button>'+(r.phone?'<a class="btn btn-line" href="sms:'+esc(String(r.phone).replace(/[^\d+]/g,''))+'?&body='+encodeURIComponent(S.inv.url)+'">'+esc(t('sendSms'))+'</a>':'')+'</div></div>':'')+
           '</div>'; });
@@ -148,15 +158,15 @@
   function bind(){
     var f=pg.querySelector('#famF');
     if(f){ var kid=f.querySelector('#famKid'), rel=f.querySelector('#famRel');
-      var sync=function(){ var k=kid.checked; f.querySelector('#famKidN').hidden=!k; f.querySelector('#famSmsL').hidden=k; if(k) f.querySelector('#famSms').checked=false; };
+      var sync=function(){ var k=kid.checked; f.querySelector('#famKidN').hidden=!k; f.querySelector('#famSmsL').hidden=k; f.querySelector('#famSmsW').hidden=k; if(k) f.querySelector('#famSms').checked=false; };
       rel.onchange=function(){ if(rel.value==='2'||rel.value==='3'){} sync(); }; kid.onchange=sync; sync();
       f.onsubmit=function(e){ e.preventDefault(); var v=function(id){ return String((f.querySelector('#'+id)||{}).value||'').trim(); };
         var zip=v('famZip').replace(/\D/g,'').slice(0,5), zs=(API()&&API().zips&&API().zips())||[];
         if(!v('famName')||!v('famAddr')||zip.length!==5||!f.querySelector('#famOk').checked){ S.err=t('need'); keep(f); render(); restore(); return; }
         if(zs.length&&zs.indexOf(zip)<0){ S.err=t('zipNo'); keep(f); render(); restore(); return; }
-        var k=kid.checked, R=rels(), rl=R[+rel.value]||'', u=me();
-        var row={payer:u.id,kind:k?'child':((rel.value==='0'||rel.value==='1')?'senior':'adult'),rel:rl,name:v('famName'),phone:k?null:(v('famPh')||null),address:{street:v('famAddr'),city:v('famCity'),zip:zip},data:{foods:v('famFoods')},sms_ok:!k&&f.querySelector('#famSms').checked,consent_at:new Date().toISOString()};
-        sb(function(c){ c.from('apri_recipient').insert(row).select('id').then(function(r){ if(r.error){ S.err=t('err')+' ('+r.error.message+')'; keep(f); render(); restore(); return; } S.form=false; S.err=''; S.q=(r.data&&r.data[0]&&r.data[0].id)||null; load(render); }); }); };
+        var k=kid.checked, R=rels(), rl=R[+rel.value]||'', u=me(), ask=!k&&f.querySelector('#famSms').checked&&!!v('famPh');
+        var row={payer:u.id,kind:k?'child':((rel.value==='0'||rel.value==='1')?'senior':'adult'),rel:rl,name:v('famName'),phone:k?null:(v('famPh')||null),address:{street:v('famAddr'),city:v('famCity'),zip:zip},data:{foods:v('famFoods')},sms_ok:false,consent_at:new Date().toISOString()};
+        sb(function(c){ c.from('apri_recipient').insert(row).select('id').then(function(r){ if(r.error){ S.err=t('err')+' ('+r.error.message+')'; keep(f); render(); restore(); return; } S.form=false; S.err=''; S.q=(r.data&&r.data[0]&&r.data[0].id)||null; if(ask&&S.q) askSms(S.q); load(render); }); }); };
     }
     var KEEP=null; function keep(fm){ KEEP={}; fm.querySelectorAll('input,select,textarea').forEach(function(i){ KEEP[i.id]=i.type==='checkbox'?i.checked:i.value; }); }
     function restore(){ if(!KEEP) return; var fm=pg.querySelector('#famF'); if(!fm) return; Object.keys(KEEP).forEach(function(id){ var i=fm.querySelector('#'+id); if(!i) return; if(i.type==='checkbox') i.checked=KEEP[id]; else i.value=KEEP[id]; }); var k=fm.querySelector('#famKid'); if(k) k.dispatchEvent(new Event('change')); }
@@ -167,6 +177,7 @@
     if((b=e.target.closest('[data-fgo]'))){ goAcct(b.dataset.fgo); return; }
     if((b=e.target.closest('[data-fa]'))){ S.form=true; S.err=''; render(); return; }
     if((b=e.target.closest('[data-fc]'))){ S.form=false; S.err=''; render(); return; }
+    if((b=e.target.closest('[data-fask]'))){ b.disabled=true; askSms(b.dataset.fask); return; }
     if((b=e.target.closest('[data-frm]'))){ if(!confirm(t('removeQ'))) return; var id=b.dataset.frm; sb(function(c){ c.from('apri_recipient').delete().eq('id',id).then(function(){ load(render); }); }); return; }
     if((b=e.target.closest('[data-finv]'))){ var id2=b.dataset.finv, r=S.list.filter(function(x){ return x.id===id2; })[0]; if(!r) return; if(r.kind==='child'){ alert(t('noChild')); return; }
       var code=r.invite_code; var done=function(cd){ S.inv={id:id2,url:location.origin+'/#invite='+cd}; render(); };
