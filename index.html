@@ -244,6 +244,7 @@ body:has(#habSheet:not([hidden])) #island,body:has(#aSheet:not([hidden])) #islan
 .alogo .alg{display:block;height:1.234em;width:4.993em;max-width:none;overflow:visible;color:#1E7B6D}
 .alogo{padding-top:0!important}
 @media (max-width:430px){.alogo .alg{height:1.064em;width:4.304em}}
+.phv-card{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:#FFF4E8;border:1px solid #F3CFA6;border-radius:18px;padding:14px 16px;margin:6px 0 12px;color:#3B2A1D}.phv-card[hidden]{display:none!important}.phv-f{flex:1 1 100%;display:flex;flex-direction:column;gap:6px}.phv-f[hidden]{display:none!important}.phv-l{font-size:13px;font-weight:600}.phv-row{display:flex;gap:8px;flex-wrap:wrap}.phv-row input{flex:1 1 180px;min-height:44px;border:1px solid #C9A57E;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:#1d1d1d}.phv-row input:focus-visible{outline:3px solid #1F6B5F;outline-offset:2px}.phv-lk{align-self:flex-start;background:none;border:0;padding:6px 0;min-height:24px;color:#7A4A1A;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}.phv-msg{flex:1 1 100%;margin:0;font-size:14px;min-height:1px}.phv-msg.err{color:#A0281E;font-weight:600}.phv-msg.ok{color:#1F6B5F;font-weight:600}
 .vcf-card{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#E3F4F0;border:1px solid #BFE3DC;border-radius:18px;padding:12px 14px;margin:6px 0 12px;color:#1D3B37}.vcf-card[hidden]{display:none!important}.vcf-ic{font-size:26px;line-height:1}.vcf-tx{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:1.4}.vcf-tx b{font-size:15px}.vcf-bt{display:flex;gap:8px}.vcf-go{background:#1F8075;color:#fff!important;text-decoration:none;font-weight:800;border-radius:999px;padding:10px 16px;min-height:44px;display:inline-flex;align-items:center}.vcf-x{background:#fff;color:#1D3B37;border:1px solid #9CC9C1;border-radius:999px;padding:10px 14px;min-height:44px;font-weight:700;cursor:pointer}.vcf-go:focus-visible,.vcf-x:focus-visible{outline:3px solid #1D3B37;outline-offset:2px}
 </style><meta name="description" content="Apricota delivers five fresh, healthy meals a day across Los Angeles: breakfast, lunch, dinner and two snacks, cooked daily. Programs for weight loss and healthy eating.">
 <meta name="theme-color" content="#1F8075">
@@ -2597,6 +2598,21 @@ document.documentElement.classList.remove('hero-wait');
       </div>
     </div>
 
+    <div class="phv-card" id="aPhv" hidden role="region" aria-labelledby="aPhvH">
+      <span class="vcf-ic" aria-hidden="true">🔐</span>
+      <div class="vcf-tx"><b id="aPhvH">Confirm your phone</b><span id="aPhvS">We text you a 6-digit code. After that your program, deliveries and messages appear here.</span></div>
+      <form class="phv-f" id="aPhvF1" novalidate>
+        <label class="phv-l" for="aPhvN">Mobile number</label>
+        <div class="phv-row"><input id="aPhvN" type="tel" inputmode="tel" autocomplete="tel" placeholder="(818) 555-0123" required><button type="submit" class="vcf-go" id="aPhvSend">Send code</button></div>
+      </form>
+      <form class="phv-f" id="aPhvF2" hidden novalidate>
+        <label class="phv-l" for="aPhvC">Code from the text</label>
+        <div class="phv-row"><input id="aPhvC" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="8" required><button type="submit" class="vcf-go" id="aPhvOk">Confirm</button></div>
+        <button type="button" class="phv-lk" id="aPhvBack">Change number or send again</button>
+      </form>
+      <p class="phv-msg" id="aPhvM" role="status" aria-live="polite"></p>
+    </div>
+
     <div class="vcf-card" id="aVcf" hidden role="region" aria-labelledby="aVcfH">
       <span class="vcf-ic" aria-hidden="true">📇</span>
       <div class="vcf-tx"><b id="aVcfH">Save Apricota to your contacts</b><span>So our delivery texts from (888) 528-1312 reach you and are not hidden as an unknown sender.</span></div>
@@ -2856,7 +2872,7 @@ document.documentElement.classList.remove('hero-wait');
 
 
 <script defer src="/js/app.js?v=ade08137ac"></script>
-<script defer src="/js/i18n.js?v=4437f16047"></script>
+<script defer src="/js/i18n.js?v=702f4a675d"></script>
 <script defer src="/js/tilt3d.js?v=99d6e7eff5"></script>
 
 <script defer src="/js/paycard.js?v=8b0da96e81"></script>
@@ -2884,6 +2900,7 @@ document.documentElement.classList.remove('hero-wait');
 </style>
 <script defer src="/js/address-autocomplete.js?v=83cc73928a"></script>
 
+<script defer src="/js/phone-verify.js?v=a96cfd556a"></script>
 <script defer src="/js/save-contact.js?v=e70b58c526"></script>
 <script defer src="/js/back-to-choice.js?v=79bea24798"></script>
 </body></html>
