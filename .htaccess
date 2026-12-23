@@ -41,3 +41,11 @@ Header set Content-Disposition "inline; filename=\"Apricota.vcf\""
   Header set Cache-Control "no-cache, must-revalidate"
 </FilesMatch>
 </IfModule>
+
+# Site code lives in /js/*.js (split out of index.html 2026-12-22 for speed). index.html links each file with ?v=<hash>
+# (tools/jsv.py); browsers still re-check every load, so a missed version bump can never leave an old copy in use.
+<IfModule mod_headers.c>
+<FilesMatch "\.js$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

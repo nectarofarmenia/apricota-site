@@ -1,0 +1,1 @@
+(function(){function z(){var b=document.querySelector('[data-pm="card"]');if(b)b.click();}if(document.readyState!=="loading")z();else document.addEventListener("DOMContentLoaded",z);})();
