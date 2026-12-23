@@ -604,6 +604,7 @@ html body .hero-art .dc-t{font-size:12px!important}
 }
 /* phone turned sideways (≤500 px tall): the day clock can't be readable there, so the hero is text only and the kcal badge sits above the title (Armen 2026-12-22) */
 @media (orientation:landscape) and (max-height:500px){html body .hero-art{display:none!important}html body .wrap.hero{grid-template-columns:1fr!important}html body .hero .kcal-tag.kt-low{position:static!important;display:inline-block;transform:none!important;font-size:13px!important;padding:7px 14px!important;margin:0 0 10px;border-radius:99px!important}}
+.call-g small .num{white-space:nowrap} /* phone number never breaks across lines (Armen 2026-12-22) */
 #calcForm input[aria-invalid=true]{border-color:#B42318!important;box-shadow:0 0 0 2px #B42318!important}</style>
 </head><body>
 <script>
@@ -2882,6 +2883,6 @@ document.documentElement.classList.remove('hero-wait');
 </style>
 <script defer src="/js/address-autocomplete.js?v=83cc73928a"></script>
 
-<script defer src="/js/save-contact.js?v=b02d6479ce"></script>
+<script defer src="/js/save-contact.js?v=e70b58c526"></script>
 <script defer src="/js/back-to-choice.js?v=79bea24798"></script>
 </body></html>
