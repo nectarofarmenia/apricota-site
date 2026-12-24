@@ -1083,7 +1083,7 @@ body{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 .ax-main .eyebrow{color:#A3401F}.hot small{color:#3A2A20!important}
 .w-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.w-add{min-height:44px;padding:0 16px;white-space:nowrap}
 .w-next{margin:0;padding:8px 12px;border-radius:12px;background:#FFF1E8;color:#7A3B1D;font-weight:700;font-size:14px}
-.w-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));width:100%;gap:8px}@media (max-width:440px){.w-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:1000px){.w-top{flex-wrap:wrap;width:100%}}
+.w-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));width:100%;gap:8px}@media (max-width:440px){.w-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.w-stats>.w-st:last-child:nth-child(odd){grid-column:1/-1}}@media (max-width:1000px){.w-top{flex-wrap:wrap;width:100%}}
 .w-st{background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 0 0 1px #EDE6DC}.w-st span{font-size:12px;color:#4F5D59;font-weight:700}.w-st b{font-size:16px;color:var(--ink)}
 .w-st.dn b{color:#17675E}.w-st.up b{color:#B4401C}
 .w-svg{width:100%;height:170px}
@@ -2410,7 +2410,7 @@ document.documentElement.classList.remove('hero-wait');
       </div>
       <div class="card group fam-promo">
         <div style="flex:1 1 300px;min-width:0"><h3 style="font-size:22px">Ordering for your parents or family at another address?</h3><p style="margin:6px 0 0;color:var(--muted)">You order and pay, they get fresh meals at their door. Each person has their own menu and delivery, and the receipts stay with you.</p></div>
-        <a class="btn btn-green" href="#order" style="flex:0 0 auto">Order for a family member</a>
+        <a class="btn btn-green" href="#order" style="flex:0 1 auto;max-width:100%;white-space:normal;text-align:center;line-height:1.25;padding-block:8px">Order for a family member</a>
       </div>
       <div class="notsure"><span style="font-weight:800;color:var(--ink)">Not sure which one?</span> <span style="color:var(--muted)">Answer a few questions and we'll suggest a program.</span> <a class="btn btn-green" href="#quiz">Start questionnaire</a></div>
     </div>
@@ -2875,8 +2875,8 @@ document.documentElement.classList.remove('hero-wait');
 
 
 
-<script defer src="/js/app.js?v=869a498074"></script>
-<script defer src="/js/i18n.js?v=00210fadae"></script>
+<script defer src="/js/app.js?v=956a4518ff"></script>
+<script defer src="/js/i18n.js?v=3e26c67bab"></script>
 <script defer src="/js/tilt3d.js?v=99d6e7eff5"></script>
 
 <script defer src="/js/paycard.js?v=8b0da96e81"></script>
@@ -2888,7 +2888,7 @@ document.documentElement.classList.remove('hero-wait');
 <script defer src="/js/cookies.js?v=c68b779260"></script>
 
 <script defer src="/js/polish.js?v=2ec5d0dd5d"></script>
-<script defer src="/js/family.js?v=1981b399d5"></script>
+<script defer src="/js/family.js?v=ab65d1acb5"></script>
 
 <script defer src="/js/date-years.js?v=fdf244398a"></script>
 <script defer src="/js/app-bridge.js?v=2aed00baf7"></script>

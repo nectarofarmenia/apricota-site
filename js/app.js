@@ -951,11 +951,11 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
   /* invite a customer to make an account on apricota.am (my Apricota): a ready message by SMS, WhatsApp or email */
   function axInvLink(){ return 'https://apricota.am/?join=1#my-apri'; }
   function axInvMsg(c){ var qq=aqOf(c)||{}, fn=(qq.first||String(c.name||'').split(' ')[0]||'').trim();
-    return 'Բարև'+(fn?' '+fn:'')+'։ Apricota-ում ձեզ համար բացել ենք անձնական էջ, որտեղ կարող եք հետևել ձեր քաշին, ջրին և սննդին, իսկ մենք դրանով ավելի ճիշտ կկազմենք ձեր սննդակարգը։ Գրանցվեք այս հղումով՝ '+axInvLink()+'\n\nHi'+(fn?' '+fn:'')+'! Your personal Apricota page is ready: track your weight, water and meals, and help us plan your meals better. Sign up here: '+axInvLink(); }
+    return 'Բարև'+(fn?' '+fn:'')+'։ Apricota‑ում ձեզ համար բացել ենք անձնական էջ, որտեղ կարող եք հետևել ձեր քաշին, ջրին և սննդին, իսկ մենք դրանով ավելի ճիշտ կկազմենք ձեր սննդակարգը։ Գրանցվեք այս հղումով՝ '+axInvLink()+'\n\nHi'+(fn?' '+fn:'')+'! Your personal Apricota page is ready: track your weight, water and meals, and help us plan your meals better. Sign up here: '+axInvLink(); }
   function axInvite(c){ var qq=aqOf(c)||{}, m=mbOf(c), I=axLS('myapri-invites',[]), d=String(c.phone||qq.phone||'').replace(/\D/g,''), em=qq.email||c.email||'', last=I.filter(function(x){ return x.ph===d.slice(-10)||(x.n===c.name&&!x.ph); }).slice(-1)[0];
     var msg=ADX.invMsg!=null?ADX.invMsg:axInvMsg(c), enc=encodeURIComponent(msg), us=d.length===10?'1'+d:d;
     return '<div class="ax-mh"><h2>✉️ Հրավեր · '+qzEsc(c.name)+'</h2><button type="button" class="ax-x" data-ax-close="1" aria-label="Close">×</button></div>'+
-      (m?'<p class="mb-ok2">✓ Արդեն գրանցված է my Apricota-ում ('+qzEsc(m.email||'')+')</p>':'')+(last?'<p class="tiny" style="margin:0;font-size:14px">Վերջին հրավերը՝ <b class="num">'+fmtD(String(last.at).slice(0,10))+'</b> · '+qzEsc(last.via)+'</p>':'')+
+      (m?'<p class="mb-ok2">✓ Արդեն գրանցված է my Apricota‑ում ('+qzEsc(m.email||'')+')</p>':'')+(last?'<p class="tiny" style="margin:0;font-size:14px">Վերջին հրավերը՝ <b class="num">'+fmtD(String(last.at).slice(0,10))+'</b> · '+qzEsc(last.via)+'</p>':'')+
       '<dl class="ax-dl"><dt>Հեռախոս</dt><dd>'+(c.phone?qzEsc(c.phone):'—')+'</dd><dt>Email</dt><dd>'+(em?qzEsc(em):'—')+'</dd></dl>'+
       '<label class="inv-l"><span>Հաղորդագրություն (կարող ես փոխել)</span><textarea id="axInvT" rows="7">'+qzEsc(msg)+'</textarea></label>'+
       '<div class="inv-b">'+(d?'<a class="ax-btn" data-inv="sms" href="sms:'+(us?'+'+us:'')+'?&body='+enc+'">💬 SMS</a><a class="ax-btn" data-inv="whatsapp" target="_blank" rel="noopener" href="https://wa.me/'+us+'?text='+enc+'">WhatsApp</a>':'')+
@@ -2695,10 +2695,10 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
     } else if(A.tab==='delivery'&&typeof MB!=='undefined'&&MB.user){ dlvReal(P);
     } else if(A.tab==='delivery'){
       var MO=['January','February','March','April','May','June','July','August','September','October','November','December'], WK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      var START=new Date(2026,9,14), END=new Date(2026,10,10), TODAY=new Date(2026,9,29);
+      var T0=new Date(), TODAY=new Date(T0.getFullYear(),T0.getMonth(),T0.getDate()), START=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()-15), END=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+12); /* agent 2026-12-24: guest example = the same sample program as the header (day 16 of 28, around today), was fixed in Oct 2026 */
       function fd(d){ return WK[d.getDay()]+', '+MS[d.getMonth()]+' '+d.getDate(); }
       function same(a,b){ return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
-      var mY=2026, mM=9+(A.calM||0), first=new Date(mY,mM,1), days=new Date(mY,mM+1,0).getDate(), cells='';
+      var cm=A.calM==null?(TODAY.getMonth()!==START.getMonth()?1:0):A.calM, cb=new Date(START.getFullYear(),START.getMonth()+cm,1), mY=cb.getFullYear(), mM=cb.getMonth(), first=new Date(mY,mM,1), days=new Date(mY,mM+1,0).getDate(), cells='';
       ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(function(w){ cells+='<span class="cw">'+w+'</span>'; });
       for(var e=0;e<first.getDay();e++) cells+='<span></span>';
       for(var dd=1; dd<=days; dd++){ var d=new Date(mY,mM,dd), inP=d>=START&&d<=END, cls='cd2';
@@ -2716,7 +2716,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         : '<button class="btn btn-green" id="aStopBtn" style="width:100%">Pause deliveries</button><p class="tiny">After deliveries start, a program can\u2019t be cancelled. You can pause deliveries instead, up to 3 times: send the request at least 24 hours ahead and our team will confirm it. Paused days are added to the end of your program and must be used within 3 months of its start.</p>';
       P.innerHTML='<div class="plist">'+
         trkCard()+
-        '<div class="prow" style="flex-direction:column;align-items:stretch;gap:10px"><div class="sumrow" style="align-items:center"><button class="calnav" id="aCalPrev" aria-label="Previous month"'+(A.calM?'':' disabled')+'>‹</button><b style="color:var(--ink)"><span>'+MO[mM]+'</span> '+mY+'</b><button class="calnav" id="aCalNext" aria-label="Next month"'+(A.calM?' disabled':'')+'>›</button></div>'+
+        '<div class="prow" style="flex-direction:column;align-items:stretch;gap:10px"><div class="sumrow" style="align-items:center"><button class="calnav" id="aCalPrev" aria-label="Previous month"'+(cm?'':' disabled')+'>‹</button><b style="color:var(--ink)"><span>'+MO[mM]+'</span> '+mY+'</b><button class="calnav" id="aCalNext" aria-label="Next month"'+(cm?' disabled':'')+'>›</button></div>'+
           '<div class="cal">'+cells+'</div>'+
           '<div class="legend2"><span><i class="lg done"></i>Delivered</span><span><i class="lg up"></i>Coming</span><span><i class="lg today"></i>Today</span>'+(A.pause?'<span><i class="lg stopq"></i>Stop days</span>':'')+'</div></div>'+
         '<div class="prow" style="flex-direction:column;align-items:stretch;gap:8px">'+
@@ -2728,7 +2728,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
         '<a class="btn btn-line" href="#order" style="width:100%">Renew program</a></div>';
       $('#aCalPrev').onclick=function(){ A.calM=0; renderApp(); }; $('#aCalNext').onclick=function(){ A.calM=1; renderApp(); };
       if($('#aStopBtn')) $('#aStopBtn').onclick=function(){
-        var opts=''; for(var k=2;k<=left;k++){ var d=new Date(2026,9,29+k); opts+='<option value="'+k+'">'+fd(d)+'</option>'; }
+        var opts=''; for(var k=2;k<=left;k++){ var d=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()+k); opts+='<option value="'+k+'">'+fd(d)+'</option>'; }
         $('#sStopSel').innerHTML=opts; A.pdays=3; $('#pDays').textContent=3; $('#sStopWhy').value=''; $('#stopSheet').hidden=false; };
       if($('#aStopCancel')) $('#aStopCancel').onclick=function(){ A.pause=null; renderApp(); toast('Pause request cancelled'); };
     } else if(A.tab==='health'){
@@ -2945,7 +2945,7 @@ var favs=Object.keys(RT).filter(function(k){ return RT[k]&&RT[k].f; }).sort();
   $('#pPlus').onclick=function(){ A.pdays=Math.min(14,(A.pdays||3)+1); $('#pDays').textContent=A.pdays; };
   $('#stopForm').addEventListener('submit',function(e){ e.preventDefault(); if(typeof MB!=='undefined'&&MB.user){ var fv=$('#sStopSel').value, nd=A.pdays||3, wy=$('#sStopWhy').value, sbt=$('#stopForm [type=submit]')||$('#stopForm button.btn'); if(!/^\d{4}-\d\d-\d\d$/.test(fv)) return; if(sbt) sbt.disabled=true;
     mbClient(function(sb){ sb.rpc('apri_pause_request',{p_from:fv,p_days:nd,p_why:wy}).then(function(x){ if(sbt) sbt.disabled=false; if(x.error){ var c=(String(x.error.message||'').match(/too_soon|already_pending|limit|not_linked/)||[])[0]; toast(PZERR[c]||'Could not send. Please try again.'); return; } $('#stopSheet').hidden=true; toast('Request sent to our team'); window.APRI_PLAN_AT=0; planLoad(); }); }); return; }
-    var k=+$('#sStopSel').value; A.pause={date:new Date(2026,9,29+k),days:A.pdays||3,why:$('#sStopWhy').value}; $('#stopSheet').hidden=true; A.calM=1; renderApp(); toast('Request sent to our team'); });
+    var k=+$('#sStopSel').value; var t3=new Date(); A.pause={date:new Date(t3.getFullYear(),t3.getMonth(),t3.getDate()+k),days:A.pdays||3,why:$('#sStopWhy').value}; $('#stopSheet').hidden=true; A.calM=1; renderApp(); toast('Request sent to our team'); });
   $('#mSheet').onclick=function(e){ if(e.target===this) this.hidden=true; };
   $('#mForm').addEventListener('submit',function(e){ e.preventDefault(); var cm=U.len==='cm'; var ent={}; $$('#mFields input').forEach(function(inp){ var v=parseFloat(inp.value); if(v>0){ var m=BODY[+inp.dataset.mi]; m.v=Math.round((cm?v/2.54:v)*10)/10; m.d=Math.round((m.v-m.s)*10)/10; ent[m.k]=m.v; } }); if(typeof MB!=='undefined'&&MB.user&&Object.keys(ent).length){ /* real customer: keep the history in myapri-body (synced) so the card shows their own numbers */ var bx=null; try{ bx=JSON.parse(localStorage.getItem('myapri-body')||'null'); }catch(x){} if(!bx||!bx.hist) bx={start:{},cur:{},hist:[]}; Object.keys(ent).forEach(function(k){ if(bx.start[k]==null) bx.start[k]=ent[k]; bx.cur[k]=ent[k]; }); bx.hist.push({d:new Date().toISOString().slice(0,10),v:Object.assign({},ent)}); A.bm=bx; bmSave(); if(typeof mbSave==='function') mbSave(); } $('#mSheet').hidden=true; A.tab='progress'; renderApp(); toast('Measurements saved'); });
   $('#aShareBtn').onclick=function(){ openHab('settings'); };

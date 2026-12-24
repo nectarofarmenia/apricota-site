@@ -30,7 +30,7 @@ a{color:var(--g)}
 @media (max-width:860px){main,body>footer{padding-left:56px!important}}
 /* agent 2026-12-19: long Armenian words (e.g. «անհանդուրժողականությունների») ran past a 320 px screen after the ♿ padding */
 main,body>footer{overflow-wrap:break-word}
-a[href^="tel:"]{white-space:nowrap} /* agent 2026-12-23: phone number never breaks across lines */
+a[href^="tel:"],.nw{white-space:nowrap} /* agent 2026-12-23: phone number never breaks across lines */
 </style>
 <script>window.NOFA_A11Y={keepLang:true,stmt:'/accessibility.html',footer:false};</script>
 <script src="/a11y.js?v=2" defer></script>
@@ -73,7 +73,7 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 </ul>
 </div>
 <h3>1. Who we are</h3>
-<p>Apricota Inc, a California corporation, 64 N Mar Vista Ave, Pasadena, CA 91106. Phone (515) 522-5555 · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
+<p>Apricota Inc, a California corporation, 64 N Mar Vista Ave, Pasadena, CA 91106. Phone <span class="nw">(515) 522-5555</span> · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
 <h3>2. Programs and prices</h3>
 <div class="tw" role="region" tabindex="0" aria-label="Prices in US dollars, per person. Delivery is included."><table>
 <caption class="muted" style="text-align:left;caption-side:bottom;padding-top:6px">Prices in US dollars, per person. Delivery is included.</caption>
@@ -118,13 +118,13 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <h3>10. Liability</h3>
 <p>To the extent the law allows, our responsibility for any program is limited to the amount you paid for it. Nothing in these terms limits rights you have under California law.</p>
 <h3>11. Questions and disputes</h3>
-<p>Please contact us first at (515) 522-5555 or <a href="mailto:hello@apricota.am">hello@apricota.am</a>; we answer within 2 business days. These terms are governed by the laws of California.</p>
+<p>Please contact us first at <span class="nw">(515) 522-5555</span> or <a href="mailto:hello@apricota.am">hello@apricota.am</a>; we answer within 2 business days. These terms are governed by the laws of California.</p>
 <h2 id="sms">SMS terms</h2>
 <p><b>Program:</b> Apricota meal plan alerts. We text you about your own meal plan: a delivery notice after each delivery with the drop-off time and a photo of your meals at the door, when your plan starts, a reminder a few days before it ends, and confirmations of pauses you request.</p>
 <p><b>How you join:</b> when you create an Apricota account on apricota.am, you can tick the box “Text me about my meal plan”. The box is not ticked for you, and you do not have to tick it to order. You can also join by asking us when you order by phone.</p>
 <div class="box">
 <p style="margin:0"><b>Message frequency varies</b>: about one message per delivery day, up to 35 messages per month. Delivery notices may include a photo (MMS). <b>Apricota does not charge for these texts;</b> message and data rates from your carrier may apply.</p>
-<p style="margin:8px 0 0">Reply <b>STOP</b> to stop at any time. You will get one message confirming you are unsubscribed. Reply <b>START</b> to join again. Reply <b>HELP</b> for help, or contact us at (515) 522-5555 or hello@apricota.am.</p>
+<p style="margin:8px 0 0">Reply <b>STOP</b> to stop at any time. You will get one message confirming you are unsubscribed. Reply <b>START</b> to join again. Reply <b>HELP</b> for help, or contact us at <span class="nw">(515) 522-5555</span> or hello@apricota.am.</p>
 </div>
 <p>Consent to receive text messages is not a condition of any purchase. Carriers are not liable for delayed or undelivered messages.</p>
 <p><b>We do not sell, rent or share your mobile number or your SMS opt-in with third parties or affiliates for their marketing.</b> Text messaging originator opt-in data and consent will not be shared with any third parties.</p>
@@ -165,15 +165,15 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <li>Open <b>My Apricota</b> and tap <b>Settings</b>; the <b>Account</b> section is at the bottom.</li>
 <li>At the bottom, tap <b>Delete my account</b>, tick “I understand this cannot be undone” and confirm.</li>
 </ol>
-<p>You can also ask us to do it for you: email <a href="mailto:hello@apricota.am">hello@apricota.am</a> or call (515) 522-5555 from the phone number on your account. We delete the account within 30 days.</p>
+<p>You can also ask us to do it for you: email <a href="mailto:hello@apricota.am">hello@apricota.am</a> or call <span class="nw">(515) 522-5555</span> from the phone number on your account. We delete the account within 30 days.</p>
 <ul>
 <li><b>Deleted right away:</b> your sign-in (email, phone and password); your my Apricota page — questionnaire copy, weight, measurements, habits, medicines and reminders, photos, ratings and settings; and the family members you added.</li>
 <li><b>Kept:</b> paid orders and receipts, delivery history and messages with our team, and, while a paid program is still running, the foods our kitchen must not cook for you — because tax and accounting law requires us to keep business records. We keep them for up to 7 years and then delete them. They are not used for marketing.</li>
-<li><b>Running program:</b> deleting the account does not cancel deliveries that are already paid; to stop them, message us or call (515) 522-5555.</li>
+<li><b>Running program:</b> deleting the account does not cancel deliveries that are already paid; to stop them, message us or call <span class="nw">(515) 522-5555</span>.</li>
 <li><b>Delete only some data:</b> you don’t have to delete the whole account. On your my Apricota page you can change or delete your weight entries, measurements, photos, medicines and other notes at any time, or email us to delete specific information.</li>
 </ul>
 <h2 id="contact">Contact</h2>
-<p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Phone: (515) 522-5555<br>Email: <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Website: <a href="https://apricota.am">apricota.am</a></p>
+<p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Phone: <span class="nw">(515) 522-5555</span><br>Email: <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Website: <a href="https://apricota.am">apricota.am</a></p>
 </div>
 <div class="tl" data-tl="hy" lang="hy" hidden>
 <h1>Վաճառքի պայմաններ, SMS և գաղտնիություն</h1>
@@ -181,10 +181,10 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <p class="box tr-note">Սա անգլերեն բնագրի թարգմանությունն է՝ ձեր հարմարության համար։ Տարբերության դեպքում գործում է <a href="?lang=en">անգլերեն տարբերակը</a>։</p>
 <nav aria-label="Այս էջում"><a href="#sale-hy">Վաճառքի պայմաններ</a><a href="#sms-hy">SMS պայմաններ</a><a href="#marketing-hy">Նորություններ և առաջարկներ</a><a href="#privacy-hy">Գաղտնիության քաղաքականություն</a><a href="#health-hy">Առողջական տեղեկություններ</a><a href="#delete-hy">Հաշվի ջնջում</a><a href="#contact-hy">Կապ</a></nav>
 
-<p>Apricota-ն առողջ սննդի առաքման ծառայություն է Լոս Անջելեսի շրջանում։ Այս էջերում բացատրված են ձեր պատվերի պայմանները, թե ինչպես են աշխատում մեր SMS հաղորդագրությունները և ինչպես ենք մշակում ձեր տվյալները։</p>
+<p>Apricota‑ն առողջ սննդի առաքման ծառայություն է Լոս Անջելեսի շրջանում։ Այս էջերում բացատրված են ձեր պատվերի պայմանները, թե ինչպես են աշխատում մեր SMS հաղորդագրությունները և ինչպես ենք մշակում ձեր տվյալները։</p>
 
 <h2 id="sale-hy">Վաճառքի պայմաններ</h2>
-<p>Այս պայմանները գործում են, երբ Apricota-ի սննդի ծրագիր եք պատվիրում apricota.am կայքում, հեռախոսով կամ հաղորդագրությամբ։ Պատվեր տալով՝ համաձայնում եք դրանց։</p>
+<p>Այս պայմանները գործում են, երբ Apricota‑ի սննդի ծրագիր եք պատվիրում apricota.am կայքում, հեռախոսով կամ հաղորդագրությամբ։ Պատվեր տալով՝ համաձայնում եք դրանց։</p>
 <div class="box">
 <p style="margin:0"><b>Կարճ</b></p>
 <ul style="margin:6px 0 0;padding-left:20px">
@@ -192,11 +192,11 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <li>Ծրագրերը <b>ինքնաբերաբար չեն երկարաձգվում</b>։ Առանց ձեր նոր պատվերի երբեք կրկին գումար չենք գանձում։</li>
 <li>Մինչև առաջին առաքումը կարող եք չեղարկել և 10 օրվա ընթացքում ստանալ ամբողջ գումարը։ Առաքումները սկսվելուց հետո ծրագիրը չի չեղարկվում, բայց կարող եք այն <b>դադարեցնել</b> մինչև 3 անգամ (24 ժամ առաջ տեղեկացնելով)։ Բոլոր օրերը պետք է օգտագործվեն ծրագրի սկզբից 3 ամսվա ընթացքում։</li>
 <li>Տեղեկացրեք մեզ ձեր բոլոր սննդային ալերգիաների մասին։ Մեր խոհանոցում աշխատում են տարածված ալերգեններով, ուստի չենք կարող երաշխավորել, որ որևէ ճաշ ալերգենից զերծ է։</li>
-<li>Apricota-ն սննդի ծառայություն է, ոչ թե բժշկական օգնություն։</li>
+<li>Apricota‑ն սննդի ծառայություն է, ոչ թե բժշկական օգնություն։</li>
 </ul>
 </div>
 <h3>1. Ովքեր ենք մենք</h3>
-<p>Apricota Inc, Կալիֆոռնիայի կորպորացիա, 64 N Mar Vista Ave, Pasadena, CA 91106։ Հեռախոս՝ (515) 522-5555 · <a href="mailto:hello@apricota.am">hello@apricota.am</a>։</p>
+<p>Apricota Inc, Կալիֆոռնիայի կորպորացիա, 64 N Mar Vista Ave, Pasadena, CA 91106։ Հեռախոս՝ <span class="nw">(515) 522-5555</span> · <a href="mailto:hello@apricota.am">hello@apricota.am</a>։</p>
 <h3>2. Ծրագրեր և գներ</h3>
 <div class="tw" role="region" tabindex="0" aria-label="Գները ԱՄՆ դոլարով են՝ մեկ անձի համար։ Առաքումը ներառված է։"><table>
 <caption class="muted" style="text-align:left;caption-side:bottom;padding-top:6px">Գները ԱՄՆ դոլարով են՝ մեկ անձի համար։ Առաքումը ներառված է։</caption>
@@ -235,45 +235,45 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <li>Ուտեստները պահեք սառնարանում՝ 41°F (5°C) կամ ավելի ցածր ջերմաստիճանում, և կերեք այն օրը, որի համար նախատեսված են։ Տաք ուտեստները տաքացրեք մինչև գոլորշի արձակելը։</li>
 </ul>
 <h3>8. Առողջություն և ձեր ծրագիրը</h3>
-<p>Apricota-ն սննդի ծառայություն է։ Մեր սննդի ծրագրերը, կալորիաների թվերը, քաշի հետևումը և դեղերի հիշեցումները գործիքներ են ձեր հարմարության համար, <b>ոչ թե բժշկական խորհուրդ</b>, ախտորոշում կամ բուժում։ Եթե հղի եք կամ կրծքով եք կերակրում, ունեք հիվանդություն կամ դեղ եք ընդունում, սննդի ծրագիր սկսելուց առաջ խորհրդակցեք ձեր բժշկի հետ։ Դեղերի հիշեցումները ցույց են տալիս միայն ձեր մուտքագրածը. միշտ հետևեք ձեր բժշկի և դեղագործի ցուցումներին։</p>
+<p>Apricota‑ն սննդի ծառայություն է։ Մեր սննդի ծրագրերը, կալորիաների թվերը, քաշի հետևումը և դեղերի հիշեցումները գործիքներ են ձեր հարմարության համար, <b>ոչ թե բժշկական խորհուրդ</b>, ախտորոշում կամ բուժում։ Եթե հղի եք կամ կրծքով եք կերակրում, ունեք հիվանդություն կամ դեղ եք ընդունում, սննդի ծրագիր սկսելուց առաջ խորհրդակցեք ձեր բժշկի հետ։ Դեղերի հիշեցումները ցույց են տալիս միայն ձեր մուտքագրածը. միշտ հետևեք ձեր բժշկի և դեղագործի ցուցումներին։</p>
 <h3>9. Ով կարող է պատվիրել</h3>
 <p>Պատվիրելու համար պետք է առնվազն 18 տարեկան լինեք։ Եթե պատվիրում եք այլ անձի համար, օրինակ՝ ընտանիքի անդամի կամ երեխայի, հաստատում եք, որ իրավունք ունեք նրա տվյալները մեզ հետ կիսելու, իսկ երեխայի դեպքում՝ որ նրա ծնողն եք կամ օրինական խնամակալը։</p>
 <h3>10. Պատասխանատվություն</h3>
 <p>Օրենքով թույլատրված չափով որևէ ծրագրի համար մեր պատասխանատվությունը սահմանափակվում է դրա համար ձեր վճարած գումարով։ Այս պայմաններում ոչինչ չի սահմանափակում Կալիֆոռնիայի օրենքով ձեզ տրված իրավունքները։</p>
 <h3>11. Հարցեր և վեճեր</h3>
-<p>Խնդրում ենք նախ կապվել մեզ հետ (515) 522-5555 հեռախոսով կամ <a href="mailto:hello@apricota.am">hello@apricota.am</a> հասցեով. պատասխանում ենք 2 աշխատանքային օրվա ընթացքում։ Այս պայմանները կարգավորվում են Կալիֆոռնիայի օրենքներով։</p>
+<p>Խնդրում ենք նախ կապվել մեզ հետ <span class="nw">(515) 522-5555</span> հեռախոսով կամ <a href="mailto:hello@apricota.am">hello@apricota.am</a> հասցեով. պատասխանում ենք 2 աշխատանքային օրվա ընթացքում։ Այս պայմանները կարգավորվում են Կալիֆոռնիայի օրենքներով։</p>
 <h2 id="sms-hy">SMS պայմաններ</h2>
-<p><b>Ծրագիր.</b> Apricota-ի սննդի ծրագրի ծանուցումներ։ SMS ենք ուղարկում ձեր սեփական սննդի ծրագրի մասին՝ յուրաքանչյուր առաքումից հետո՝ թողնելու ժամով և դռան մոտ ուտեստների նկարով, երբ ծրագիրը սկսվում է, ավարտից մի քանի օր առաջ հիշեցում, ինչպես նաև ձեր խնդրած դադարների հաստատումներ։</p>
-<p><b>Ինչպես միանալ.</b> apricota.am-ում Apricota հաշիվ ստեղծելիս կարող եք նշել «Ուղարկեք ինձ SMS իմ ծրագրի մասին Apricota-ից» վանդակը։ Այն ձեր փոխարեն նշված չէ, և պատվիրելու համար պարտադիր չէ այն նշել։ Կարող եք միանալ նաև՝ հեռախոսով պատվիրելիս մեզ խնդրելով։</p>
+<p><b>Ծրագիր.</b> Apricota‑ի սննդի ծրագրի ծանուցումներ։ SMS ենք ուղարկում ձեր սեփական սննդի ծրագրի մասին՝ յուրաքանչյուր առաքումից հետո՝ թողնելու ժամով և դռան մոտ ուտեստների նկարով, երբ ծրագիրը սկսվում է, ավարտից մի քանի օր առաջ հիշեցում, ինչպես նաև ձեր խնդրած դադարների հաստատումներ։</p>
+<p><b>Ինչպես միանալ.</b> apricota.am-ում Apricota հաշիվ ստեղծելիս կարող եք նշել «Ուղարկեք ինձ SMS իմ ծրագրի մասին Apricota‑ից» վանդակը։ Այն ձեր փոխարեն նշված չէ, և պատվիրելու համար պարտադիր չէ այն նշել։ Կարող եք միանալ նաև՝ հեռախոսով պատվիրելիս մեզ խնդրելով։</p>
 <div class="box">
-<p style="margin:0"><b>Հաղորդագրությունների հաճախականությունը տարբեր է</b>. մոտ մեկ հաղորդագրություն յուրաքանչյուր առաքման օրը, ամսական մինչև 35 հաղորդագրություն։ Առաքման ծանուցումները կարող են ներառել նկար (MMS)։ <b>Apricota-ն այս հաղորդագրությունների համար վճար չի գանձում.</b> ձեր օպերատորի հաղորդագրությունների և տվյալների սակագները կարող են կիրառվել։</p>
-<p style="margin:8px 0 0">Ցանկացած պահի դադարեցնելու համար պատասխանեք <b>STOP</b>։ Կստանաք մեկ հաղորդագրություն՝ բաժանորդագրությունից դուրս գալու հաստատմամբ։ Նորից միանալու համար պատասխանեք <b>START</b>։ Օգնության համար պատասխանեք <b>HELP</b> կամ կապվեք մեզ հետ (515) 522-5555 կամ hello@apricota.am։</p>
+<p style="margin:0"><b>Հաղորդագրությունների հաճախականությունը տարբեր է</b>. մոտ մեկ հաղորդագրություն յուրաքանչյուր առաքման օրը, ամսական մինչև 35 հաղորդագրություն։ Առաքման ծանուցումները կարող են ներառել նկար (MMS)։ <b>Apricota‑ն այս հաղորդագրությունների համար վճար չի գանձում.</b> ձեր օպերատորի հաղորդագրությունների և տվյալների սակագները կարող են կիրառվել։</p>
+<p style="margin:8px 0 0">Ցանկացած պահի դադարեցնելու համար պատասխանեք <b>STOP</b>։ Կստանաք մեկ հաղորդագրություն՝ բաժանորդագրությունից դուրս գալու հաստատմամբ։ Նորից միանալու համար պատասխանեք <b>START</b>։ Օգնության համար պատասխանեք <b>HELP</b> կամ կապվեք մեզ հետ <span class="nw">(515) 522-5555</span> կամ hello@apricota.am։</p>
 </div>
 <p>SMS ստանալու համաձայնությունը որևէ գնման պայման չէ։ Օպերատորները պատասխանատվություն չեն կրում ուշացած կամ չառաքված հաղորդագրությունների համար։</p>
 <p><b>Մենք չենք վաճառում, վարձով չենք տալիս և չենք կիսում ձեր բջջային համարը կամ SMS-ի համաձայնությունը երրորդ կողմերի կամ փոխկապակցված ընկերությունների հետ՝ նրանց մարքեթինգի համար։</b> SMS ստանալու համաձայնության տվյալները չեն փոխանցվի որևէ երրորդ կողմի։</p>
 
 <h2 id="marketing-hy">Նորություններ և առաջարկներ (ըստ ցանկության)</h2>
-<p><b>Ինչ է սա.</b> եթե հաշիվ ստեղծելիս նշեք «Ուղարկեք ինձ Apricota-ի նորություններ» կամ միացնեք «Նորություններ, ակցիաներ և ուտեստների գնահատում»-ը my Apricota → Կարգավորումներ բաժնում, կարող ենք ձեզ email-ով և SMS-ով ուղարկել ուտեստները գնահատելու խնդրանքներ, առաջարկներ և զեղչեր, ինչպես նաև հիշեցումներ Apricota-ի մասին։</p>
+<p><b>Ինչ է սա.</b> եթե հաշիվ ստեղծելիս նշեք «Ուղարկեք ինձ Apricota‑ի նորություններ» կամ միացնեք «Նորություններ, ակցիաներ և ուտեստների գնահատում»-ը my Apricota → Կարգավորումներ բաժնում, կարող ենք ձեզ email-ով և SMS-ով ուղարկել ուտեստները գնահատելու խնդրանքներ, առաջարկներ և զեղչեր, ինչպես նաև հիշեցումներ Apricota‑ի մասին։</p>
 <p><b>Սա առանձին է և պարտադիր չէ։</b> Վանդակը ձեր փոխարեն նշված չէ։ Այն պետք չէ անվճար my Apricota հավելվածից օգտվելու կամ պատվիրելու համար և առանձին է վերևում նկարագրված սննդի ծրագրի SMS-ներից։</p>
 <div class="box">
-<p style="margin:0"><b>Որքան հաճախ.</b> ամսական մինչև 4 հաղորդագրություն։ <b>Apricota-ն այս հաղորդագրությունների համար վճար չի գանձում.</b> ձեր օպերատորի հաղորդագրությունների և տվյալների սակագները կարող են կիրառվել։</p>
+<p style="margin:0"><b>Որքան հաճախ.</b> ամսական մինչև 4 հաղորդագրություն։ <b>Apricota‑ն այս հաղորդագրությունների համար վճար չի գանձում.</b> ձեր օպերատորի հաղորդագրությունների և տվյալների սակագները կարող են կիրառվել։</p>
 <p style="margin:8px 0 0"><b>Ինչպես դադարեցնել.</b> անջատեք այն my Apricota → Կարգավորումներ բաժնում, պատասխանեք <b>STOP</b> SMS-ին կամ օգտվեք email-ի բաժանորդագրությունից դուրս գալու հղումից։ Դադարեցնում ենք առավելագույնը 10 օրվա ընթացքում, սովորաբար՝ անմիջապես։</p>
 </div>
 <p>Գրանցում ենք, թե երբ և ինչպես եք համաձայնել։ Համաձայնությունը որևէ գնման պայման չէ, և մենք երբեք չենք վաճառում կամ ուրիշների հետ չենք կիսում ձեր կոնտակտային տվյալները կամ համաձայնությունը՝ նրանց մարքեթինգի համար։</p>
 <h2 id="privacy-hy">Գաղտնիության քաղաքականություն</h2>
 <p><b>Ինչ ենք հավաքում.</b> ձեր անունը, email-ը, հեռախոսահամարը և առաքման հասցեն, հարցաթերթիկի պատասխանները (նպատակներ, մթերքներ, որոնք չեք ուտում, և առողջական նշումներ, որոնք որոշում եք տալ մեզ), քաշը, չափսերը և օրական նշումները, որոնք ավելացնում եք my Apricota էջում, ինչպես նաև ձեր պատվերներն ու վճարումները։</p>
-<p><b>Ինչպես ենք օգտագործում.</b> ձեր ուտեստները պատրաստելու և առաքելու, ձեր նպատակներին համապատասխան ճաշացանկ կազմելու, պատվերների և ծրագրի վերաբերյալ ձեզ հետ կապվելու և ձեր հարցերին պատասխանելու համար։ Ձեր էջը տեսնում է միայն Apricota-ի թիմը։</p>
-<p><b>Ում հետ ենք կիսում.</b> միայն Apricota-ի աշխատանքի համար անհրաժեշտ ծառայությունների հետ, օրինակ՝ հոսթինգի, տվյալների բազայի, email-ի և SMS-ի մատակարարների, ինչպես նաև մեր վարորդների, որոնք տեսնում են միայն ձեր պատվերը առաքելու համար անհրաժեշտը։ Ձեր ճաշերը մեզ համար պատրաստում և առաքում է մեր մատակարար Nectar of Armenia Inc-ը (Գլենդել, Կալիֆոռնիա)։ Nectar-ը ստանում է միայն դրա համար անհրաժեշտը՝ ձեր անունը, առաքման հասցեն և նշումները, ինչպես նաև ձեր ալերգիաները և այն մթերքները, որոնք չեք ուտում։ Առողջական այլ տեղեկություններ չի ստանում (քաշ, չափեր, առողջական նշումներ, դեղեր)։ Մենք երբեք չենք վաճառում ձեր անձնական տվյալները։</p>
+<p><b>Ինչպես ենք օգտագործում.</b> ձեր ուտեստները պատրաստելու և առաքելու, ձեր նպատակներին համապատասխան ճաշացանկ կազմելու, պատվերների և ծրագրի վերաբերյալ ձեզ հետ կապվելու և ձեր հարցերին պատասխանելու համար։ Ձեր էջը տեսնում է միայն Apricota‑ի թիմը։</p>
+<p><b>Ում հետ ենք կիսում.</b> միայն Apricota‑ի աշխատանքի համար անհրաժեշտ ծառայությունների հետ, օրինակ՝ հոսթինգի, տվյալների բազայի, email-ի և SMS-ի մատակարարների, ինչպես նաև մեր վարորդների, որոնք տեսնում են միայն ձեր պատվերը առաքելու համար անհրաժեշտը։ Ձեր ճաշերը մեզ համար պատրաստում և առաքում է մեր մատակարար Nectar of Armenia Inc-ը (Գլենդել, Կալիֆոռնիա)։ Nectar-ը ստանում է միայն դրա համար անհրաժեշտը՝ ձեր անունը, առաքման հասցեն և նշումները, ինչպես նաև ձեր ալերգիաները և այն մթերքները, որոնք չեք ուտում։ Առողջական այլ տեղեկություններ չի ստանում (քաշ, չափեր, առողջական նշումներ, դեղեր)։ Մենք երբեք չենք վաճառում ձեր անձնական տվյալները։</p>
 <p><b>Ձեր հեռախոսահամարը և մեր վարորդները.</b> ձեր գաղտնիությունը պաշտպանելու համար վարորդները երբեք չեն տեսնում ձեր հեռախոսահամարը։ Երբ վարորդը պետք է կապվի ձեզ հետ, զանգը կամ SMS-ն անցնում է մեր ընկերության հեռախոսային ծառայությամբ, այնպես որ վարորդները չեն կարող իրենց անձնական հեռախոսից զանգել կամ գրել ձեզ, կամ պահել ձեր համարը։</p>
 <p><b>Քուքիներ.</b> անհրաժեշտ քուքիներն օգտագործում ենք, որ մնաք մուտք գործած և հիշենք ձեր կարգավորումները։ Վերլուծական կամ գովազդային քուքիներ օգտագործում ենք միայն ձեր համաձայնությամբ, երբեք՝ ձեր առողջական տեղեկություններով էջերում, և ցանկացած պահի կարող եք դա փոխել մեր կայքի ներքևում գտնվող «Cookie-ների կարգավորումներ»-ով։</p>
 <p><b>Ձեր ընտրությունը.</b> ձեր տվյալները կարող եք տեսնել և թարմացնել my Apricota էջում, իսկ հաշիվը ցանկացած պահի կարող եք ինքներդ ջնջել՝ Իմ տվյալները → Ջնջել իմ հաշիվը (կամ գրեք hello@apricota.am)։ Կալիֆոռնիայի բնակիչները CCPA-ի համաձայն կարող են խնդրել իմանալ, ուղղել կամ ջնջել իրենց անձնական տվյալները։</p>
 
 <h3 id="health-hy">Առողջական տեղեկություններ</h3>
-<p>my Apricota-ի որոշ հնարավորություններ օգտագործում են ձեր առողջության մասին տեղեկություններ՝ քաշը և չափսերը, նպատակները, մթերքները, որոնցից խուսափում եք, ալերգիաները, առողջական նշումները և հիշեցումների համար ավելացրած դեղերը։ Դրանք խնդրում ենք առանձին, և դուք եք որոշում՝ տալ, թե ոչ։</p>
+<p>my Apricota‑ի որոշ հնարավորություններ օգտագործում են ձեր առողջության մասին տեղեկություններ՝ քաշը և չափսերը, նպատակները, մթերքները, որոնցից խուսափում եք, ալերգիաները, առողջական նշումները և հիշեցումների համար ավելացրած դեղերը։ Դրանք խնդրում ենք առանձին, և դուք եք որոշում՝ տալ, թե ոչ։</p>
 <ul>
 <li><b>Ինչու ենք օգտագործում.</b> միայն ձեր ճաշացանկը կազմելու, առաջընթացը ցույց տալու և ձեր կարգավորած հիշեցումներն ուղարկելու համար։</li>
-<li><b>Ով կարող է տեսնել.</b> դուք և Apricota-ի թիմը, որը պատրաստում է ձեր ծրագիրը։ Մեր մատակարար Nectar of Armenia Inc-ը, որը եփում է ձեր ճաշերը, տեսնում է միայն ձեր ալերգիաները և այն մթերքները, որոնք չեք ուտում։ Մենք երբեք դրանք չենք վաճառում և չենք օգտագործում գովազդի համար։</li>
-<li><b>Առանց հետևման.</b> my Apricota-ում և ձեր առողջական տեղեկություններով որևէ էջում չենք օգտագործում գովազդային պիքսելներ կամ վերլուծական գործիքներ և դրանք երբեք չենք ուղարկում Meta-ին, Google-ին կամ այլ գովազդային ընկերությունների։</li>
+<li><b>Ով կարող է տեսնել.</b> դուք և Apricota‑ի թիմը, որը պատրաստում է ձեր ծրագիրը։ Մեր մատակարար Nectar of Armenia Inc-ը, որը եփում է ձեր ճաշերը, տեսնում է միայն ձեր ալերգիաները և այն մթերքները, որոնք չեք ուտում։ Մենք երբեք դրանք չենք վաճառում և չենք օգտագործում գովազդի համար։</li>
+<li><b>Առանց հետևման.</b> my Apricota‑ում և ձեր առողջական տեղեկություններով որևէ էջում չենք օգտագործում գովազդային պիքսելներ կամ վերլուծական գործիքներ և դրանք երբեք չենք ուղարկում Meta-ին, Google-ին կամ այլ գովազդային ընկերությունների։</li>
 <li><b>Քայլերը ձեր հեռախոսից (Apricota հավելված).</b> եթե որոշեք միացնել Apple Health կամ Health Connect, հավելվածը կարդում է միայն ձեր օրական քայլերի թիվը՝ այն Քայլեր շրջանակում ցույց տալու համար։ Այլ առողջական տվյալներ չենք կարդում, երբեք չենք գրում Apple Health կամ Health Connect, և քայլերի տվյալները երբեք չեն վաճառվում, չեն կիսվում գովազդատուների հետ կամ չեն օգտագործվում գովազդի համար։ Ցանկացած պահի կարող եք անջատել հեռախոսի Health կարգավորումներում։</li>
 <li><b>Ծառայություն մատուցողներ.</b> տվյալները պահվում են մեր հոսթինգի և տվյալների բազայի մատակարարների մոտ, որոնք դրանք մշակում են միայն մեզ համար։</li>
 <li><b>Ձեր ընտրությունը.</b> ցանկացած տվյալ կարող եք փոխել կամ ջնջել my Apricota էջում, ցանկացած պահի անջատել դեղերի հիշեցումները կամ խնդրել մեզ ջնջել ձեր հաշիվը և ձեր բոլոր տվյալները։</li>
@@ -288,15 +288,15 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <li>Բացեք <b>My Apricota</b>-ն և սեղմեք <b>Կարգավորումներ</b>. <b>Հաշիվ</b> բաժինը ներքևում է։</li>
 <li>Ներքևում սեղմեք <b>Ջնջել իմ հաշիվը</b>, նշեք «Հասկանում եմ, որ սա հնարավոր չէ հետ բերել» և հաստատեք։</li>
 </ol>
-<p>Կարող եք նաև խնդրել, որ մենք անենք դա ձեր փոխարեն. գրեք <a href="mailto:hello@apricota.am">hello@apricota.am</a> կամ զանգահարեք (515) 522-5555 ձեր հաշվի հեռախոսահամարից։ Հաշիվը կջնջենք 30 օրվա ընթացքում։</p>
+<p>Կարող եք նաև խնդրել, որ մենք անենք դա ձեր փոխարեն. գրեք <a href="mailto:hello@apricota.am">hello@apricota.am</a> կամ զանգահարեք <span class="nw">(515) 522-5555</span> ձեր հաշվի հեռախոսահամարից։ Հաշիվը կջնջենք 30 օրվա ընթացքում։</p>
 <ul>
 <li><b>Ջնջվում է անմիջապես.</b> ձեր մուտքի տվյալները (email, հեռախոս, գաղտնաբառ), ձեր my Apricota էջը՝ հարցաշարի պատճենը, քաշը, չափսերը, սովորությունները, դեղերն ու հիշեցումները, նկարները, գնահատականներն ու կարգավորումները, ինչպես նաև ձեր ավելացրած ընտանիքի անդամները։</li>
 <li><b>Պահվում է.</b> վճարված պատվերներն ու անդորրագրերը, առաքումների պատմությունը և մեր թիմի հետ նամակագրությունը, իսկ վճարված ծրագրի ընթացքում՝ նաև այն մթերքները, որոնք մեր խոհանոցը չպետք է պատրաստի ձեզ համար, քանի որ հարկային և հաշվապահական օրենքը պահանջում է պահել բիզնես փաստաթղթերը։ Պահում ենք մինչև 7 տարի, հետո ջնջում։ Դրանք չեն օգտագործվում գովազդի համար։</li>
-<li><b>Ընթացիկ ծրագիր.</b> հաշիվը ջնջելը չի չեղարկում արդեն վճարված առաքումները. դրանք դադարեցնելու համար գրեք մեզ կամ զանգահարեք (515) 522-5555։</li>
+<li><b>Ընթացիկ ծրագիր.</b> հաշիվը ջնջելը չի չեղարկում արդեն վճարված առաքումները. դրանք դադարեցնելու համար գրեք մեզ կամ զանգահարեք <span class="nw">(515) 522-5555</span>։</li>
 <li><b>Միայն որոշ տվյալների ջնջում.</b> պարտադիր չէ ջնջել ամբողջ հաշիվը։ my Apricota էջում ցանկացած պահի կարող եք փոխել կամ ջնջել քաշի գրառումները, չափսերը, նկարները, դեղերը և այլ նշումներ, կամ գրել մեզ՝ կոնկրետ տվյալներ ջնջելու համար։</li>
 </ul>
 <h2 id="contact-hy">Կապ</h2>
-<p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Հեռախոս՝ (515) 522-5555<br>Email՝ <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Կայք՝ <a href="https://apricota.am">apricota.am</a></p>
+<p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Հեռախոս՝ <span class="nw">(515) 522-5555</span><br>Email՝ <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Կայք՝ <a href="https://apricota.am">apricota.am</a></p>
 </div>
 <div class="tl" data-tl="ru" lang="ru" hidden>
 <h1>Условия продажи, SMS и конфиденциальность</h1>
@@ -319,7 +319,7 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 </ul>
 </div>
 <h3>1. Кто мы</h3>
-<p>Apricota Inc, корпорация штата Калифорния, 64 N Mar Vista Ave, Pasadena, CA 91106. Телефон (515) 522-5555 · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
+<p>Apricota Inc, корпорация штата Калифорния, 64 N Mar Vista Ave, Pasadena, CA 91106. Телефон <span class="nw">(515) 522-5555</span> · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
 <h3>2. Программы и цены</h3>
 <div class="tw" role="region" tabindex="0" aria-label="Цены в долларах США за одного человека. Доставка включена."><table>
 <caption class="muted" style="text-align:left;caption-side:bottom;padding-top:6px">Цены в долларах США за одного человека. Доставка включена.</caption>
@@ -364,13 +364,13 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <h3>10. Ответственность</h3>
 <p>В пределах, допускаемых законом, наша ответственность за любую программу ограничена суммой, которую вы за неё заплатили. Ничто в этих условиях не ограничивает ваши права по законам Калифорнии.</p>
 <h3>11. Вопросы и споры</h3>
-<p>Пожалуйста, сначала свяжитесь с нами по телефону (515) 522-5555 или по адресу <a href="mailto:hello@apricota.am">hello@apricota.am</a>; мы отвечаем в течение 2 рабочих дней. Эти условия регулируются законами штата Калифорния.</p>
+<p>Пожалуйста, сначала свяжитесь с нами по телефону <span class="nw">(515) 522-5555</span> или по адресу <a href="mailto:hello@apricota.am">hello@apricota.am</a>; мы отвечаем в течение 2 рабочих дней. Эти условия регулируются законами штата Калифорния.</p>
 <h2 id="sms-ru">Условия SMS</h2>
 <p><b>Программа:</b> уведомления о плане питания Apricota. Мы отправляем SMS о вашем собственном плане питания: уведомление после каждой доставки со временем доставки и фото блюд у двери, о начале плана, напоминание за несколько дней до его окончания, а также подтверждения запрошенных вами пауз.</p>
 <p><b>Как подключиться:</b> при создании аккаунта Apricota на apricota.am можно отметить поле «Присылайте мне SMS о моей программе от Apricota». Оно не отмечено за вас, и отмечать его для заказа не обязательно. Подключиться можно и попросив нас при заказе по телефону.</p>
 <div class="box">
 <p style="margin:0"><b>Частота сообщений различается</b>: около одного сообщения в день доставки, до 35 сообщений в месяц. Уведомления о доставке могут содержать фото (MMS). <b>Apricota не берёт плату за эти сообщения;</b> может применяться тариф вашего оператора на сообщения и передачу данных.</p>
-<p style="margin:8px 0 0">Чтобы отписаться в любой момент, ответьте <b>STOP</b>. Вы получите одно сообщение с подтверждением отписки. Чтобы подключиться снова, ответьте <b>START</b>. Для помощи ответьте <b>HELP</b> или свяжитесь с нами: (515) 522-5555, hello@apricota.am.</p>
+<p style="margin:8px 0 0">Чтобы отписаться в любой момент, ответьте <b>STOP</b>. Вы получите одно сообщение с подтверждением отписки. Чтобы подключиться снова, ответьте <b>START</b>. Для помощи ответьте <b>HELP</b> или свяжитесь с нами: <span class="nw">(515) 522-5555</span>, hello@apricota.am.</p>
 </div>
 <p>Согласие на получение SMS не является условием какой-либо покупки. Операторы не несут ответственности за задержанные или недоставленные сообщения.</p>
 <p><b>Мы не продаём, не сдаём в аренду и не передаём ваш номер мобильного телефона или согласие на SMS третьим лицам или аффилированным компаниям для их маркетинга.</b> Данные о согласии на получение SMS не будут переданы третьим лицам.</p>
@@ -411,15 +411,15 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <li>Откройте <b>My Apricota</b> и нажмите <b>Настройки</b>; раздел <b>Аккаунт</b> внизу.</li>
 <li>Внизу нажмите <b>Удалить мой аккаунт</b>, отметьте «Я понимаю, что это нельзя отменить» и подтвердите.</li>
 </ol>
-<p>Можно также попросить нас сделать это за вас: напишите на <a href="mailto:hello@apricota.am">hello@apricota.am</a> или позвоните (515) 522-5555 с номера, указанного в аккаунте. Мы удалим аккаунт в течение 30 дней.</p>
+<p>Можно также попросить нас сделать это за вас: напишите на <a href="mailto:hello@apricota.am">hello@apricota.am</a> или позвоните <span class="nw">(515) 522-5555</span> с номера, указанного в аккаунте. Мы удалим аккаунт в течение 30 дней.</p>
 <ul>
 <li><b>Удаляется сразу:</b> данные для входа (email, телефон и пароль); ваша страница my Apricota — копия анкеты, вес, замеры, привычки, лекарства и напоминания, фото, оценки и настройки; а также добавленные вами члены семьи.</li>
 <li><b>Сохраняется:</b> оплаченные заказы и чеки, история доставок и переписка с нашей командой, а пока идёт оплаченная программа — и продукты, которые наша кухня не должна для вас готовить, так как налоговое и бухгалтерское законодательство требует хранить деловые записи. Мы храним их до 7 лет, затем удаляем. Они не используются для рекламы.</li>
-<li><b>Текущая программа:</b> удаление аккаунта не отменяет уже оплаченные доставки; чтобы остановить их, напишите нам или позвоните (515) 522-5555.</li>
+<li><b>Текущая программа:</b> удаление аккаунта не отменяет уже оплаченные доставки; чтобы остановить их, напишите нам или позвоните <span class="nw">(515) 522-5555</span>.</li>
 <li><b>Удаление только части данных:</b> удалять весь аккаунт не обязательно. На странице my Apricota вы в любое время можете изменить или удалить записи веса, замеры, фото, лекарства и другие заметки или написать нам, чтобы удалить конкретные сведения.</li>
 </ul>
 <h2 id="contact-ru">Контакты</h2>
-<p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Телефон: (515) 522-5555<br>Email: <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Сайт: <a href="https://apricota.am">apricota.am</a></p>
+<p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Телефон: <span class="nw">(515) 522-5555</span><br>Email: <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Сайт: <a href="https://apricota.am">apricota.am</a></p>
 </div>
 <div class="tl" data-tl="es" lang="es" hidden>
 <h1>Condiciones de venta, SMS y privacidad</h1>
@@ -442,7 +442,7 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 </ul>
 </div>
 <h3>1. Quiénes somos</h3>
-<p>Apricota Inc, una corporación de California, 64 N Mar Vista Ave, Pasadena, CA 91106. Teléfono (515) 522-5555 · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
+<p>Apricota Inc, una corporación de California, 64 N Mar Vista Ave, Pasadena, CA 91106. Teléfono <span class="nw">(515) 522-5555</span> · <a href="mailto:hello@apricota.am">hello@apricota.am</a>.</p>
 <h3>2. Programas y precios</h3>
 <div class="tw" role="region" tabindex="0" aria-label="Precios en dólares estadounidenses, por persona. La entrega está incluida."><table>
 <caption class="muted" style="text-align:left;caption-side:bottom;padding-top:6px">Precios en dólares estadounidenses, por persona. La entrega está incluida.</caption>
@@ -487,13 +487,13 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <h3>10. Responsabilidad</h3>
 <p>En la medida en que la ley lo permita, nuestra responsabilidad por cualquier programa se limita al importe que pagó por él. Nada en estas condiciones limita los derechos que le otorga la ley de California.</p>
 <h3>11. Preguntas y disputas</h3>
-<p>Comuníquese primero con nosotros al (515) 522-5555 o a <a href="mailto:hello@apricota.am">hello@apricota.am</a>; respondemos en un plazo de 2 días hábiles. Estas condiciones se rigen por las leyes de California.</p>
+<p>Comuníquese primero con nosotros al <span class="nw">(515) 522-5555</span> o a <a href="mailto:hello@apricota.am">hello@apricota.am</a>; respondemos en un plazo de 2 días hábiles. Estas condiciones se rigen por las leyes de California.</p>
 <h2 id="sms-es">Condiciones de SMS</h2>
 <p><b>Programa:</b> avisos del plan de comidas de Apricota. Le enviamos mensajes de texto sobre su propio plan de comidas: un aviso después de cada entrega con la hora y una foto de sus comidas en la puerta, cuando empieza su plan, un recordatorio unos días antes de que termine y confirmaciones de las pausas que solicite.</p>
 <p><b>Cómo unirse:</b> al crear una cuenta de Apricota en apricota.am, puede marcar la casilla «Envíenme SMS sobre mi plan de Apricota». La casilla no viene marcada y no es necesario marcarla para hacer un pedido. También puede unirse pidiéndonoslo cuando haga un pedido por teléfono.</p>
 <div class="box">
 <p style="margin:0"><b>La frecuencia de los mensajes varía</b>: aproximadamente un mensaje por día de entrega, hasta 35 mensajes al mes. Los avisos de entrega pueden incluir una foto (MMS). <b>Apricota no cobra por estos mensajes;</b> pueden aplicarse tarifas de mensajes y datos de su operador.</p>
-<p style="margin:8px 0 0">Responda <b>STOP</b> para darse de baja en cualquier momento. Recibirá un mensaje que confirma la baja. Responda <b>START</b> para volver a unirse. Responda <b>HELP</b> para obtener ayuda, o comuníquese con nosotros al (515) 522-5555 o hello@apricota.am.</p>
+<p style="margin:8px 0 0">Responda <b>STOP</b> para darse de baja en cualquier momento. Recibirá un mensaje que confirma la baja. Responda <b>START</b> para volver a unirse. Responda <b>HELP</b> para obtener ayuda, o comuníquese con nosotros al <span class="nw">(515) 522-5555</span> o hello@apricota.am.</p>
 </div>
 <p>El consentimiento para recibir mensajes de texto no es condición para ninguna compra. Los operadores no son responsables de mensajes retrasados o no entregados.</p>
 <p><b>No vendemos, alquilamos ni compartimos su número de celular ni su consentimiento de SMS con terceros o afiliados para su marketing.</b> Los datos y el consentimiento de suscripción a mensajes de texto no se compartirán con terceros.</p>
@@ -534,15 +534,15 @@ document.addEventListener('DOMContentLoaded',function(){show();[].forEach.call(d
 <li>Abra <b>My Apricota</b> y toque <b>Ajustes</b>; la sección <b>Cuenta</b> está abajo.</li>
 <li>Abajo, toque <b>Eliminar mi cuenta</b>, marque “Entiendo que esto no se puede deshacer” y confirme.</li>
 </ol>
-<p>También puede pedirnos que lo hagamos por usted: escriba a <a href="mailto:hello@apricota.am">hello@apricota.am</a> o llame al (515) 522-5555 desde el número de teléfono de su cuenta. Eliminamos la cuenta en un plazo de 30 días.</p>
+<p>También puede pedirnos que lo hagamos por usted: escriba a <a href="mailto:hello@apricota.am">hello@apricota.am</a> o llame al <span class="nw">(515) 522-5555</span> desde el número de teléfono de su cuenta. Eliminamos la cuenta en un plazo de 30 días.</p>
 <ul>
 <li><b>Se elimina de inmediato:</b> sus datos de acceso (correo, teléfono y contraseña); su página my Apricota — copia del cuestionario, peso, medidas, hábitos, medicamentos y recordatorios, fotos, calificaciones y ajustes; y los familiares que agregó.</li>
 <li><b>Se conserva:</b> los pedidos pagados y los recibos, el historial de entregas y los mensajes con nuestro equipo y, mientras siga un programa pagado, los alimentos que nuestra cocina no debe prepararle, porque la ley fiscal y contable nos obliga a conservar los registros comerciales. Los conservamos hasta 7 años y luego los eliminamos. No se usan para publicidad.</li>
-<li><b>Programa en curso:</b> eliminar la cuenta no cancela las entregas ya pagadas; para detenerlas, escríbanos o llame al (515) 522-5555.</li>
+<li><b>Programa en curso:</b> eliminar la cuenta no cancela las entregas ya pagadas; para detenerlas, escríbanos o llame al <span class="nw">(515) 522-5555</span>.</li>
 <li><b>Eliminar solo algunos datos:</b> no tiene que eliminar toda la cuenta. En su página my Apricota puede cambiar o eliminar en cualquier momento sus registros de peso, medidas, fotos, medicamentos y otras notas, o escribirnos para eliminar información concreta.</li>
 </ul>
 <h2 id="contact-es">Contacto</h2>
-<p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Teléfono: (515) 522-5555<br>Correo electrónico: <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Sitio web: <a href="https://apricota.am">apricota.am</a></p>
+<p>Apricota Inc<br>64 N Mar Vista Ave, Pasadena, CA 91106<br>Teléfono: <span class="nw">(515) 522-5555</span><br>Correo electrónico: <a href="mailto:hello@apricota.am">hello@apricota.am</a><br>Sitio web: <a href="https://apricota.am">apricota.am</a></p>
 </div>
 </main>
 <footer style="max-width:760px;margin:0 auto;padding:0 20px 40px;font-size:15px"><a href="/">apricota.am</a> · <a href="/accessibility.html" id="ftA11y">Accessibility Statement</a> · <a href="tel:+15155225555">(515) 522-5555</a> (TTY: 711)</footer>
