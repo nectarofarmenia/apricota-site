@@ -1709,7 +1709,7 @@ body.ringdrag{cursor:grabbing;-webkit-user-select:none;user-select:none}
   @keyframes bob{0%,100%{margin-top:0}50%{margin-top:-12px}}
 }
 .layer{position:relative;border-radius:44px 44px 0 0;margin-top:-44px;box-shadow:0 -18px 40px rgba(30,74,67,.10);z-index:1}
-.layer + *{position:relative;z-index:2}
+.layer + *{position:relative;z-index:2}.layer + * + .layer{z-index:3}/* 2026-12-23: a layer right after a «.layer + *» section (Packed to stay fresh after the calculator) was drawn under it, its heading cut at the top */
 [data-tilt]{transform:perspective(900px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg)) translateZ(0);transition:transform .2s ease-out,box-shadow .2s ease-out;will-change:transform}
 [data-tilt]:hover{box-shadow:0 26px 50px rgba(30,74,67,.16)}
 @media (prefers-reduced-motion:no-preference){.view{animation:fade .25s ease}@keyframes fade{from{opacity:.4}to{opacity:1}}}
