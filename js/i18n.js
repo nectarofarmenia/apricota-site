@@ -23,6 +23,7 @@ var D={
 "I go to bed at · hour":["Քնում եմ ժամը · ժամ","Ложусь спать в · часы","Me acuesto a las · hora"],
 "I go to bed at · minutes":["Քնում եմ ժամը · րոպե","Ложусь спать в · минуты","Me acuesto a las · minutos"],
 "I wake up at · hour":["Արթնանում եմ ժամը · ժամ","Просыпаюсь в · часы","Me despierto a las · hora"],
+"24 h · 22:30":["24 ժամ · 22:30","24 ч · 22:30","24 h · 22:30"],
 "I wake up at · minutes":["Արթնանում եմ ժամը · րոպե","Просыпаюсь в · минуты","Me despierto a las · minutos"],
 "Magnesium":["Մագնեզիում","Магний","Magnesio"],
 "apricota home":["Apricota՝ գլխավոր էջ", "Apricota — главная", "Apricota — inicio"],

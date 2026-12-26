@@ -282,12 +282,12 @@
     hs+=o('','––',H===null); if(t12){ for(i=1;i<=12;i++) hs+=o(i,i,H!==null&&((H%12)||12)===i); } else { for(i=0;i<24;i++) hs+=o(i,String(i).padStart(2,'0'),H===i); }
     ms+=o('','––',M===null); for(i=0;i<60;i+=5) ms+=o(i,String(i).padStart(2,'0'),M!==null&&Math.floor(M/5)*5===i);
     var ap=t12?'<select class="tp-ap" aria-label="AM / PM">'+o('am','AM',H!==null&&H<12)+o('pm','PM',H!==null&&H>=12)+'</select>':'';
-    return '<label class="f"><span>'+f.l+'</span><span class="tpick" data-tk="'+f.k+'"><select class="tp-h" aria-label="'+qzEsc(f.l)+' · hour">'+hs+'</select><b aria-hidden="true">:</b><select class="tp-m" aria-label="'+qzEsc(f.l)+' · minutes">'+ms+'</select>'+ap+'<input type="hidden" data-f="'+f.k+'" value="'+qzEsc(v)+'"></span></label>'; }
+    return '<label class="f"><span>'+f.l+'</span><span class="tpick" data-tk="'+f.k+'" data-tl="'+qzEsc(f.l)+'"><select class="tp-h" aria-label="'+qzEsc(f.l)+' · hour">'+hs+'</select><b aria-hidden="true">:</b><select class="tp-m" aria-label="'+qzEsc(f.l)+' · minutes">'+ms+'</select>'+ap+'<input type="hidden" data-f="'+f.k+'" value="'+qzEsc(v)+'"></span></label>'; }
   document.addEventListener('change',function(e){ var tp=e.target.closest&&e.target.closest('.tpick'); if(!tp) return; var h=tp.querySelector('.tp-h').value, m=tp.querySelector('.tp-m').value, ap=tp.querySelector('.tp-ap'), inp=tp.querySelector('input[data-f]');
     if(h===''){ inp.value=''; } else { var H=+h; if(ap){ H=H%12+(ap.value==='pm'?12:0); } if(m==='') { m='0'; tp.querySelector('.tp-m').value='0'; } inp.value=String(H).padStart(2,'0')+':'+String(+m).padStart(2,'0'); }
     inp.dispatchEvent(new Event('input',{bubbles:true})); },true);
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-tf]'); if(!b) return; QZ.tfmt=b.dataset.tf; qzSave(); var card=b.closest('.qq'); if(!card) return; card.querySelectorAll('[data-tf]').forEach(function(x){ var on=x.dataset.tf===QZ.tfmt; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
-    card.querySelectorAll('.tpick').forEach(function(tp){ var k=tp.dataset.tk, lab=tp.closest('label.f'), nl=document.createElement('div'); nl.innerHTML=qzTime({k:k,l:(lab.querySelector('span')||{}).textContent||''}); lab.replaceWith(nl.firstChild); }); });
+    card.querySelectorAll('.tpick').forEach(function(tp){ var k=tp.dataset.tk, lab=tp.closest('label.f'), nl=document.createElement('div'); nl.innerHTML=qzTime({k:k,l:tp.dataset.tl||(lab.querySelector('span')||{}).textContent||''} /* agent 2026-12-26: English label, so the translator matches «… · hour» again */); lab.replaceWith(nl.firstChild); }); });
   function qzFld(f){
     if(f.t==='time') return qzTime(f);
     var v=QZ[f.k]==null?'':QZ[f.k], lab=f.l?'<span>'+f.l+'</span>':'', ph=(f.ph?' placeholder="'+f.ph+'"':'')+(!f.l&&f.al?' aria-label="'+qzEsc(f.al)+'"':'');
