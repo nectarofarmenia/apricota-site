@@ -718,6 +718,7 @@ Object.assign(D,{
 "Poached eggs with avocado":["Խաշած ձու ավոկադոյով", "Яйца пашот с авокадо", "Huevos pochados con aguacate"],
 "Cottage cheese with berries":["Կաթնաշոռ, յոգուրտ, հատապտուղ", "Творог с ягодами", "Requesón con frutos rojos"],
 "Bread with mozzarella":["Հաց, մոցառելա պանիր", "Хлеб с моцареллой", "Pan con mozzarella"],
+"Crispbread with cheese, honey and butter":["Չորահաց, պանիր, մեղր, կարագ", "Хлебцы с сыром, мёдом и маслом", "Pan crujiente con queso, miel y mantequilla"],
 "Spinach lavash with salmon":["Սպանախով լոշիկ, սաղմոն", "Шпинатный лаваш с лососем", "Lavash de espinaca con salmón"],
 "Pancakes":["Փանքեյք", "Панкейки", "Panqueques"],
 "Spas":["Սպաս", "Спас", "Spas"],
