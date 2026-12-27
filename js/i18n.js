@@ -1306,7 +1306,7 @@ Object.assign(D,{
 "Address":["Հասցե", "Адрес", "Dirección"],
 "Signed":["Ստորագրված", "Подпись", "Firmado"],
 "Size":["Չափ", "Размер", "Tamaño"],
-"people":["մարդ", "чел.", "personas"],
+
 "Leave out":["Չավելացնել", "Исключить", "Excluir"],
 "Same list as Chef Apri «Doesn’t eat» and questionnaires.":["Նույն ցուցակն է, ինչ Chef Apri-ի «Չի ուտում»-ը և հարցաշարերը։", "Тот же список, что «Не ест» в Chef Apri и анкеты.", "La misma lista que «No come» de Chef Apri y los cuestionarios."],
 "From the customers’ questionnaires.":["Հաճախորդների հարցաշարերից։", "Из анкет клиентов.", "De los cuestionarios de los clientes."],
@@ -1764,6 +1764,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Apt / unit":["Բնակարան / սենյակ", "Квартира / офис", "Apto. / unidad"],
 "Thank you! We usually need about 2 days to prepare. Our team will look at your date and confirm the start day with you.":["Շնորհակալություն։ Պատրաստվելու համար սովորաբար մոտ 2 օր է պետք։ Մեր թիմը կնայի ձեր նշած օրը և կհաստատի սկսելու օրը ձեզ հետ։", "Спасибо! Обычно нам нужно около 2 дней на подготовку. Наша команда посмотрит вашу дату и подтвердит день старта.", "¡Gracias! Normalmente necesitamos unos 2 días para preparar. Nuestro equipo revisará su fecha y confirmará el día de inicio con usted."],
 "Group price is on for":["Խմբային գինը միացված է՝", "Групповая цена включена для", "Precio de grupo activo para"],
+"people ✓":["հոգի ✓", "человек ✓", "personas ✓"],
 "Change the number of people":["Փոխել անձերի քանակը", "Изменить число человек", "Cambiar el número de personas"],
 "↪ Log out":["↪ Ելք", "↪ Выйти", "↪ Cerrar sesión"],
 "Protein":["Սպիտակուց","Белок","Proteína"]
