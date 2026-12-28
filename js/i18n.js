@@ -473,7 +473,7 @@ Object.assign(D,{
 'Neck':['Վիզ','Шея','Cuello'],'Upper arm':['Բազուկ','Плечо','Brazo'],'Thigh':['Ազդր','Бедро','Muslo'],'Calf':['Սրունք','Икра','Pantorrilla'],
 'Your healthy targets':['Քո առողջ նպատակները','Ваши здоровые цели','Tus metas saludables'],
 'Based on your height (5 ft 6 in) and health guidelines':['Ըստ քո հասակի (5 ֆտ 6 դյմ) և առողջապահական ուղեցույցների','По вашему росту (5 фт 6 д) и медицинским рекомендациям','Según tu altura (5 ft 6 in) y guías de salud'],
-'Healthy weight':['Առողջ քաշ','Здоровый вес','Peso saludable'],'BMI 18.5–24.9':['BMI 18.5–24.9','BMI 18.5–24.9','IMC 18.5–24.9'],
+'Healthy weight':['Առողջ քաշ','Здоровый вес','Peso saludable'],'BMI 18.5–24.9':['BMI 18.5–24.9','BMI 18.5–24.9','IMC 18.5–24.9'],'BMI —':['BMI —','BMI —','IMC —'],
 'less than half your height':['հասակի կեսից պակաս','меньше половины роста','menos de la mitad de tu altura'],
 'Waist (men)':['Գոտկատեղ (տղամարդ)','Талия (мужчины)','Cintura (hombres)'],'WHO: lower health risk':['ԱՀԿ՝ առողջական ցածր ռիսկ','ВОЗ: низкий риск','OMS: menor riesgo'],
 'Waist-to-hip ratio':['Գոտկատեղ / ազդրեր հարաբերություն','Соотношение талии и бёдер','Relación cintura-cadera'],'WHO, men':['ԱՀԿ, տղամարդ','ВОЗ, мужчины','OMS, hombres'],
