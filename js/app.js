@@ -44,7 +44,7 @@
   function setPeople(n){
     S.people=Math.max(1,Math.min(10,n));
     $$('.pN').forEach(function(e){ e.textContent=S.people; });
-    $$('.gmsg').forEach(function(e){ e.textContent = S.people>1 ? 'Group price per person at one address: 2 weeks $650 · 4 weeks $1,200 · 8 weeks $2,400' : 'Choose 2 or more people to see the group price'; });
+    $$('.gmsg').forEach(function(e){ e.textContent = S.people>1 ? 'Group price per person at one address: 2 weeks $650 · 4 weeks $1,200' : 'Choose 2 or more people to see the group price'; });
     renderProgCards(); renderOrder(); try{ withRender(); }catch(x){}
   }
   /* Armen 2026-12-21: an order for 2+ people names the other people (relation, name, phone). Payment is accepted either way;
@@ -355,7 +355,7 @@
     var un=QZ.units||'imp'; $$('[data-u]',pg).forEach(function(g){ g.hidden=g.dataset.u!==un; }); $$('[data-qu]',pg).forEach(function(b){ b.classList.toggle('on',b.dataset.qu===un); b.setAttribute('aria-pressed',b.dataset.qu===un); });
     var bmiv=null; if(un==='met'){ var wk=+QZ.wkg, hm=(+QZ.hcm||0)/100; if(wk&&hm>0.8) bmiv=wk/(hm*hm); } else { var w=+QZ.weight, inch=(+QZ.hft||0)*12+(+QZ.hin||0); if(w&&inch>30) bmiv=w/(inch*inch)*703; }
     var bm=$('#qzBmi'); if(bm) bm.textContent = bmiv? bmiv.toFixed(1) : '–';
-    $('#qCnt').textContent=ans+' of '+tot+' answered'; $('#qBar2').style.width=(tot?Math.round(ans/tot*100):0)+'%';
+    $('#qCnt').textContent=(tot?Math.round(ans/tot*100):0)+'% answered'; /* Armen 2026-12-28 3Ա: % only — the total jumps when extra questions open */ $('#qBar2').style.width=(tot?Math.round(ans/tot*100):0)+'%';
   }
   function qzSend(){
     var pg=$('#qPage'), first=null;
