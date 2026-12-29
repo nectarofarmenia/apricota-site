@@ -48,7 +48,7 @@
     var L=lang(), T={en:['Your free daily health companion','Water, steps, weight, reminders and our healthy meal plans, all in one place.','Create free account','Sign in','Look around first'],
       hy:['Ձեր անվճար առողջ օրվա օգնականը','Ջուր, քայլեր, քաշ, հիշեցումներ և մեր առողջ սննդի ծրագրերը՝ մեկ տեղում։','Ստեղծել անվճար հաշիվ','Մուտք գործել','Նախ նայել'],
       ru:['Ваш бесплатный помощник для здоровья','Вода, шаги, вес, напоминания и наши программы питания — в одном месте.','Создать бесплатный аккаунт','Войти','Сначала посмотреть'],
-      es:['Su asistente de salud diario y gratuito','Agua, pasos, peso, recordatorios y nuestros planes de comidas, en un solo lugar.','Crear cuenta gratis','Iniciar sesión','Ver primero']}[L]||null;
+      es:['Tu asistente de salud diario y gratuito','Agua, pasos, peso, recordatorios y nuestros planes de comidas, en un solo lugar.','Crear cuenta gratis','Iniciar sesión','Ver primero']}[L]||null;
     T=T||['Your free daily health companion','Water, steps, weight, reminders and our healthy meal plans, all in one place.','Create free account','Sign in','Look around first'];
     var d=document.createElement('div'); d.id='apWelc'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-labelledby','apWelcH');
     d.innerHTML='<div class="apw-in"><img src="/icon-192.png" alt="Apricota" width="96" height="96"><h1 id="apWelcH">'+T[0]+'</h1><p>'+T[1]+'</p>'+
