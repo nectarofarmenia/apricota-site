@@ -51,19 +51,19 @@
      each one is then a customer of their own in the admin / Chef Apri, paid by this order, and is linked to their own
      my Apricota page when they sign up with that phone. */
   function withRender(){ var box=document.getElementById('oWith'); if(!box) return; var n=S.people-1; if(n<1){ box.hidden=true; box.innerHTML=''; return; }
-    var W=S.with=S.with||[]; while(W.length<n) W.push({rel:4,first:'',last:'',phone:''}); W.length=n;
+    var W=S.with=S.with||[]; while(W.length<n) W.push({rel:'',first:'',last:'',phone:''}); /* Armen 2026-12-29 B: no preset «Spouse» — must be chosen */ W.length=n;
     var R=[T0('Mother'),T0('Father'),T0('Son'),T0('Daughter'),T0('Spouse'),T0('Other')], e=function(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     box.hidden=false; box.innerHTML='<h3>'+e(T0('Who else is this order for?'))+'</h3><p class="tiny" style="margin:0 0 6px;font-size:13.5px">'+e(T0('If your family member is not registered with us yet, they will be linked automatically when they sign up with the first name, last name and phone you enter here.'))+'</p>'+
       W.map(function(w,i){ var id='ow'+i; return '<fieldset class="ow-p"><legend>'+e(T0('Person'))+' '+(i+2)+'</legend><div class="form2">'+
-        '<label class="f">'+e(T0('Who is this'))+'<select data-ow="'+i+'" data-k="rel">'+R.map(function(r,j){ return '<option value="'+j+'"'+(+w.rel===j?' selected':'')+'>'+e(r)+'</option>'; }).join('')+'</select></label>'+
+        '<label class="f">'+e(T0('Who is this'))+'<select data-ow="'+i+'" data-k="rel" id="'+id+'r" required aria-required="true"><option value=""'+(w.rel===''||w.rel==null?' selected':'')+' disabled>'+e(T0('Choose…'))+'</option>'+R.map(function(r,j){ return '<option value="'+j+'"'+(w.rel!==''&&w.rel!=null&&+w.rel===j?' selected':'')+'>'+e(r)+'</option>'; }).join('')+'</select></label>'+
         '<label class="f">'+e(T0('First name'))+'<input data-ow="'+i+'" data-k="first" id="'+id+'f" autocomplete="off" value="'+e(w.first)+'"></label>'+
         '<label class="f">'+e(T0('Last name'))+'<input data-ow="'+i+'" data-k="last" autocomplete="off" value="'+e(w.last)+'"></label>'+
         '<label class="f">'+e(T0('Phone'))+'<input data-ow="'+i+'" data-k="phone" id="'+id+'p" inputmode="tel" placeholder="(555) 000-0000" autocomplete="off" value="'+e(w.phone)+'"></label></div></fieldset>'; }).join('')+
-      '<p class="qerr" id="oWithErr" role="alert" hidden>'+e(T0("Please enter the first name and a 10-digit phone for each person"))+'</p>'; }
+      '<p class="qerr" id="oWithErr" role="alert" hidden>'+e(T0("Please choose who each person is and enter their first name and a 10-digit phone"))+'</p>'; }
   document.addEventListener('input',function(e){ var t=e.target; if(!t.dataset||t.dataset.ow==null) return; var W=S.with||[], w=W[+t.dataset.ow]; if(w) w[t.dataset.k]=t.value; var er=document.getElementById('oWithErr'); if(er) er.hidden=true; });
-  document.addEventListener('change',function(e){ var t=e.target; if(!t.dataset||t.dataset.ow==null) return; var w=(S.with||[])[+t.dataset.ow]; if(w) w[t.dataset.k]=t.value; });
-  function withList(){ if(S.people<2) return null; var R=['Mother','Father','Son','Daughter','Spouse','Other']; return (S.with||[]).slice(0,S.people-1).map(function(w){ return {rel:R[+w.rel]||'Other',first:String(w.first||'').trim(),last:String(w.last||'').trim(),phone:String(w.phone||'').trim()}; }); }
-  function withOk(){ var L=withList(); if(!L) return true; for(var i=0;i<L.length;i++){ if(!L[i].first||String(L[i].phone).replace(/\D/g,'').length<10){ var er=document.getElementById('oWithErr'); if(er) er.hidden=false; var f=document.getElementById('ow'+i+(L[i].first?'p':'f')); if(f){ f.scrollIntoView({behavior:'smooth',block:'center'}); f.focus({preventScroll:true}); } return false; } } return true; }
+  document.addEventListener('change',function(e){ var t=e.target; if(!t.dataset||t.dataset.ow==null) return; var w=(S.with||[])[+t.dataset.ow]; if(w) w[t.dataset.k]=t.value; var er=document.getElementById('oWithErr'); if(er) er.hidden=true; });
+  function withList(){ if(S.people<2) return null; var R=['Mother','Father','Son','Daughter','Spouse','Other']; return (S.with||[]).slice(0,S.people-1).map(function(w){ return {rel:(w.rel===''||w.rel==null)?'':(R[+w.rel]||'Other'),first:String(w.first||'').trim(),last:String(w.last||'').trim(),phone:String(w.phone||'').trim()}; }); }
+  function withOk(){ var L=withList(); if(!L) return true; for(var i=0;i<L.length;i++){ if(!L[i].rel||!L[i].first||String(L[i].phone).replace(/\D/g,'').length<10){ var er=document.getElementById('oWithErr'); if(er) er.hidden=false; var f=document.getElementById('ow'+i+(!L[i].rel?'r':(L[i].first?'p':'f'))); if(f){ f.scrollIntoView({behavior:'smooth',block:'center'}); f.focus({preventScroll:true}); } return false; } } return true; }
   document.addEventListener('click',function(e){ var b=e.target.closest('.pm'); if(b){ setPeople(S.people+(+b.dataset.p)); } });
 
   function show(){

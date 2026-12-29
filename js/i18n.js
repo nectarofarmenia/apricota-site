@@ -193,6 +193,8 @@ var D={
 "Son":["Որդի", "Сын", "Hijo"],
 "Daughter":["Դուստր", "Дочь", "Hija"],
 "Spouse":["Ամուսին / կին", "Супруг(а)", "Pareja"],
+"Choose…":["Ընտրեք…", "Выберите…", "Elige…"],
+"Please choose who each person is and enter their first name and a 10-digit phone":["Ընտրեք, թե ով է յուրաքանչյուր մարդը, և գրեք նրա անունը ու 10 թվանշանով հեռախոսը", "Выберите, кто каждый человек, и укажите имя и телефон из 10 цифр", "Elige quién es cada persona y escribe su nombre y un teléfono de 10 dígitos"],
 "Continue":["Շարունակել", "Продолжить", "Continuar"],
 "You pay and keep the receipts, so first you need your own account. Next you fill in the details and the questionnaire for your family member.":["Վճարում եք դուք և անդորրագրերը մնում են ձեզ մոտ, դրա համար նախ պետք է ձեր հաշիվը։ Հետո կլրացնեք ընտանիքի անդամի տվյալները և հարցաշարը։", "Платите вы, и чеки остаются у вас, поэтому сначала нужен ваш аккаунт. Затем вы заполните данные и анкету члена семьи.", "Tú pagas y guardas los recibos, así que primero necesitas tu propia cuenta. Luego llenas los datos y el cuestionario de tu familiar."],
 "👨‍👩‍👧 Family":["👨‍👩‍👧 Ընտանիք", "👨‍👩‍👧 Семья", "👨‍👩‍👧 Familia"],
