@@ -15,7 +15,7 @@
       return '<div class="card plan pl'+i+(p.best?' best':'')+'"><span class="pl-deco" aria-hidden="true"><i></i><i></i><b></b><b></b><b></b><u></u></span>'+(p.best?'<span class="tagb">Best value</span>':'')+
         '<div style="font-weight:800;color:var(--green-btn)"><span>'+TYPES[S.type]+'</span></div>'+
         '<div class="wk">'+p.label+'</div>'+
-        (p.was?'<div class="pr num"><s class="pw">'+money(p.was)+'</s> '+money(p.price)+'</div><div class="psave"><span>You save</span> <b class="num">'+money(p.was-p.price)+'</b></div>':'<div class="pr num">'+money(p.price)+'</div>')+
+        (p.was?'<div class="pr num">'+money(p.price)+'</div><div class="psave"><span>instead of 2 × 4 weeks</span> <span class="num">('+money(p.was)+')</span><br><span>You save</span> <b class="num">'+money(p.was-p.price)+'</b></div>':'<div class="pr num">'+money(p.price)+'</div>')+ /* Armen 2026-12-29 A: no struck-through «old» price (BPC 17501) — honest comparison with two 4-week plans */
         '<div class="pd num">≈ $'+per+' / day</div>'+
         '<div style="font-size:16px">'+RES[S.type][i]+'</div>'+
         '<ul><li>5 meals a day, delivered daily</li><li>Calories calculated for you</li><li>Free weight tracker included</li></ul>'+
