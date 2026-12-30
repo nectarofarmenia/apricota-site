@@ -281,7 +281,7 @@
   function qzTime(f){ var v=String(QZ[f.k]||''), m=/^(\d{1,2}):(\d{2})/.exec(v), H=m?+m[1]:null, M=m?+m[2]:null, t12=qzTfmt()==='12', o=function(val,txt,sel){ return '<option value="'+val+'"'+(sel?' selected':'')+'>'+txt+'</option>'; }, hs='', ms='', i;
     hs+=o('','––',H===null); if(t12){ for(i=1;i<=12;i++) hs+=o(i,i,H!==null&&((H%12)||12)===i); } else { for(i=0;i<24;i++) hs+=o(i,String(i).padStart(2,'0'),H===i); }
     ms+=o('','––',M===null); for(i=0;i<60;i+=5) ms+=o(i,String(i).padStart(2,'0'),M!==null&&Math.floor(M/5)*5===i);
-    var ap=t12?'<select class="tp-ap" aria-label="AM / PM">'+o('am','AM',H!==null&&H<12)+o('pm','PM',H!==null&&H>=12)+'</select>':'';
+    var ap=t12?'<select class="tp-ap" aria-label="AM / PM">'+o('am','AM',H!==null?H<12:f.k!=='bed')+o('pm','PM',H!==null?H>=12:f.k==='bed') /* agent 2026-12-30: empty bedtime starts on PM */+'</select>':'';
     return '<label class="f"><span>'+f.l+'</span><span class="tpick" data-tk="'+f.k+'" data-tl="'+qzEsc(f.l)+'"><select class="tp-h" aria-label="'+qzEsc(f.l)+' · hour">'+hs+'</select><b aria-hidden="true">:</b><select class="tp-m" aria-label="'+qzEsc(f.l)+' · minutes">'+ms+'</select>'+ap+'<input type="hidden" data-f="'+f.k+'" value="'+qzEsc(v)+'"></span></label>'; }
   document.addEventListener('change',function(e){ var tp=e.target.closest&&e.target.closest('.tpick'); if(!tp) return; var h=tp.querySelector('.tp-h').value, m=tp.querySelector('.tp-m').value, ap=tp.querySelector('.tp-ap'), inp=tp.querySelector('input[data-f]');
     if(h===''){ inp.value=''; } else { var H=+h; if(ap){ H=H%12+(ap.value==='pm'?12:0); } if(m==='') { m='0'; tp.querySelector('.tp-m').value='0'; } inp.value=String(H).padStart(2,'0')+':'+String(+m).padStart(2,'0'); }

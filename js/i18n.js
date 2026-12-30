@@ -1766,6 +1766,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "Vitamins or sports nutrition":["Վիտամիններ կամ սպորտային սնունդ", "Витамины или спортпит", "Vitaminas o nutrición deportiva"],
 "Which vitamins or supplements?":["Ո՞ր վիտամիններն ու հավելումները", "Какие витамины или добавки?", "¿Qué vitaminas o suplementos?"],
 "Apt / unit":["Բնակարան / սենյակ", "Квартира / офис", "Apto. / unidad"],
+"Apt 400":["Բն. 400", "Кв. 400", "Apto. 400"],
 "Thank you! We usually need about 2 days to prepare. Our team will look at your date and confirm the start day with you.":["Շնորհակալություն։ Պատրաստվելու համար սովորաբար մոտ 2 օր է պետք։ Մեր թիմը կնայի ձեր նշած օրը և կհաստատի սկսելու օրը ձեզ հետ։", "Спасибо! Обычно нам нужно около 2 дней на подготовку. Наша команда посмотрит вашу дату и подтвердит день старта.", "¡Gracias! Normalmente necesitamos unos 2 días para preparar. Nuestro equipo revisará tu fecha y confirmará el día de inicio contigo."],
 "Group price is on for":["Խմբային գինը միացված է՝", "Групповая цена включена для", "Precio de grupo activo para"],
 "people ✓":["հոգի ✓", "человек ✓", "personas ✓"],

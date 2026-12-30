@@ -568,7 +568,7 @@ html:root .hero .stats>div:first-child{background:var(--green-btn)!important;box
 html.kb-open .island,html.kb-open .a-nav,html.kb-open .qbar,html.kb-open #toTop,html.kb-open .totop{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 html.kb-open .qbar{position:static!important}
 /* iPhone/iPad draw time/date boxes wider than their column — keep them inside the card */
-.tpick{display:flex;align-items:center;gap:6px;min-width:0}.tpick select{flex:1 1 0;min-width:0;min-height:48px;font-size:17px;text-align:center}.tpick b{font-weight:900}
+.tpick{display:flex;align-items:center;gap:6px;min-width:0}.tpick select{flex:1 1 0;min-width:0;min-height:48px;font-size:17px;text-align:center;padding-left:6px!important;padding-right:6px!important}@media(max-width:560px){.qf:has(.tpick){grid-template-columns:1fr}}.tpick b{font-weight:900}
 /* footer columns take the width of their text: phone numbers and «Save our number» stay on one line when there is room (Armen 2026-12-13) */
 footer .cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),max-content))!important;column-gap:clamp(28px,6vw,72px)!important;justify-content:start}
 footer .col a .nw,footer .col a{overflow-wrap:normal}footer .col .nw{white-space:nowrap}
@@ -2880,8 +2880,8 @@ document.documentElement.classList.remove('hero-wait');
 
 
 
-<script defer src="/js/app.js?v=99a2d1c8ae"></script>
-<script defer src="/js/i18n.js?v=790f39262e"></script>
+<script defer src="/js/app.js?v=96a376e4bf"></script>
+<script defer src="/js/i18n.js?v=278c343fbf"></script>
 <script defer src="/js/tilt3d.js?v=99d6e7eff5"></script>
 
 <script defer src="/js/paycard.js?v=8b0da96e81"></script>
