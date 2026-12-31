@@ -394,7 +394,7 @@
       ? '<span style="font-size:14px;font-weight:700;color:var(--green-btn)"><span>People:</span> <b class="num">'+n+'</b> · <b class="num">'+money(unit(p,n))+'</b> <span>each</span> · <span>Total:</span> <b class="num">'+money(unit(p,n)*n)+'</b></span>'
       : '<span style="font-size:14px;font-weight:700;color:var(--muted)"><span>Total:</span> <b class="num">'+money(p.price*n)+'</b> · <span>No group discount on 1 week</span></span>'; }
 
-  var IG_URL='https://www.instagram.com/healthyfood.usa/';
+  var IG_URL='https://www.instagram.com/apricota.am/';
   function fpCard(){ return '<div class="fp-card"><div class="fp-col fp-free"><h3>🆓 <span>Free account</span></h3><ul><li><span>Calorie calculator</span></li><li><span>Weight and measurements</span></li><li><span>Water and meal tracking</span></li></ul></div>'+
     '<div class="fp-col fp-paid"><h3>🍽 <span>With a plan</span></h3><ul><li><span>5 meals delivered every day</span></li><li><span>A plan built for your goal</span></li><li><span>No foods you don’t eat</span></li><li><span>Pause with 24 hours’ notice</span></li></ul></div>'+
     '<p class="fp-note"><span>You can choose a plan later. It’s not required.</span></p></div>'; }
