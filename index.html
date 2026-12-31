@@ -1889,7 +1889,11 @@ body{background:#FFF8F3}
 .hero .btn-white-line{background:#fff!important;color:var(--ink)!important;box-shadow:0 1px 0 #fff inset,0 10px 22px -12px rgba(29,77,72,.35),0 0 0 1px rgba(29,77,72,.08)!important}
 .hero .btn:active{transform:translateY(2px) scale(.99)}
 .hero .stats{gap:10px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,max-content));position:relative;z-index:3}
-.hero .stats>div{min-width:0}.hero .stats b{white-space:nowrap}
+.hero .stats>div{min-width:0}
+/* agent 2026-12-31: «1 · 2 · 4 · 8» was cut at 768–1000 px (narrow hero column) and es 390 → the program tile keeps its full width, the others share the rest; tablet range 24 px numbers */
+.hero .stats{grid-template-columns:repeat(3,minmax(min-content,max-content))!important}
+@media (min-width:721px) and (max-width:1060px){.hero .stats b{font-size:23px!important}.hero .stats>div{padding:10px 12px!important}}
+@media (max-width:340px){.hero .stats b{font-size:19px!important}.hero .stats{gap:7px!important}}.hero .stats b{white-space:nowrap}
 .hero .stats span{display:block;line-height:1.25}
 @media (max-width:420px){.hero .stats>div{padding:8px 10px}.hero .stats span{font-size:12.5px}}
 .hero .stats>div{background:#fff;border-radius:18px;padding:10px 14px;box-shadow:0 10px 24px -14px rgba(29,77,72,.45),0 0 0 1px rgba(29,77,72,.06);transform:rotate(-2deg)}
@@ -2521,7 +2525,7 @@ document.documentElement.classList.remove('hero-wait');
   <div class="wrap two">
     <div class="main">
       <div class="card box">
-        <h2>1 · Program</h2>
+        <h2 id="oProgH">1 · Program</h2>
         <div style="display:flex;flex-wrap:wrap;gap:8px" id="oTypes"></div>
         <div class="len" id="oLen"></div>
         <div class="sumrow" style="align-items:center;flex-wrap:wrap;gap:10px"><span style="font-weight:700">Number of people</span><div class="stepper" role="group" aria-label="Number of people"><button class="pm" data-p="-1" aria-label="Fewer people">−</button><span class="num"><b class="pN">1</b></span><button class="pm" data-p="1" aria-label="More people">+</button></div></div>
@@ -2880,7 +2884,7 @@ document.documentElement.classList.remove('hero-wait');
 
 
 
-<script defer src="/js/app.js?v=96a376e4bf"></script>
+<script defer src="/js/app.js?v=12ff0d5b65"></script>
 <script defer src="/js/i18n.js?v=278c343fbf"></script>
 <script defer src="/js/tilt3d.js?v=99d6e7eff5"></script>
 

@@ -1543,10 +1543,12 @@ var AQYN=[["Yes","Այո"],["No","Ոչ"]];
 
   /* order */
   function renderOrder(){ if(typeof renderOCal==='function'&&document.getElementById('oCal')) try{ renderOCal(); }catch(e){}
-    var t=$('#oTypes'); t.innerHTML='';
-    TYPES.forEach(function(n,i){ var b=document.createElement('button'); b.className='chip'+(i===S.type?' on':''); b.textContent=n; b.onclick=function(){S.type=i;renderOrder();renderTabs();}; t.appendChild(b); });
-    var l=$('#oLen'); l.innerHTML='';
-    PLANS.forEach(function(p,i){ var b=document.createElement('button'); b.className='opt'+(i===S.len?' on':''); b.innerHTML='<b>'+p.label+'</b><span>'+RES[S.type][i]+'</span><span class="num" style="font-weight:800">'+money(p.price)+'</span>'; b.onclick=function(){S.len=i;renderOrder();}; l.appendChild(b); });
+    var fA=document.activeElement, fP=fA&&fA.parentNode, fK=fP&&(fP.id==='oTypes'||fP.id==='oLen')?[fP.id,[].indexOf.call(fP.children,fA)]:null; /* agent 2026-12-31: keep keyboard focus on the chosen option after the rebuild + aria-pressed tells screen readers which one is chosen (WCAG 4.1.2 / 2.4.3) */
+    var t=$('#oTypes'); t.innerHTML=''; t.setAttribute('role','group'); t.setAttribute('aria-labelledby','oProgH');
+    TYPES.forEach(function(n,i){ var b=document.createElement('button'); b.type='button'; b.className='chip'+(i===S.type?' on':''); b.setAttribute('aria-pressed',i===S.type?'true':'false'); b.textContent=n; b.onclick=function(){S.type=i;renderOrder();renderTabs();}; t.appendChild(b); });
+    var l=$('#oLen'); l.innerHTML=''; l.setAttribute('role','group'); l.setAttribute('aria-labelledby','oProgH');
+    PLANS.forEach(function(p,i){ var b=document.createElement('button'); b.type='button'; b.className='opt'+(i===S.len?' on':''); b.setAttribute('aria-pressed',i===S.len?'true':'false'); b.innerHTML='<b>'+p.label+'</b><span>'+RES[S.type][i]+'</span><span class="num" style="font-weight:800">'+money(p.price)+'</span>'; b.onclick=function(){S.len=i;renderOrder();}; l.appendChild(b); });
+    if(fK){ var fE=document.getElementById(fK[0]); fE=fE&&fE.children[fK[1]]; if(fE) try{ fE.focus({preventScroll:true}); }catch(x){ fE.focus(); } }
     var p=PLANS[S.len], n=S.people;
     $('#sumTitle').textContent=TYPES[S.type]+' · '+p.label;
     var u=unit(p,n);
