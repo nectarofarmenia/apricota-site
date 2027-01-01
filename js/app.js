@@ -125,6 +125,8 @@
     renderProgCards();
   }
 
+  /* agent 2027-01-01: footer said «© 2026» in 2027 — the year follows the calendar */
+  $$('.cyr').forEach(function(e){ e.textContent=String(new Date().getFullYear()); });
   /* calculator (Mifflin-St Jeor, gentle 500 kcal deficit) */
   var sex='f';
   $$('[data-sex]').forEach(function(b){ b.onclick=function(){ sex=b.dataset.sex; $$('[data-sex]').forEach(function(x){x.classList.toggle('on',x===b);}); calc(); }; });
@@ -200,7 +202,7 @@
     {id:'bf',q:'Are you breastfeeding?',show:function(){ return qFem()&&QZ.kids==='Yes'; },k:'bf',ch:YN},
     {sec:'Your goal'},
     {id:'goal',q:'What is your goal?',req:['goal'],k:'goal',ch:['Lose weight','Keep my weight','Eat healthier']},
-    {id:'body',q:'Your weight and height',req:function(){ return QZ.units==='met'?['wkg','hcm']:['weight','hft']; },units:{imp:[Fd('weight','Current weight (lbs)','number'),Fd('hft','Feet','number'),Fd('hin','Inches','number')],met:[Fd('wkg','Current weight (kg)','number'),Fd('hcm','Height (cm)','number')]},bmi:1},
+    {id:'body',q:'Your weight and height',err:'Please enter your real weight and height (numbers in the usual range)',req:function(){ var r=QZ.units==='met'?['wkg','hcm']:['weight','hft']; if(QZ.units!=='met'&&qzHas(QZ.hin)) r.push('hin'); return r; },units:{imp:[Fd('weight','Current weight (lbs)','number'),Fd('hft','Feet','number'),Fd('hin','Inches','number')],met:[Fd('wkg','Current weight (kg)','number'),Fd('hcm','Height (cm)','number')]},bmi:1},
     {id:'target',q:'Target weight',units:{imp:[Fd('target','','number','lbs')],met:[Fd('tkg','','number','kg')]}},
     {sec:'Daily routine'},
     {id:'sport',q:'Do you play sports?',k:'sport',ch:YN,sub:{v:'Yes',f:[Fd('sportwhat','Which sport, and how often?')]}},
@@ -260,7 +262,10 @@
   document.addEventListener('click',function(e){ var a=e.target.closest&&e.target.closest('[data-qgo]'); if(!a) return; var k=a.dataset.qgo; setTimeout(function(){ var c=document.querySelector('#qPage [data-q="'+k+'"]'); if(c){ c.scrollIntoView({block:'center'}); var i=c.querySelector('input'); if(i) i.focus(); } },700); });
   function qzReq(c){ return typeof c.req==='function'? c.req() : c.req; }
   function qzStartOk(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return false; var d=new Date(+m[1],+m[2]-1,+m[3]); if(d.getMonth()!==+m[2]-1) return false; var t=new Date(); t.setHours(0,0,0,0); var lo=new Date(t.getTime()+2*864e5), hi=new Date(t.getTime()+365*864e5); return d>=lo&&d<=hi; }
-  function qzOk(k){ return qzHas(QZ[k]) && (k!=='startd'||qzDateOk(QZ[k])); }
+  /* agent 2027-01-01: weight 40 / feet 40 / inches 40 were accepted and BMI showed «0.1» — body numbers must be in a real range (children included) */
+  var QZR={weight:[20,900],wkg:[9,400],hft:[2,8],hin:[0,11.99],hcm:[60,250],target:[20,900],tkg:[9,400]};
+  function qzInR(k){ var R=QZR[k], v=QZ[k]; if(!R||!qzHas(v)) return true; var n=+String(v).replace(',','.'); return isFinite(n)&&n>=R[0]&&n<=R[1]; }
+  function qzOk(k){ return qzHas(QZ[k]) && (k!=='startd'||qzDateOk(QZ[k])) && qzInR(k); }
   /* start date: any real date is accepted; when it is sooner than we can prepare (2 days) or far away, the customer is told that our team will look at it and confirm the day (Armen 2026-12-13) */
   function qzDateOk(v){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||'')); if(!m) return false; var d=new Date(+m[1],+m[2]-1,+m[3]); return d.getMonth()===+m[2]-1&&+m[1]>2000&&+m[1]<2100; }
   function qzStartNote(){ var c=document.querySelector('[data-q="startd"]'); if(!c) return; var n=c.querySelector('.q-stn'), v=QZ.startd||((c.querySelector('input[type=date]')||{}).value)||'', show=qzDateOk(v)&&!qzStartOk(v);
@@ -292,7 +297,7 @@
     if(f.t==='time') return qzTime(f);
     var v=QZ[f.k]==null?'':QZ[f.k], lab=f.l?'<span>'+f.l+'</span>':'', ph=(f.ph?' placeholder="'+f.ph+'"':'')+(!f.l&&f.al?' aria-label="'+qzEsc(f.al)+'"':'');
     if(f.t==='area') return '<label class="f">'+lab+'<textarea data-f="'+f.k+'"'+ph+'>'+qzEsc(v)+'</textarea></label>';
-    return '<label class="f">'+lab+'<input data-f="'+f.k+'" type="'+f.t+'"'+(f.t==='number'?' inputmode="decimal" min="0"':'')+ph+' value="'+qzEsc(v)+'"></label>';
+    return '<label class="f">'+lab+'<input data-f="'+f.k+'" type="'+f.t+'"'+(f.t==='number'?' inputmode="decimal" min="'+(QZR[f.k]?QZR[f.k][0]:0)+'"'+(QZR[f.k]?' max="'+QZR[f.k][1]+'"':''):'')+ph+' value="'+qzEsc(v)+'"></label>';
   }
   function qzCard(c){
     if(c.sec) return '<h2 class="qsec-h" data-q="'+c.id+'">'+c.sec+'</h2>';
@@ -308,7 +313,7 @@
     if(c.bmi) h+='<div class="qbmi"><b id="qzBmi" class="num">–</b><span>Your BMI. We use it to set your daily calories.</span></div>';
     if(c.sub) h+='<div class="qsub" data-k="'+c.k+'" data-v="'+c.sub.v+'">'+c.sub.f.map(qzFld).join('')+'</div>';
     if(c.sign){ var d=new Date(); h+='<label class="qchk"><input type="checkbox" data-f="cert"'+(QZ.cert?' checked':'')+'><span>I confirm that my answers are true.</span></label>'+'<label class="qchk"><input type="checkbox" data-f="hcons"'+(QZ.hcons?' checked':'')+'><span>I agree that Apricota may use the health information in this questionnaire (weight, height, health conditions, allergies, foods I don\'t eat, medicines) only to plan, cook and deliver my meals and to show my progress in My Apricota. It is not shared or sold for advertising. I can delete it at any time with «Delete account». <a href="/terms.html#privacy" target="_blank" rel="noopener">Privacy</a></span></label>'+'<label class="qchk mb-sms" style="display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px;font-weight:500;font-size:14px;line-height:1.45"><input type="checkbox" data-f="smsok"'+(QZ.smsok?' checked':'')+'><span><span>'+'Text me about my meal plan from Apricota at the number I gave: a delivery notice with the time and a photo after each delivery, plus plan start, a reminder before my plan ends, and pauses. Up to 35 messages a month. Apricota does not charge for these texts; message and data rates from your carrier may apply. Reply STOP to opt out, HELP for help. Not required to order.'+'</span> <a href="/terms.html#sms" target="_blank" rel="noopener">SMS terms</a></span></label>'+(function(){ var ini=((QZ.first||'').charAt(0)+(QZ.last||'').charAt(0)).toUpperCase()||'AS'; return '<label class="f"><span>Your initials</span><input data-f="sign" class="qini" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="'+qzEsc(ini)+'" value="'+qzEsc(QZ.sign||'')+'"></label><p class="tiny" style="margin:-4px 0 0;font-size:13px">Type the first letters of your first and last name</p>'; })()+'<p class="tiny" style="font-size:14px"><span>Date</span> <b class="num">'+(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear()+'</b></p>'; }
-    return h+'<p class="qerr" hidden>Please answer this question</p></div>';
+    return h+'<p class="qerr" hidden>'+(c.err||'Please answer this question')+'</p></div>';
   }
   /* opening the questionnaire after «who is it for» was answered elsewhere (sign-up window): build the real form, not the chooser (virtual testers 2026-12-12) */
   window.addEventListener('hashchange',function(){ if((location.hash||'')==='#quiz'&&QZ.who&&!document.querySelector('#qPage .qq')) qzBuild(); });
@@ -354,6 +359,7 @@
     var mb=pg.querySelector('[data-k="cycle"] [data-v="Menopause"]'); if(mb) mb.hidden = a!==null && a<40 && QZ.cycle!=='Menopause';
     var un=QZ.units||'imp'; $$('[data-u]',pg).forEach(function(g){ g.hidden=g.dataset.u!==un; }); $$('[data-qu]',pg).forEach(function(b){ b.classList.toggle('on',b.dataset.qu===un); b.setAttribute('aria-pressed',b.dataset.qu===un); });
     var bmiv=null; if(un==='met'){ var wk=+QZ.wkg, hm=(+QZ.hcm||0)/100; if(wk&&hm>0.8) bmiv=wk/(hm*hm); } else { var w=+QZ.weight, inch=(+QZ.hft||0)*12+(+QZ.hin||0); if(w&&inch>30) bmiv=w/(inch*inch)*703; }
+    if(!['weight','hft','hin','wkg','hcm'].every(qzInR)) bmiv=null; ['weight','hft','hin','wkg','hcm','target','tkg'].forEach(function(k){ var el=pg.querySelector('[data-f="'+k+'"]'); if(!el) return; if(qzInR(k)) el.removeAttribute('aria-invalid'); else el.setAttribute('aria-invalid','true'); });
     var bm=$('#qzBmi'); if(bm) bm.textContent = bmiv? bmiv.toFixed(1) : '–';
     $('#qCnt').textContent=(tot?Math.round(ans/tot*100):0)+'% answered'; /* Armen 2026-12-28 3Ա: % only — the total jumps when extra questions open */ $('#qBar2').style.width=(tot?Math.round(ans/tot*100):0)+'%';
   }
