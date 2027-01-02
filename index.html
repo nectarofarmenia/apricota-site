@@ -597,6 +597,8 @@ html body .totop{right:calc(82px + env(safe-area-inset-right,0px))!important;bot
 html body .hero h1{font-size:clamp(28px,4.7vw,44px)!important;overflow-wrap:break-word}
 html body .msg-foot{position:static!important}
 html body .msg-app{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important;min-height:0!important}
+/* agent 2027-01-02: the cookie bar floated mid-screen (bottom 92px was room for the bottom bar, which is a side rail here) over #order buttons and the hero → bottom-left, clear of the rail and «To top» */
+html body .ck{left:calc(14px + env(safe-area-inset-left,0px))!important;right:auto!important;transform:none!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;width:min(460px,calc(100% - 170px))!important}
 }
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){
 html body .hero .kcal-tag.kt-low{position:static!important;display:inline-block;transform:none!important;font-size:13px!important;padding:7px 14px!important;margin:0 0 10px;border-radius:99px!important;box-shadow:0 10px 20px -12px rgba(23,103,94,.7)!important}
@@ -2887,7 +2889,7 @@ document.documentElement.classList.remove('hero-wait');
 
 
 <script defer src="/js/app.js?v=35acdd7cb9"></script>
-<script defer src="/js/i18n.js?v=532ec36026"></script>
+<script defer src="/js/i18n.js?v=84ebbb61b5"></script>
 <script defer src="/js/tilt3d.js?v=99d6e7eff5"></script>
 
 <script defer src="/js/paycard.js?v=8b0da96e81"></script>

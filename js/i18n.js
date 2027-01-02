@@ -1499,6 +1499,7 @@ P.push([/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat), (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oc
 "credit card":["կրեդիտ քարտով","кредитной картой","con tarjeta de crédito"],
 "Credit card fee, credit cards only":["Կրեդիտ քարտի վճար, միայն կրեդիտ քարտերի համար","Комиссия только для кредитных карт","Cargo solo para tarjetas de crédito"],
 "Credit cards add a fee of":["Կրեդիտ քարտերով վճարելիս ավելանում է","При оплате кредитной картой добавляется","Las tarjetas de crédito tienen un cargo de"],
+"%.":["%։","%.","%."], /* «…fee of 3%.» on #order: Armenian full stop (agent 2027-01-02) */
 "Debit cards and Zelle have no fee.":["Դեբետային քարտերով և Zelle-ով՝ առանց վճարի։","Дебетовые карты и Zelle без комиссии.","Las tarjetas de débito y Zelle no tienen cargo."],
 "Processing payment…":["Վճարումը կատարվում է…","Обрабатываем оплату…","Procesando el pago…"],
 "Card payment is loading. Please try again in a few seconds.":["Քարտով վճարումը բեռնվում է։ Փորձեք մի քանի վայրկյանից։","Оплата картой загружается. Попробуйте через несколько секунд.","El pago con tarjeta se está cargando. Inténtalo en unos segundos."],
