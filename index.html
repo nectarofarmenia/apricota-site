@@ -389,7 +389,9 @@ window.apriCuApply=function(L){var CH=[];
   if(CU)(CU.list||[]).forEach(function(e){if(e.ed&&String(e.ed)>(act[e.n]||""))act[e.n]=String(e.ed);});
   var nm=function(c){var e=cuOf(c);return e?e.n:c.name;};
   /* paid extra payments recorded in Chef Apri add to that customer's total */
-  if(CH.length)L.forEach(function(c){if(!isNewest(c))return;var n=nm(c),add=0;CH.forEach(function(x){if(x&&x.paid&&x.name===n)add+=(+x.amt||0);});if(add)c.total=(+c.total||0)+add;});
+  if(CH.length)L.forEach(function(c){if(!isNewest(c))return;var n=nm(c),add=0,dd=0;CH.forEach(function(x){if(x&&x.paid&&x.name===n){add+=(+x.amt||0);dd+=(+x.days||0);}});if(add){c.total=(+c.total||0)+add;if(c.hf)c.hf=Object.assign({},c.hf,{weeks:(+c.hf.weeks||0)+Math.round(dd/7)});}});
+  /* Armen 2027-01-01: a book name without surname («Gor») shows the fuller Chef Apri / questionnaire name («Gor Barseghyan») */
+  if(CU)L.forEach(function(c){var e=cuOf(c);if(e&&e.n&&c.name&&String(e.n).toLowerCase().indexOf(String(c.name).trim().toLowerCase()+" ")===0)c.name=e.n;});
   /* the most recently changed customers come first among equal "last order" months */
   L.forEach(function(c,k){c._k=k;});L.sort(function(a,b){var x=isNewest(a)?act[nm(a)]||"":"",y=isNewest(b)?act[nm(b)]||"":"";return x===y?a._k-b._k:(x<y?1:-1);});
   if(!CU)return;L.forEach(function(c){if(!isNewest(c))return;var e=cuOf(c);if(e&&!cuArchd(e.n)){var D=cuDays(e),ld=D[D.length-1];if(ld){var lm=+ld.slice(0,4)*100+(+ld.slice(5,7));if(lm>(+c.last||0))c.last=lm;}}if(!e||cuArchd(e.n))return;c.size=e.size||"M";c.sizeSet=true;var p=+e.ppl||1;c.two=p>1;c.people=p;});};
